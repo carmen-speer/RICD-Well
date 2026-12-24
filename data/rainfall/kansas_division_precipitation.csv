@@ -1,0 +1,626 @@
+division_code,division_name,year,precipitation_inches
+1407,Southwest,1901,15.34
+1407,Southwest,1902,21.01
+1407,Southwest,1903,17.47
+1407,Southwest,1904,19.92
+1407,Southwest,1905,21.23
+1407,Southwest,1906,25.28
+1407,Southwest,1907,19.66
+1407,Southwest,1908,17.05
+1407,Southwest,1909,19.70
+1407,Southwest,1910,12.36
+1407,Southwest,1911,17.12
+1407,Southwest,1912,19.30
+1407,Southwest,1913,17.09
+1407,Southwest,1914,17.59
+1407,Southwest,1915,27.77
+1407,Southwest,1916,13.70
+1407,Southwest,1917,14.11
+1407,Southwest,1918,20.80
+1407,Southwest,1919,17.89
+1407,Southwest,1920,20.74
+1407,Southwest,1921,18.18
+1407,Southwest,1922,17.35
+1407,Southwest,1923,26.16
+1407,Southwest,1924,16.53
+1407,Southwest,1925,19.86
+1407,Southwest,1926,15.30
+1407,Southwest,1927,18.54
+1407,Southwest,1928,27.91
+1407,Southwest,1929,18.98
+1407,Southwest,1930,20.10
+1407,Southwest,1931,14.83
+1407,Southwest,1932,16.58
+1407,Southwest,1933,15.22
+1407,Southwest,1934,11.70
+1407,Southwest,1935,14.68
+1407,Southwest,1936,13.40
+1407,Southwest,1937,11.89
+1407,Southwest,1938,17.23
+1407,Southwest,1939,11.85
+1407,Southwest,1940,18.75
+1407,Southwest,1941,28.43
+1407,Southwest,1942,23.83
+1407,Southwest,1943,13.59
+1407,Southwest,1944,27.40
+1407,Southwest,1945,17.82
+1407,Southwest,1946,22.79
+1407,Southwest,1947,19.35
+1407,Southwest,1948,21.36
+1407,Southwest,1949,26.74
+1407,Southwest,1950,19.11
+1407,Southwest,1951,25.88
+1407,Southwest,1952,11.69
+1407,Southwest,1953,15.06
+1407,Southwest,1954,11.90
+1407,Southwest,1955,17.03
+1407,Southwest,1956,8.24
+1407,Southwest,1957,24.02
+1407,Southwest,1958,24.82
+1407,Southwest,1959,20.50
+1407,Southwest,1960,19.14
+1407,Southwest,1961,22.08
+1407,Southwest,1962,20.70
+1407,Southwest,1963,16.40
+1407,Southwest,1964,14.92
+1407,Southwest,1965,24.63
+1407,Southwest,1966,13.33
+1407,Southwest,1967,18.03
+1407,Southwest,1968,17.55
+1407,Southwest,1969,23.82
+1407,Southwest,1970,14.93
+1407,Southwest,1971,21.12
+1407,Southwest,1972,23.64
+1407,Southwest,1973,24.35
+1407,Southwest,1974,14.82
+1407,Southwest,1975,16.35
+1407,Southwest,1976,15.67
+1407,Southwest,1977,19.99
+1407,Southwest,1978,17.25
+1407,Southwest,1979,21.77
+1407,Southwest,1980,17.85
+1407,Southwest,1981,21.35
+1407,Southwest,1982,17.70
+1407,Southwest,1983,17.98
+1407,Southwest,1984,21.08
+1407,Southwest,1985,20.69
+1407,Southwest,1986,19.65
+1407,Southwest,1987,22.20
+1407,Southwest,1988,15.56
+1407,Southwest,1989,22.72
+1407,Southwest,1990,20.90
+1407,Southwest,1991,18.20
+1407,Southwest,1992,20.92
+1407,Southwest,1993,23.99
+1407,Southwest,1994,18.79
+1407,Southwest,1995,19.33
+1407,Southwest,1996,26.16
+1407,Southwest,1997,24.36
+1407,Southwest,1998,21.20
+1407,Southwest,1999,21.48
+1407,Southwest,2000,19.92
+1407,Southwest,2001,18.03
+1407,Southwest,2002,14.51
+1407,Southwest,2003,17.72
+1407,Southwest,2004,24.46
+1407,Southwest,2005,20.79
+1407,Southwest,2006,19.90
+1407,Southwest,2007,18.52
+1407,Southwest,2008,18.56
+1407,Southwest,2009,20.79
+1407,Southwest,2010,17.34
+1407,Southwest,2011,12.22
+1407,Southwest,2012,13.97
+1407,Southwest,2013,17.45
+1407,Southwest,2014,18.92
+1407,Southwest,2015,29.03
+1407,Southwest,2016,20.70
+1407,Southwest,2017,23.38
+1407,Southwest,2018,25.97
+1407,Southwest,2019,20.43
+1407,Southwest,2020,17.48
+1407,Southwest,2021,18.20
+1407,Southwest,2022,11.03
+1407,Southwest,2023,24.46
+1407,Southwest,2024,21.12
+1407,Southwest,2025,22.51
+1404,West Central,1901,16.82
+1404,West Central,1902,22.76
+1404,West Central,1903,20.37
+1404,West Central,1904,19.18
+1404,West Central,1905,22.14
+1404,West Central,1906,20.68
+1404,West Central,1907,17.22
+1404,West Central,1908,18.85
+1404,West Central,1909,23.85
+1404,West Central,1910,11.68
+1404,West Central,1911,13.27
+1404,West Central,1912,20.08
+1404,West Central,1913,16.18
+1404,West Central,1914,17.49
+1404,West Central,1915,30.51
+1404,West Central,1916,12.19
+1404,West Central,1917,13.46
+1404,West Central,1918,20.56
+1404,West Central,1919,21.71
+1404,West Central,1920,17.93
+1404,West Central,1921,16.85
+1404,West Central,1922,15.54
+1404,West Central,1923,30.41
+1404,West Central,1924,15.54
+1404,West Central,1925,15.59
+1404,West Central,1926,12.94
+1404,West Central,1927,19.50
+1404,West Central,1928,25.97
+1404,West Central,1929,17.81
+1404,West Central,1930,22.08
+1404,West Central,1931,15.44
+1404,West Central,1932,17.31
+1404,West Central,1933,18.77
+1404,West Central,1934,10.89
+1404,West Central,1935,15.96
+1404,West Central,1936,14.41
+1404,West Central,1937,12.36
+1404,West Central,1938,17.49
+1404,West Central,1939,13.16
+1404,West Central,1940,17.45
+1404,West Central,1941,26.33
+1404,West Central,1942,22.89
+1404,West Central,1943,13.57
+1404,West Central,1944,26.83
+1404,West Central,1945,16.31
+1404,West Central,1946,23.99
+1404,West Central,1947,17.82
+1404,West Central,1948,19.76
+1404,West Central,1949,26.05
+1404,West Central,1950,21.21
+1404,West Central,1951,28.28
+1404,West Central,1952,12.21
+1404,West Central,1953,16.64
+1404,West Central,1954,12.66
+1404,West Central,1955,15.06
+1404,West Central,1956,9.68
+1404,West Central,1957,25.88
+1404,West Central,1958,24.70
+1404,West Central,1959,20.05
+1404,West Central,1960,18.32
+1404,West Central,1961,23.87
+1404,West Central,1962,19.72
+1404,West Central,1963,17.12
+1404,West Central,1964,15.24
+1404,West Central,1965,24.56
+1404,West Central,1966,14.94
+1404,West Central,1967,18.34
+1404,West Central,1968,16.82
+1404,West Central,1969,23.14
+1404,West Central,1970,15.53
+1404,West Central,1971,19.67
+1404,West Central,1972,23.12
+1404,West Central,1973,25.05
+1404,West Central,1974,13.77
+1404,West Central,1975,19.27
+1404,West Central,1976,15.36
+1404,West Central,1977,20.01
+1404,West Central,1978,18.19
+1404,West Central,1979,20.85
+1404,West Central,1980,19.36
+1404,West Central,1981,19.71
+1404,West Central,1982,20.82
+1404,West Central,1983,15.43
+1404,West Central,1984,21.79
+1404,West Central,1985,18.27
+1404,West Central,1986,17.25
+1404,West Central,1987,23.15
+1404,West Central,1988,15.04
+1404,West Central,1989,18.03
+1404,West Central,1990,21.94
+1404,West Central,1991,19.48
+1404,West Central,1992,23.46
+1404,West Central,1993,28.93
+1404,West Central,1994,18.46
+1404,West Central,1995,21.01
+1404,West Central,1996,24.24
+1404,West Central,1997,22.77
+1404,West Central,1998,21.01
+1404,West Central,1999,20.97
+1404,West Central,2000,18.96
+1404,West Central,2001,19.60
+1404,West Central,2002,13.04
+1404,West Central,2003,16.56
+1404,West Central,2004,22.86
+1404,West Central,2005,21.17
+1404,West Central,2006,20.37
+1404,West Central,2007,19.88
+1404,West Central,2008,20.46
+1404,West Central,2009,23.04
+1404,West Central,2010,16.94
+1404,West Central,2011,19.12
+1404,West Central,2012,11.90
+1404,West Central,2013,17.40
+1404,West Central,2014,20.40
+1404,West Central,2015,23.23
+1404,West Central,2016,20.16
+1404,West Central,2017,23.48
+1404,West Central,2018,23.29
+1404,West Central,2019,21.31
+1404,West Central,2020,15.78
+1404,West Central,2021,19.55
+1404,West Central,2022,10.47
+1404,West Central,2023,20.03
+1404,West Central,2024,20.51
+1404,West Central,2025,22.02
+1401,Northwest,1901,20.81
+1401,Northwest,1902,25.22
+1401,Northwest,1903,19.79
+1401,Northwest,1904,22.37
+1401,Northwest,1905,24.69
+1401,Northwest,1906,19.74
+1401,Northwest,1907,15.49
+1401,Northwest,1908,21.38
+1401,Northwest,1909,21.99
+1401,Northwest,1910,11.62
+1401,Northwest,1911,16.08
+1401,Northwest,1912,23.72
+1401,Northwest,1913,16.35
+1401,Northwest,1914,17.95
+1401,Northwest,1915,32.27
+1401,Northwest,1916,13.08
+1401,Northwest,1917,15.29
+1401,Northwest,1918,22.29
+1401,Northwest,1919,22.70
+1401,Northwest,1920,20.52
+1401,Northwest,1921,16.86
+1401,Northwest,1922,17.89
+1401,Northwest,1923,31.16
+1401,Northwest,1924,17.42
+1401,Northwest,1925,17.24
+1401,Northwest,1926,13.99
+1401,Northwest,1927,20.15
+1401,Northwest,1928,25.84
+1401,Northwest,1929,19.83
+1401,Northwest,1930,27.60
+1401,Northwest,1931,17.43
+1401,Northwest,1932,16.94
+1401,Northwest,1933,20.65
+1401,Northwest,1934,11.80
+1401,Northwest,1935,16.84
+1401,Northwest,1936,13.74
+1401,Northwest,1937,15.18
+1401,Northwest,1938,17.76
+1401,Northwest,1939,14.26
+1401,Northwest,1940,16.16
+1401,Northwest,1941,29.82
+1401,Northwest,1942,23.50
+1401,Northwest,1943,15.13
+1401,Northwest,1944,26.58
+1401,Northwest,1945,18.19
+1401,Northwest,1946,26.84
+1401,Northwest,1947,19.45
+1401,Northwest,1948,20.17
+1401,Northwest,1949,25.86
+1401,Northwest,1950,17.90
+1401,Northwest,1951,28.21
+1401,Northwest,1952,14.36
+1401,Northwest,1953,19.06
+1401,Northwest,1954,13.64
+1401,Northwest,1955,14.39
+1401,Northwest,1956,11.82
+1401,Northwest,1957,25.24
+1401,Northwest,1958,22.62
+1401,Northwest,1959,19.12
+1401,Northwest,1960,20.15
+1401,Northwest,1961,22.89
+1401,Northwest,1962,24.63
+1401,Northwest,1963,19.35
+1401,Northwest,1964,14.21
+1401,Northwest,1965,29.55
+1401,Northwest,1966,15.96
+1401,Northwest,1967,17.43
+1401,Northwest,1968,17.84
+1401,Northwest,1969,20.80
+1401,Northwest,1970,16.82
+1401,Northwest,1971,20.58
+1401,Northwest,1972,20.56
+1401,Northwest,1973,26.39
+1401,Northwest,1974,15.96
+1401,Northwest,1975,22.67
+1401,Northwest,1976,14.38
+1401,Northwest,1977,22.86
+1401,Northwest,1978,16.40
+1401,Northwest,1979,23.55
+1401,Northwest,1980,18.45
+1401,Northwest,1981,23.92
+1401,Northwest,1982,23.94
+1401,Northwest,1983,18.54
+1401,Northwest,1984,21.89
+1401,Northwest,1985,20.62
+1401,Northwest,1986,17.87
+1401,Northwest,1987,22.27
+1401,Northwest,1988,17.90
+1401,Northwest,1989,17.03
+1401,Northwest,1990,21.47
+1401,Northwest,1991,21.66
+1401,Northwest,1992,25.24
+1401,Northwest,1993,29.33
+1401,Northwest,1994,20.36
+1401,Northwest,1995,22.00
+1401,Northwest,1996,24.71
+1401,Northwest,1997,19.84
+1401,Northwest,1998,20.51
+1401,Northwest,1999,21.46
+1401,Northwest,2000,17.96
+1401,Northwest,2001,20.64
+1401,Northwest,2002,11.52
+1401,Northwest,2003,15.44
+1401,Northwest,2004,21.13
+1401,Northwest,2005,22.84
+1401,Northwest,2006,20.45
+1401,Northwest,2007,19.50
+1401,Northwest,2008,24.54
+1401,Northwest,2009,26.65
+1401,Northwest,2010,19.60
+1401,Northwest,2011,22.93
+1401,Northwest,2012,12.25
+1401,Northwest,2013,17.05
+1401,Northwest,2014,20.17
+1401,Northwest,2015,22.49
+1401,Northwest,2016,21.07
+1401,Northwest,2017,24.55
+1401,Northwest,2018,24.62
+1401,Northwest,2019,24.38
+1401,Northwest,2020,14.49
+1401,Northwest,2021,17.17
+1401,Northwest,2022,12.29
+1401,Northwest,2023,20.67
+1401,Northwest,2024,19.70
+1401,Northwest,2025,20.41
+1408,South Central,1901,19.93
+1408,South Central,1902,30.46
+1408,South Central,1903,25.26
+1408,South Central,1904,29.19
+1408,South Central,1905,27.44
+1408,South Central,1906,30.31
+1408,South Central,1907,28.01
+1408,South Central,1908,29.40
+1408,South Central,1909,27.85
+1408,South Central,1910,15.40
+1408,South Central,1911,26.97
+1408,South Central,1912,25.50
+1408,South Central,1913,22.19
+1408,South Central,1914,19.49
+1408,South Central,1915,38.70
+1408,South Central,1916,23.90
+1408,South Central,1917,19.10
+1408,South Central,1918,29.39
+1408,South Central,1919,21.81
+1408,South Central,1920,28.15
+1408,South Central,1921,22.85
+1408,South Central,1922,31.42
+1408,South Central,1923,33.40
+1408,South Central,1924,23.56
+1408,South Central,1925,23.89
+1408,South Central,1926,25.98
+1408,South Central,1927,30.41
+1408,South Central,1928,31.64
+1408,South Central,1929,27.54
+1408,South Central,1930,24.27
+1408,South Central,1931,25.30
+1408,South Central,1932,22.49
+1408,South Central,1933,18.34
+1408,South Central,1934,21.70
+1408,South Central,1935,25.58
+1408,South Central,1936,17.57
+1408,South Central,1937,21.76
+1408,South Central,1938,29.49
+1408,South Central,1939,19.21
+1408,South Central,1940,25.84
+1408,South Central,1941,33.00
+1408,South Central,1942,32.74
+1408,South Central,1943,21.07
+1408,South Central,1944,36.72
+1408,South Central,1945,28.32
+1408,South Central,1946,22.22
+1408,South Central,1947,27.48
+1408,South Central,1948,32.41
+1408,South Central,1949,33.34
+1408,South Central,1950,23.93
+1408,South Central,1951,39.55
+1408,South Central,1952,17.63
+1408,South Central,1953,19.10
+1408,South Central,1954,14.87
+1408,South Central,1955,23.68
+1408,South Central,1956,13.18
+1408,South Central,1957,38.97
+1408,South Central,1958,30.80
+1408,South Central,1959,30.15
+1408,South Central,1960,28.53
+1408,South Central,1961,32.07
+1408,South Central,1962,27.30
+1408,South Central,1963,22.38
+1408,South Central,1964,25.41
+1408,South Central,1965,31.29
+1408,South Central,1966,13.96
+1408,South Central,1967,26.07
+1408,South Central,1968,28.08
+1408,South Central,1969,30.32
+1408,South Central,1970,21.97
+1408,South Central,1971,28.30
+1408,South Central,1972,25.01
+1408,South Central,1973,40.40
+1408,South Central,1974,26.64
+1408,South Central,1975,25.25
+1408,South Central,1976,22.08
+1408,South Central,1977,32.58
+1408,South Central,1978,22.94
+1408,South Central,1979,29.94
+1408,South Central,1980,21.87
+1408,South Central,1981,29.23
+1408,South Central,1982,25.67
+1408,South Central,1983,28.78
+1408,South Central,1984,27.18
+1408,South Central,1985,32.94
+1408,South Central,1986,30.70
+1408,South Central,1987,34.96
+1408,South Central,1988,19.14
+1408,South Central,1989,29.48
+1408,South Central,1990,23.61
+1408,South Central,1991,22.22
+1408,South Central,1992,32.62
+1408,South Central,1993,34.00
+1408,South Central,1994,22.13
+1408,South Central,1995,31.66
+1408,South Central,1996,32.08
+1408,South Central,1997,35.20
+1408,South Central,1998,29.86
+1408,South Central,1999,31.72
+1408,South Central,2000,32.99
+1408,South Central,2001,23.71
+1408,South Central,2002,28.82
+1408,South Central,2003,27.23
+1408,South Central,2004,32.46
+1408,South Central,2005,29.56
+1408,South Central,2006,25.66
+1408,South Central,2007,36.79
+1408,South Central,2008,34.13
+1408,South Central,2009,30.23
+1408,South Central,2010,28.83
+1408,South Central,2011,19.36
+1408,South Central,2012,20.12
+1408,South Central,2013,33.44
+1408,South Central,2014,25.18
+1408,South Central,2015,33.78
+1408,South Central,2016,32.07
+1408,South Central,2017,27.49
+1408,South Central,2018,34.93
+1408,South Central,2019,35.56
+1408,South Central,2020,28.35
+1408,South Central,2021,26.22
+1408,South Central,2022,20.19
+1408,South Central,2023,28.18
+1408,South Central,2024,27.67
+1408,South Central,2025,35.49
+1405,Central,1901,22.54
+1405,Central,1902,34.71
+1405,Central,1903,33.39
+1405,Central,1904,30.92
+1405,Central,1905,26.72
+1405,Central,1906,26.28
+1405,Central,1907,24.73
+1405,Central,1908,28.52
+1405,Central,1909,31.17
+1405,Central,1910,17.92
+1405,Central,1911,21.30
+1405,Central,1912,24.22
+1405,Central,1913,21.39
+1405,Central,1914,20.43
+1405,Central,1915,40.06
+1405,Central,1916,22.87
+1405,Central,1917,18.61
+1405,Central,1918,28.10
+1405,Central,1919,24.69
+1405,Central,1920,23.91
+1405,Central,1921,20.90
+1405,Central,1922,28.81
+1405,Central,1923,29.13
+1405,Central,1924,21.53
+1405,Central,1925,24.51
+1405,Central,1926,24.16
+1405,Central,1927,31.94
+1405,Central,1928,33.44
+1405,Central,1929,28.85
+1405,Central,1930,26.19
+1405,Central,1931,23.01
+1405,Central,1932,23.89
+1405,Central,1933,18.75
+1405,Central,1934,18.04
+1405,Central,1935,25.50
+1405,Central,1936,16.98
+1405,Central,1937,20.62
+1405,Central,1938,25.64
+1405,Central,1939,19.65
+1405,Central,1940,24.42
+1405,Central,1941,35.91
+1405,Central,1942,33.82
+1405,Central,1943,22.27
+1405,Central,1944,36.23
+1405,Central,1945,27.24
+1405,Central,1946,25.53
+1405,Central,1947,23.84
+1405,Central,1948,29.79
+1405,Central,1949,25.73
+1405,Central,1950,28.44
+1405,Central,1951,43.77
+1405,Central,1952,18.45
+1405,Central,1953,21.54
+1405,Central,1954,18.13
+1405,Central,1955,21.30
+1405,Central,1956,14.62
+1405,Central,1957,37.03
+1405,Central,1958,32.32
+1405,Central,1959,29.36
+1405,Central,1960,29.00
+1405,Central,1961,32.27
+1405,Central,1962,30.30
+1405,Central,1963,21.91
+1405,Central,1964,24.10
+1405,Central,1965,31.96
+1405,Central,1966,16.98
+1405,Central,1967,32.83
+1405,Central,1968,23.88
+1405,Central,1969,30.12
+1405,Central,1970,23.39
+1405,Central,1971,32.05
+1405,Central,1972,28.47
+1405,Central,1973,44.78
+1405,Central,1974,22.89
+1405,Central,1975,26.62
+1405,Central,1976,21.91
+1405,Central,1977,33.15
+1405,Central,1978,24.00
+1405,Central,1979,30.13
+1405,Central,1980,20.47
+1405,Central,1981,33.07
+1405,Central,1982,26.21
+1405,Central,1983,23.98
+1405,Central,1984,28.30
+1405,Central,1985,32.42
+1405,Central,1986,28.90
+1405,Central,1987,32.74
+1405,Central,1988,16.81
+1405,Central,1989,23.32
+1405,Central,1990,28.48
+1405,Central,1991,21.85
+1405,Central,1992,35.86
+1405,Central,1993,43.48
+1405,Central,1994,20.63
+1405,Central,1995,30.84
+1405,Central,1996,31.59
+1405,Central,1997,30.21
+1405,Central,1998,33.22
+1405,Central,1999,30.13
+1405,Central,2000,26.75
+1405,Central,2001,29.07
+1405,Central,2002,22.55
+1405,Central,2003,25.25
+1405,Central,2004,29.22
+1405,Central,2005,29.04
+1405,Central,2006,24.96
+1405,Central,2007,37.29
+1405,Central,2008,33.86
+1405,Central,2009,28.69
+1405,Central,2010,27.62
+1405,Central,2011,24.00
+1405,Central,2012,18.47
+1405,Central,2013,32.52
+1405,Central,2014,26.47
+1405,Central,2015,29.33
+1405,Central,2016,31.95
+1405,Central,2017,26.01
+1405,Central,2018,33.33
+1405,Central,2019,35.25
+1405,Central,2020,26.40
+1405,Central,2021,27.04
+1405,Central,2022,22.40
+1405,Central,2023,24.17
+1405,Central,2024,25.65
+1405,Central,2025,31.43
