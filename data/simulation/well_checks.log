@@ -1,0 +1,34 @@
+RICD-Well v0.3 validation | seed 20261224 | no pilot/full run
+    steady           h=60.000 R7=51.390 R7L=50.000 current=30.000 projected=20.000
+    cut              h=31.700 R7=26.880 R7L=26.175 current= 1.700 projected=-4.600
+    wet              h=33.700 R7=31.653 R7L=31.500 current= 3.300 projected=-5.450
+    gain_refit       h=37.400 R7=35.956 R7L=35.900 current= 7.040 projected= 2.840
+    gain_not_refit   h=37.400 R7=35.956 R7L=35.900 current= 2.000 projected=-4.000
+PASS five §4.4 records all 25 numeric cells within 0.1 foot; all flags match
+PASS known S, noise-free renewal posterior mean=0.150000000000; draws retain spread
+PASS noise-free A1 tracker and R7L endpoints 29.000; R7 endpoint 30.997163; legitimate differing flag
+PASS site specific yield S draws unchanged by the pumping record; mean renewal equals a dense separate calculation
+PASS A9 identical-history pair 16 blocks; all 8 forecast versions agree
+PASS cutoff and publication-vintage mutation all flags invariant to replaced future records
+PASS Part A reporting-path validation one eight-block, one-cutoff A9 validation record; no pilot or full run
+PASS A3/A6 limits A3 breach-years=0; A6 breach-years=2977 (validation records only)
+PASS five-year total overspent 11/10; nearly spent 9/10; next two projected years total 1
+PASS isolated dip not collapse; scoring resumes at next above-floor January
+PASS confirmed collapse and recovery collapse dated 1; first recovery January 3; re-entry 7
+PASS initially below floor not at risk initially; re-entry after five consecutive above-floor Januaries
+PASS episode repaid and reopened first episode repaid in flow year 3; new crossing 7, confirmed 8
+PASS missing year inside episode unscored; no reconstructed debt
+PASS zero pumping/zero and negative renewal skip cases (v),(iv); skip permits confirmation
+PASS below floor without crossing undefined distance; no automatic flag
+PASS horizon confirmation t+5 confirmed by t+6; missing confirmation unknown
+PASS PNR boundary years current and t+5 flag; t+6 does not
+PASS draw computability threshold exactly half scored; fewer than half unscored
+PASS short record across original calendar gap 8 complete intervals selected; missing interval not compressed
+PASS Part B marginal rates and agreement 19 feasible combinations, 250,000 independent calibration draws each; max 2.257 SE
+PASS Part B identical flags point ΔJ=0; all paired resamples tie
+PASS Part B production flag mapping all four outcome × changing strata within 1.610 SE
+PASS 1000 randomized records: independent reference 3,000 draw comparisons; flags, cases, statuses, crossings, episodes and readings agree
+PASS saved posterior draws: independent reference 4,000 draws; SHA256 9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7
+PASS identity guard 93,604 defined historical distances checked in reference suite; 31,498 undefined readings counted; deliberate corruption rejected
+NOT RUN pilot timing (explicit user instruction); stochastic-world occurrence rates require Part A
+ALL EXECUTED CHECKS PASSED (26 checks; 12.03s)

@@ -1,0 +1,152 @@
+{
+  "seed": 20261224,
+  "numpy": "2.5.3",
+  "python": "3.13.18",
+  "specification": "Well simulation 0.3; design 12; C-CT 0.3",
+  "settings": {
+    "seed": 20261224,
+    "random_records": 1000,
+    "random_draws": 3,
+    "calibration_n": 250000,
+    "pilot_run": false
+  },
+  "rows": [
+    {
+      "check": "five \u00a74.4 records",
+      "status": "PASS",
+      "detail": "all 25 numeric cells within 0.1 foot; all flags match"
+    },
+    {
+      "check": "known S, noise-free renewal",
+      "status": "PASS",
+      "detail": "posterior mean=0.150000000000; draws retain spread"
+    },
+    {
+      "check": "noise-free A1",
+      "status": "PASS",
+      "detail": "tracker and R7L endpoints 29.000; R7 endpoint 30.997163; legitimate differing flag"
+    },
+    {
+      "check": "site specific yield",
+      "status": "PASS",
+      "detail": "S draws unchanged by the pumping record; mean renewal equals a dense separate calculation"
+    },
+    {
+      "check": "A9 identical-history pair",
+      "status": "PASS",
+      "detail": "16 blocks; all 8 forecast versions agree"
+    },
+    {
+      "check": "cutoff and publication-vintage mutation",
+      "status": "PASS",
+      "detail": "all flags invariant to replaced future records"
+    },
+    {
+      "check": "Part A reporting-path validation",
+      "status": "PASS",
+      "detail": "one eight-block, one-cutoff A9 validation record; no pilot or full run"
+    },
+    {
+      "check": "A3/A6 limits",
+      "status": "PASS",
+      "detail": "A3 breach-years=0; A6 breach-years=2977 (validation records only)"
+    },
+    {
+      "check": "five-year total",
+      "status": "PASS",
+      "detail": "overspent 11/10; nearly spent 9/10; next two projected years total 1"
+    },
+    {
+      "check": "isolated dip",
+      "status": "PASS",
+      "detail": "not collapse; scoring resumes at next above-floor January"
+    },
+    {
+      "check": "confirmed collapse and recovery",
+      "status": "PASS",
+      "detail": "collapse dated 1; first recovery January 3; re-entry 7"
+    },
+    {
+      "check": "initially below floor",
+      "status": "PASS",
+      "detail": "not at risk initially; re-entry after five consecutive above-floor Januaries"
+    },
+    {
+      "check": "episode repaid and reopened",
+      "status": "PASS",
+      "detail": "first episode repaid in flow year 3; new crossing 7, confirmed 8"
+    },
+    {
+      "check": "missing year inside episode",
+      "status": "PASS",
+      "detail": "unscored; no reconstructed debt"
+    },
+    {
+      "check": "zero pumping/zero and negative renewal",
+      "status": "PASS",
+      "detail": "skip cases (v),(iv); skip permits confirmation"
+    },
+    {
+      "check": "below floor without crossing",
+      "status": "PASS",
+      "detail": "undefined distance; no automatic flag"
+    },
+    {
+      "check": "horizon confirmation",
+      "status": "PASS",
+      "detail": "t+5 confirmed by t+6; missing confirmation unknown"
+    },
+    {
+      "check": "PNR boundary years",
+      "status": "PASS",
+      "detail": "current and t+5 flag; t+6 does not"
+    },
+    {
+      "check": "draw computability threshold",
+      "status": "PASS",
+      "detail": "exactly half scored; fewer than half unscored"
+    },
+    {
+      "check": "short record across original calendar gap",
+      "status": "PASS",
+      "detail": "8 complete intervals selected; missing interval not compressed"
+    },
+    {
+      "check": "Part B marginal rates and agreement",
+      "status": "PASS",
+      "detail": "19 feasible combinations, 250,000 independent calibration draws each; max 2.257 SE"
+    },
+    {
+      "check": "Part B identical flags",
+      "status": "PASS",
+      "detail": "point \u0394J=0; all paired resamples tie"
+    },
+    {
+      "check": "Part B production flag mapping",
+      "status": "PASS",
+      "detail": "all four outcome \u00d7 changing strata within 1.610 SE"
+    },
+    {
+      "check": "1000 randomized records: independent reference",
+      "status": "PASS",
+      "detail": "3,000 draw comparisons; flags, cases, statuses, crossings, episodes and readings agree"
+    },
+    {
+      "check": "saved posterior draws: independent reference",
+      "status": "PASS",
+      "detail": "4,000 draws; SHA256 9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7"
+    },
+    {
+      "check": "identity guard",
+      "status": "PASS",
+      "detail": "93,604 defined historical distances checked in reference suite; 31,498 undefined readings counted; deliberate corruption rejected"
+    },
+    {
+      "check": "pilot timing",
+      "status": "NOT RUN",
+      "detail": "User instructed not to run pilot"
+    }
+  ],
+  "seconds": 12.025848155000006,
+  "draw_sha256": "9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7"
+}

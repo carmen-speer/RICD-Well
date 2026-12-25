@@ -10,11 +10,12 @@ Well carries RICD's main prediction test: using only what was known at the time,
 
 **Status (December 24, 2026):** design stage. No well data has been read. Done so far:
 
-- **Design:** the container, the floor, what counts as collapse, how renewal is read, the messengers and the comparison tests are set out in [`protocols/well_design_draft_9.md`](protocols/well_design_draft_9.md).
+- **Design:** the container, the floor, what counts as collapse, how renewal is read, the messengers and the comparison tests are set out in [`protocols/well_design_draft_12.md`](protocols/well_design_draft_12.md).
 - **Blind checks of the records:** how Kansas organizes its water levels, pumping reports and drillers' reports, read for structure alone.
+- **First trials on invented aquifers:** the tracker scored above both trend rivals, 0.83 against 0.80 for a straight line and 0.73 for a percentage trend, and led in 11 of 12 kinds of aquifer. These trials are exploratory and shaped the design ([`reports/first_simulation_trials.md`](reports/first_simulation_trials.md)).
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
 
-**What runs next:** a simulation on invented aquifers, to measure how well the test can tell the theory apart from a simple trend line; then the registration protocol; then the data.
+**What runs next:** the full simulation on invented aquifers ([specification](protocols/well_simulation_specification_v0_3.md)), to measure how many sites the test needs; then the registration protocol; then the data.
 
 ## How Well relates to RICD
 
@@ -28,7 +29,7 @@ Well is that same tool, used on an aquifer:
 - **What it actually does** is the water pumped and the level measured each January.
 - **What its messengers report** is the advice of state scientists, the positions of local groundwater boards and the pumpers' own conservation plans.
 
-**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that debt has used up the water above the floor, the level at which large wells give out.
+**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that resource debt has used up the water above the floor, the level at which large wells give out.
 
 **An anchor** is outside help that holds a system up while it recovers, such as a payment that lets a farmer rest a field through a drought. When an anchor holds a weakened system upright, the tracker's collapse reading shows as distress.
 
@@ -44,8 +45,10 @@ The theory has its own repository: [Recursive Information-Container Dynamics](ht
 
 | Folder or file | What it holds |
 |---|---|
-| `protocols/` | The design |
+| `protocols/` | The design, the simulation specification and the code notes |
+| `reports/` | Results, in plain language |
+| `data/simulation/` | Output of the code checks and first trials |
 | `data/rainfall/` | The rainfall record and the droughts found in it |
-| `src/` | Scripts |
+| `src/` | The simulation code, its checks, the drought script and the first trials |
 | `exposure_record.md` | Who has seen what, before registration |
 | `CLAUDE.md` | The blindness rules every AI session follows |

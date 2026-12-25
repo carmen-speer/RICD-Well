@@ -1,0 +1,7 @@
+Written December 24, 2026, before the selection batch.
+Candidates: pumping held at the mean of the last 2, 3, 5 or 7 known years.
+Choice: highest J pooled over all worlds, equal repeats, central settings, seeds 1000-1011. A tie within 0.002 goes to the 5-year window, the length the general specification already uses.
+Confirmation: seeds 5000 on, never used before. Success = tracker J above both R7 and R7L, pooled, and world by world reported whatever the result. No change after the confirmation batch.
+Specific yield: independent site estimate, log error 0.25, never updated by the pumping record. Sensitivity in the confirmation: error 0.10 and 0.40, and estimates all 30% too high or too low.
+New world A19: pumping steps up 30-60% at once, because A2's 3% a year never meets the 20%-in-five-years definition of a true change.
+Selected: 5 years (5 and 7 tied within 0.002). Confirmation: seeds 5000-5019 central, 6000+ for other conditions.
