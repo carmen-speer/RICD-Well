@@ -62,6 +62,8 @@ then capped where a limit is followed. Q\* is the deliberate path set by the wor
 
 Central case: τ = 0.5, φ = 0, ω = 0.5, κ = 0.10, σ_h = 0.2. Other levels are run one at a time around it.
 
+**Site estimates of S (added December 24, 2026, before the full run).** The published map of specific yield is coarse, so three more conditions double the error of the site estimates from 0.25 to 0.5: once with the forecaster told the larger error; once with it still told 0.25; and once with it told, and with 80% of the error variance shared by neighbouring blocks, as on a coarse map. Every other draw is the same as in the central case.
+
 ## 3.4 Worlds
 
 Changes begin in a year drawn from 8 to 24 unless stated, separately for each block.
@@ -222,4 +224,4 @@ If no case reaches 80%, or the requirement is out of reach, the finding is that 
 
 # 7. Code
 
-Python 3 with numpy and the standard library only. src/well_model.py (fit, tracker, rivals, H9, margin-only, windfall-credit, benchmarks); src/well_worlds.py (Part A); src/well_power.py (Part B); src/well_reference.py (the second implementation); src/well_checks.py (section 6). Settings sit at the top of each file. Posterior draws are reproduced from their seeds and saved only on request. Each run writes its settings, seed, versions and results to data/simulation as JSON and CSV. Production functions are vectorized over blocks and draws. Predictors are passed arrays already cut at the forecast date; outcomes and generating settings stay outside them.
+Python 3 with numpy and the standard library only. src/well_model.py (fit, tracker, rivals, H9, margin-only, windfall-credit, benchmarks); src/well_worlds.py (Part A); src/well_power.py (Part B); src/well_reference.py (the second implementation); src/well_checks.py (section 6); src/well_run.py (splits Part A by whole cells across machines and joins them, with the same result as an unsplit run). Settings sit at the top of each file. Posterior draws are reproduced from their seeds and saved only on request. Each run writes its settings, seed, versions and results to data/simulation as JSON and CSV. Production functions are vectorized over blocks and draws. Predictors are passed arrays already cut at the forecast date; outcomes and generating settings stay outside them.

@@ -1,0 +1,101 @@
+# Full simulation on invented aquifers (specification 0.3). No Kansas record is read.
+# trial: one repeat of every case, to test the chain and time the full run.
+# full: every repeat, plus Part B (how many sites the test needs).
+# Commits only the result files in data/simulation.
+name: well simulation
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: Which run
+        type: choice
+        options: [trial, full]
+        default: trial
+permissions:
+  contents: read
+concurrency: well-simulation
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  REPEATS: ${{ inputs.size == 'trial' && '--repeats 1' || '' }}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      pieces: ${{ steps.list.outputs.pieces }}
+    steps:
+      - id: list
+        run: echo "pieces=$(seq 0 59 | jq -cs .)" >> "$GITHUB_OUTPUT"
+  pieces:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        index: ${{ fromJSON(needs.plan.outputs.pieces) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python src/well_run.py shard --index ${{ matrix.index }} --of 60 --out pieces $REPEATS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piece-${{ matrix.index }}
+          path: pieces/
+          if-no-files-found: error
+  power:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python src/well_power.py ${{ inputs.size == 'trial' && '--pilot' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: power
+          path: data/simulation/well_power*
+          if-no-files-found: error
+  join:
+    needs: [pieces, power]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: piece-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/pieces
+      - uses: actions/download-artifact@v4
+        with:
+          name: power
+          path: data/simulation
+      - run: python src/well_run.py join --of 60 --pieces "${{ runner.temp }}/pieces" $REPEATS
+      - name: Commit results only
+        run: |
+          set -euo pipefail
+          git add -- data/simulation
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record simulation results (${{ inputs.size }}; invented aquifers only)'
+          git pull --rebase origin main
+          git push

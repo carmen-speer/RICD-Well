@@ -33,19 +33,27 @@ class Settings:
     omega:float=.5
     kappa:float=.10
     sigma:float=.2
+    site_error:float=.25    # typical (log) error of the independent specific-yield estimate
+    stated_error:float=.25  # the error the forecaster is told
+    site_shared:float=0.    # share of that error's variance common to a cluster (a coarse map)
 
 CENTRAL=Settings()
+def seed_key(settings):
+    """The site-error fields stay out of the seeds: those conditions share every other draw."""
+    return tuple((k,v) for k,v in asdict(settings).items() if k not in ("site_error","stated_error","site_shared"))
 ARMS=("A1","A2","A3","A4","A5","A6","A7","A8_gain","A8_decline",
       "A9_pair","A10","A11","A12_share","A12_amount","A12_drift",
       "A13_first","A13_vintage","A13_final","A14","A15","A16","A17_outside","A17_change","A18","A19")
 LENGTH_ARMS=("A1","A2","A3","A4","A5","A6")
-SITE_ERROR=.25  # typical (log) error of the independent specific-yield estimate
 
 def settings_grid():
     yield CENTRAL
     for field,values in dict(tau=(.2,.8),phi=(.4,),omega=(0.,.8),
                              kappa=(0.,.25),sigma=(.05,.5)).items():
         for value in values: yield replace(CENTRAL,**{field:value})
+    yield replace(CENTRAL,site_error=.5,stated_error=.5)                  # larger, and known to be
+    yield replace(CENTRAL,site_error=.5,stated_error=.25)                 # larger, not recognized
+    yield replace(CENTRAL,site_error=.5,stated_error=.5,site_shared=.8)   # larger, neighbours wrong together
 
 def ar1(z,phi):
     z=np.array(z,copy=True)
@@ -57,7 +65,7 @@ def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS):
     """Synthetic generation only; A9_gain/fade and A13 vintages share draws."""
     if B%CLUSTER: raise ValueError("whole clusters required")
     root=arm.split("_")[0]
-    key=tuple(asdict(settings).items())
+    key=seed_key(settings)
     # All variants of a world use common random numbers, including A9 and A13.
     def block_draw(purpose,method,*args,**kwargs):
         return np.stack([getattr(rng("A",root,key,repeat,"block",i,purpose),method)(*args,**kwargs)
@@ -70,7 +78,11 @@ def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS):
     base=np.minimum(4,mean0*U("base_multiplier",1,4))
     if root=="A10": mean0=U("negative_inflow",-.5,0)
     s0=U("S",.05,.25)
-    estimate=s0*np.exp(SITE_ERROR*Z("site_estimate",1)[:,0])
+    z=Z("site_estimate",1)[:,0]
+    if settings.site_shared:
+        common=np.array([rng("A",root,key,repeat,"cluster",i,"site_estimate").standard_normal() for i in range(B//CLUSTER)])
+        z=np.sqrt(settings.site_shared)*common[np.arange(B)//CLUSTER]+np.sqrt(1-settings.site_shared)*z
+    estimate=s0*np.exp(settings.site_error*z)
     if arm=="A17_outside": estimate*=1.4  # the independent estimates run 40% high
     s=np.broadcast_to(s0[:,None],(B,YEARS)).copy()
     if arm=="A17_change": s*=1-.3*y/(YEARS-1)
@@ -190,15 +202,15 @@ def true_change(world,t):
     return (np.abs(a-b)>=.2*b-1e-12)&(np.abs(a-b)>1e-12)
 
 def fit_random(arm,settings,rep,t,ids,tag):
-    root=arm.split("_")[0]; key=tuple(asdict(settings).items())
+    root=arm.split("_")[0]; key=seed_key(settings)
     arrays=[rng("A",root,key,rep,"block",int(i),"fit",t,tag) for i in ids]
     return np.stack([r.random(DRAWS) for r in arrays]),np.stack([r.standard_normal(DRAWS) for r in arrays])
 
 def site_draws(world,ids,t,tag):
     """Draws of S from the site estimate and its stated error only."""
-    root=world["arm"].split("_")[0]; key=tuple(asdict(world["settings"]).items())
+    root=world["arm"].split("_")[0]; key=seed_key(world["settings"])
     z=np.stack([rng("A",root,key,world["repeat"],"block",int(i),"site",t,tag).standard_normal(DRAWS) for i in ids])
-    return world["estimate"][ids][:,None]*np.exp(SITE_ERROR*z)
+    return world["estimate"][ids][:,None]*np.exp(world["settings"].stated_error*z)
 
 def metrics_sum(abs_error,cover,width,status,cross,dist,flag1,flag2):
     # Each metric carries own numerator and denominator.
@@ -543,7 +555,7 @@ def summarize(agg,arm,settings,nreps):
         if np.isfinite(ja)&np.isfinite(jb):
             # CHOICE: pooled-world interval resamples independent repeat x
             # cluster units; each paired sample uses identical weights.
-            iv,_,bad=bootstrap_pair(ca,cb,rng("A","pooled_boot",arm,tuple(asdict(settings).items()),k),BOOTSTRAPS)
+            iv,_,bad=bootstrap_pair(ca,cb,rng("A","pooled_boot",arm,seed_key(settings),k),BOOTSTRAPS)
         extra={}
         if k in agg["dis"]:
             extra=dict(zip(("disagreements","first_right","second_right","positive_disagreements","negative_disagreements"),agg["dis"][k]))
