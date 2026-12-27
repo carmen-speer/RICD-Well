@@ -2,7 +2,7 @@
   "seed": 20261224,
   "numpy": "2.3.5",
   "python": "3.13.18",
-  "specification": "Well simulation 0.4; design 13; C-CT 0.3",
+  "specification": "Well simulation 0.5; design 14; C-CT 0.3",
   "settings": {
     "seed": 20261224,
     "random_records": 1000,
@@ -55,6 +55,16 @@
       "check": "five-year total",
       "status": "PASS",
       "detail": "overspent 11/10; nearly spent 9/10; next two projected years total 1"
+    },
+    {
+      "check": "flex account held until it ends",
+      "status": "PASS",
+      "detail": "last year 60, then 92 and 100: back over two years, never above the yearly limit"
+    },
+    {
+      "check": "flex account unknown",
+      "status": "PASS",
+      "detail": "kept where every possible reading warns alike; left out of the divergence test otherwise; no breach recorded"
     },
     {
       "check": "isolated dip",
@@ -152,6 +162,6 @@
       "detail": "User instructed not to run pilot"
     }
   ],
-  "seconds": 14.039595403999982,
+  "seconds": 16.093581755000002,
   "draw_sha256": "9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7"
 }

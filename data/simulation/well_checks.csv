@@ -8,6 +8,8 @@ cutoff and publication-vintage mutation,all flags invariant to replaced future r
 Part A reporting-path validation,"one eight-block, one-cutoff A9 validation record; no pilot or full run",PASS
 A3/A6 limits,A3 breach-years=0; A6 breach-years=2977 (validation records only),PASS
 five-year total,overspent 11/10; nearly spent 9/10; next two projected years total 1,PASS
+flex account held until it ends,"last year 60, then 92 and 100: back over two years, never above the yearly limit",PASS
+flex account unknown,kept where every possible reading warns alike; left out of the divergence test otherwise; no breach recorded,PASS
 isolated dip,not collapse; scoring resumes at next above-floor January,PASS
 confirmed collapse and recovery,collapse dated 1; first recovery January 3; re-entry 7,PASS
 initially below floor,not at risk initially; re-entry after five consecutive above-floor Januaries,PASS

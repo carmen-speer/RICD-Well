@@ -5,7 +5,7 @@ import argparse
 from time import perf_counter
 import numpy as np
 from well_model import (rng,fit,tracker,trend,ledger,identity_check,flag_summary,
-    risk_set,outcomes,limit_history,h9_projection,predictions,changing,write_results,
+    risk_set,outcomes,limit_history,h9_projection,flex_readings,predictions,changing,write_results,
     OUT,SEED,FLOOR,med,DRAWS)
 from well_reference import reading,aggregate,rival
 from well_worlds import generate,cutoff,CENTRAL,fit_random,site_draws,short_record,evaluate,new_agg,accumulate,summarize
@@ -156,6 +156,48 @@ def limits_checks():
     lapse,_=h9_projection(qs,wp,ep,dp,ok,(kinds,amounts,starts),lapse=True)
     close((lapse+ep)[0,0,2:],wp[0,0,2:])
     check("five-year total","overspent 11/10; nearly spent 9/10; next two projected years total 1")
+
+def flex_checks():
+    # Hand record: yearly limit 100; a five-year account of 500 opens at year 3 and
+    # is used 160,160,60,60, leaving 60 for its last year. Earlier mean 124, recent 60.
+    q=np.array([[100.,100,100,160,160,60,60]]); T=7; L=100.; base=np.array([L])
+    kind=np.ones((1,8),int); kind[:,3:]=5
+    amount=np.full((1,8),L); amount[:,3:]=500; start=np.zeros((1,8),int); start[:,3:]=3
+    W=q[:,None,:]; E=np.zeros_like(W); wp,ep,dp,ok,_=predictions(W,E)
+    run=lambda lim,**k:h9_projection(q,wp,ep,dp,ok,lim,**k)
+    path,label=run((kind,amount,start),base=base)
+    assert label[0]=="bound"; close((path+ep)[0,0],[60,92,100,100,100])
+    kept,_=run((kind,amount,start),base=base,lapse=True)
+    close((kept+ep)[0,0],[60,108,108,108,108])
+    check("flex account held until it ends","last year 60, then 92 and 100: back over two years, never above the yearly limit")
+    # The same use with the account invisible: a breach only if none could be open.
+    yearly=(np.ones((1,8),int),np.full((1,8),L),np.zeros((1,8),int))
+    doubt,readings=flex_readings(q,yearly,np.array([True]))
+    assert doubt[0] and len(readings)==6 and all(r[3][0] for r in readings)
+    # An account opened at year 3 is one of the readings and repeats the record above.
+    lim,b,legal,_=readings[2]; close(run(lim,base=b,legal=legal)[0],path)
+    doubt,_=flex_readings(np.minimum(q,L),yearly,np.array([True])); assert not doubt[0]
+    doubt,_=flex_readings(q,yearly,np.array([False])); assert not doubt[0]
+    doubt,r=flex_readings(np.array([[100.,100,100,300,300,300,60]]),yearly,np.array([True]))
+    assert not r[2][3][0] and r[4][3][0]
+    # Whole forecast: far above the floor every reading is quiet and the site stays;
+    # near the floor the readings differ and it is left out.
+    def forecast(last,unsure,use=q):
+        used=np.r_[0,use[0].cumsum()]; h=(30+last+used[-1]-used)[None]
+        return tracker(h,use,np.ones((1,1)),np.zeros((1,1)),yearly,base=np.array([np.nan]),unsure=np.array([unsure]))
+    far=forecast(5000.,True)["H9"]; near=forecast(400.,True)["H9"]
+    assert far["flag"][0]==0 and far["label"][0]=="flex unknown, same warning"
+    settled=forecast(400.,False)["H9"]
+    assert np.isfinite(settled["flag"][0]) and settled["label"][0]=="unbound"
+    high=np.array([[100.,100,100,100,100,160,160]])
+    assert forecast(5000.,False,high)["H9"]["label"][0]=="paper"
+    assert forecast(5000.,True,high)["H9"]["label"][0]=="flex unknown, same warning"
+    print("    near-floor site",near["flag"],near["label"],"main",forecast(400.,True)["tracker"]["flag"])
+    readings_=[]
+    for last in range(10,1000,10): readings_.append(forecast(float(last),True)["H9"]["flag"][0])
+    readings_=np.array(readings_); assert np.isnan(readings_).any() and (readings_==1).any() and (readings_==0).any()
+    print("    left out between",np.arange(10,1000,10)[np.isnan(readings_)][[0,-1]])
+    check("flex account unknown","kept where every possible reading warns alike; left out of the divergence test otherwise; no breach recorded")
 
 def fixed_records():
     # Risk and outcome hand answers.
@@ -355,7 +397,7 @@ def main():
     start=perf_counter()
     print("RICD-Well v0.3 validation | seed",SEED,"| no pilot/full run",flush=True)
     H,Q,E=five_examples()
-    noiseless(); site_yield_checks(); cutoff_checks(); limits_checks(); fixed_records(); power_checks()
+    noiseless(); site_yield_checks(); cutoff_checks(); limits_checks(); flex_checks(); fixed_records(); power_checks()
     digest=reference_checks(H,Q,E)
     for filename in args.archive:
         with np.load(filename) as z:

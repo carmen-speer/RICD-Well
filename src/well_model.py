@@ -42,7 +42,7 @@ def jsonable(x):
 def write_results(name, settings, rows, **extra):
     OUT.mkdir(parents=True, exist_ok=True)
     payload = dict(seed=SEED, numpy=np.__version__, python=platform.python_version(),
-                   specification="Well simulation 0.4; design 13; C-CT 0.3",
+                   specification="Well simulation 0.5; design 14; C-CT 0.3",
                    settings=settings, rows=rows, **extra)
     (OUT/(name+".json")).write_text(json.dumps(jsonable(payload), indent=2, allow_nan=False))
     fields = sorted({k for row in rows for k in row})
@@ -335,8 +335,11 @@ def limit_history(q,kind,amount,start):
         breach[:,y]=((k==1)|(k==5))&(spent>lim+1e-10*np.maximum(1,abs(lim)))
     return breach,spent
 
-def h9_projection(q,wp,ep,dp,logok,limits,lapse=False):
+def h9_projection(q,wp,ep,dp,logok,limits,lapse=False,base=None,legal=None):
     """Only limit metadata known at the cutoff plus completed observed use.
+    base (B,): yearly limit that returns when a flex account ends; finite only
+    where the five-year total (kind 5) is a flex account. legal (B,T): years in
+    which use above the recorded limit is taken as lawful, never as a breach.
     limits arrays historical through cutoff (T+1 columns; next period metadata
     at t, if in force at cutoff). No realized future compliance.
     """
@@ -348,6 +351,7 @@ def h9_projection(q,wp,ep,dp,logok,limits,lapse=False):
     # CHOICE: all known legal limits are treated as enforceable for H9 unless
     # recent use demonstrates a paper breach. No future followed setting is read.
     breach,_=limit_history(q,kind[:,:T],amount[:,:T],start[:,:T])
+    if legal is not None: breach&=~legal
     paper=breach[:,-2:].any(-1)
     # CHOICE: if a recent year belongs to an allocation period with missing
     # reported use, its breach status is unknown rather than "compliant".
@@ -372,7 +376,18 @@ def h9_projection(q,wp,ep,dp,logok,limits,lapse=False):
     rising=(state==1)&(r>=1.25)&~paper
     path=np.where(unbound[:,None,None],
                   (recent[:,None]+np.minimum(np.arange(1,6)/2,1)*(old-recent)[:,None])[:,None,:],wp)
-    constrained=(bound|rising)&(k>0)
+    flex=np.zeros(B,bool) if base is None else (k==5)&np.isfinite(base)
+    constrained=((bound|rising)&(k>0))|(unbound&flex)
+    if flex.any():
+        # A flex total holds only until the account ends. Then use climbs back over
+        # two years towards its earlier level, never above the returning yearly limit.
+        after=np.arange(1,6)[None,:]-left[:,None]
+        back=recent[:,None]+np.clip(after/2,0,1)*(old-recent)[:,None]
+        held=bound if not lapse else np.zeros(B,bool)
+        path=np.where((held&flex)[:,None,None]&(after>0)[:,None,:],back[:,None,:],path)
+        if not lapse:
+            path=np.where((constrained&flex)[:,None,None]&(after>0)[:,None,:],
+                          np.minimum(path,np.where(flex,base,np.inf)[:,None,None]),path)
     path=np.where((constrained&(k==1))[:,None,None],np.minimum(path,lim[:,None,None]),path)
     # One common scaling factor for each projected allocation period.
     for offset in (0,1):
@@ -381,7 +396,7 @@ def h9_projection(q,wp,ep,dp,logok,limits,lapse=False):
         subset=which[:,None,:]
         total=np.sum(np.where(subset,path,0),axis=-1)
         factor=np.minimum(1,np.divide(budget[:,None],total,out=np.ones_like(total),where=total>0))
-        apply=constrained&(k==5)&(not lapse or offset==0)
+        apply=constrained&(k==5)&((offset==0)|(not lapse)&~flex)
         path=np.where(apply[:,None,None]&subset,path*factor[...,None],path)
     modified=np.where(logok[...,None],path-ep,dp)
     # CHOICE: missing observed changing status means H9 unavailable; inactive
@@ -392,7 +407,26 @@ def h9_projection(q,wp,ep,dp,logok,limits,lapse=False):
           np.where(unbound,"unbound",np.where(rising,"rising","unchanged")))))
     return modified,label
 
-def tracker(h,q,S,E,limits=None,floor=FLOOR):
+def flex_readings(q,limits,unsure):
+    """Every reading the record allows where a right may be in a flex account.
+    unsure (B,): the right could hold one and the records cannot say. It matters only
+    if use passed the yearly limit, or is missing, in the last five years: otherwise
+    any account still running leaves at least the yearly limit for each year left.
+    CHOICE: an unseen account is given the statutory maximum, five yearly limits; one
+    more may be carried over, so a start needing more than six is impossible.
+    """
+    kind,amount,start=limits; B,T=q.shape; L=amount[:,-1]
+    over=~(q[:,-5:]<=L[:,None]*(1+1e-10))
+    doubt=unsure&(kind[:,-1]==1)&np.isfinite(L)&over.any(1)
+    lawful=np.ones((B,T),bool); readings=[(limits,None,None,doubt),(limits,None,lawful,doubt)]
+    for s in range(max(0,T-4),T):
+        k=kind.copy(); a=amount.copy(); st=start.copy()
+        k[:,s:]=5; a[:,s:]=5*L[:,None]; st[:,s:]=s
+        # A missing year inside an account makes that start unreadable, not impossible.
+        readings.append(((k,a,st),L,lawful,doubt&~(np.nansum(q[:,s:],1)>6*L)))
+    return doubt,readings
+
+def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None):
     """S (B,K), E (B,K) constant or (B,K,T) varying; h,q already truncated."""
     h=np.asarray(h,float); q=np.asarray(q,float); S=np.asarray(S,float); E=np.asarray(E,float)
     B,T=q.shape; K=S.shape[1]
@@ -416,11 +450,30 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR):
     result=dict(tracker=main,R7=trend(h,False,floor),R7L=trend(h,True,floor),
                 margin=project(R,book,dp,"margin"),credit=project(R,book,dp,"credit"))
     if limits is not None:
-        h9,label=h9_projection(q,wp,ep,dp,logok,limits)
+        h9,label=h9_projection(q,wp,ep,dp,logok,limits,base=base)
         result["H9"]=project(R,book,h9); result["H9"]["label"]=label
         result["H9"]["fallback_draws"]=(~logok).sum(1)
-        alt,_=h9_projection(q,wp,ep,dp,logok,limits,lapse=True)
+        alt,_=h9_projection(q,wp,ep,dp,logok,limits,lapse=True,base=base)
         result["H9_lapse"]=project(R,book,alt)
+        if unsure is not None:
+            # Keep the site only if every possible reading gives the same warning.
+            # Its strength is then read from the lawful yearly reading: no breach is
+            # recorded where none is established.
+            doubt,readings=flex_readings(q,limits,unsure)
+            flags=[]
+            for i,(lim,b,legal,possible) in enumerate(readings):
+                out=project(R,book,h9_projection(q,wp,ep,dp,logok,lim,base=b,legal=legal)[0])
+                if i==1: lawful=out
+                flags.append(np.where(possible,out["flag"],flags[0] if flags else np.nan))
+            agree=doubt&np.all(np.array(flags)==flags[0],axis=0)
+            for key,value in lawful.items():
+                if isinstance(value,np.ndarray) and value.shape[0]==B:
+                    pick=doubt.reshape((B,)+(1,)*(value.ndim-1))
+                    result["H9"][key]=np.where(pick,value,result["H9"][key])
+            for name in ("H9","H9_lapse"):
+                for key in ("flag","p_low","p_high","probability"):
+                    result[name][key]=np.where(doubt&~agree,np.nan,result[name][key])
+            result["H9"]["label"]=np.where(doubt,np.where(agree,"flex unknown, same warning","flex unknown"),label)
         # Dummy: every limit marked absent, so all cuts are distrusted unread.
         blank,_=h9_projection(q,wp,ep,dp,logok,(np.zeros_like(limits[0]),limits[1],limits[2]))
         result["H9_dummy"]=project(R,book,blank)

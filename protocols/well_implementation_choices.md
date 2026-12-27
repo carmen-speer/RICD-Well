@@ -28,6 +28,8 @@ These are the open-detail readings explicitly marked with `CHOICE:` in the sourc
 1. A missing January endpoint makes the historical balance interval missing for the ledger as well as the fit. No historical debt is reconstructed across it. The future projection can still use a defined work/renewal deficit in its window; scored prediction origins still require the latest complete balance interval.
 2. Margin-only uses the same direct deficit fallback when separate log work/renewal trends are unavailable. This keeps its only structural difference the absence of the ledger.
 3. Treat known legal limits as enforceable for H9 unless recent observed use shows a breach; future adherence settings are never read by H9.
+December 26, specification 0.5, flex accounts: `base` in `h9_projection` is the yearly limit that returns; `flex_readings` lists what a hidden account could be. A hidden account is given the statutory maximum of five yearly limits. A start is ruled out only when use since then passes six, since one more may be carried over. Where a site stays in, its strength of warning is read from the lawful yearly reading. An account smaller than the maximum is not tried; this limit is stated with the results.
+
 4. Breach status is unknown if a recent multi-year allocation's preceding observed spending is incomplete; do not treat incomplete spending as compliance.
 5. Unknown changing or limit status makes H9 unavailable; inactive records with known metadata use the unchanged headline. Deficit fallback leaves H9 unchanged.
 6. An unresolved dip or gap that could hide a collapse requires the fresh recovery record before prospective re-entry; an immediately observed isolated rebound resumes scoring at once.
