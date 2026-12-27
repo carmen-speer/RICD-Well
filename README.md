@@ -10,7 +10,7 @@ Well carries RICD's main prediction test: using only what was known at the time,
 
 **Status (December 24, 2026):** design stage. No well data has been read. Done so far:
 
-- **Design:** the container, the floor, what counts as collapse, how renewal is read, the messengers and the comparison tests are set out in [`protocols/well_design_draft_18.md`](protocols/well_design_draft_18.md).
+- **Design:** the container, the floor, what counts as collapse, how renewal is read, the messengers and the comparison tests are set out in [`protocols/well_design_draft_19.md`](protocols/well_design_draft_19.md).
 - **Blind checks of the records:** how Kansas organizes its water levels, pumping reports and drillers' reports, read for structure alone.
 - **First trials on invented aquifers:** the tracker scored above both trend rivals, 0.83 against 0.80 for a straight line and 0.73 for a percentage trend, and led in 11 of 12 kinds of aquifer. These trials are exploratory and shaped the design ([`reports/first_simulation_trials.md`](reports/first_simulation_trials.md)).
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
