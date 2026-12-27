@@ -1,0 +1,292 @@
+{
+ "specification": "0.7, F2 and F3",
+ "seed": 20261224,
+ "runs": 840,
+ "pooled": {
+  "complete": {
+   "tracker": 0.8398,
+   "R7": 0.7322,
+   "R7L": 0.8085,
+   "hit_rate": 0.8616,
+   "false_alarm_rate": 0.0218,
+   "forecasts": 2451222,
+   "worlds_ahead_of_both": 19,
+   "worlds": {
+    "A1": [
+     0.86,
+     0.743,
+     0.82
+    ],
+    "A2": [
+     0.817,
+     0.692,
+     0.786
+    ],
+    "A3": [
+     0.836,
+     0.767,
+     0.82
+    ],
+    "A4": [
+     0.783,
+     0.688,
+     0.745
+    ],
+    "A5": [
+     0.834,
+     0.751,
+     0.802
+    ],
+    "A6": [
+     0.857,
+     0.742,
+     0.817
+    ],
+    "A7": [
+     0.807,
+     0.685,
+     0.743
+    ],
+    "A8_gain": [
+     0.881,
+     0.745,
+     0.811
+    ],
+    "A8_decline": [
+     0.784,
+     0.718,
+     0.805
+    ],
+    "A10": [
+     0.898,
+     0.775,
+     0.864
+    ],
+    "A11": [
+     0.906,
+     0.785,
+     0.876
+    ],
+    "A12_share": [
+     0.859,
+     0.741,
+     0.82
+    ],
+    "A12_amount": [
+     0.856,
+     0.741,
+     0.82
+    ],
+    "A12_drift": [
+     0.801,
+     0.741,
+     0.82
+    ],
+    "A13_final": [
+     0.856,
+     0.741,
+     0.818
+    ],
+    "A14": [
+     0.856,
+     0.74,
+     0.814
+    ],
+    "A16": [
+     0.839,
+     0.723,
+     0.798
+    ],
+    "A17_outside": [
+     0.862,
+     0.748,
+     0.818
+    ],
+    "A17_change": [
+     0.805,
+     0.714,
+     0.797
+    ],
+    "A18": [
+     0.867,
+     0.783,
+     0.823
+    ],
+    "A19": [
+     0.804,
+     0.676,
+     0.769
+    ]
+   }
+  },
+  "final": {
+   "tracker": 0.8224,
+   "R7": 0.7351,
+   "R7L": 0.8079,
+   "hit_rate": 0.8462,
+   "false_alarm_rate": 0.0238,
+   "forecasts": 1822081,
+   "worlds_ahead_of_both": 18,
+   "worlds": {
+    "A1": [
+     0.849,
+     0.751,
+     0.82
+    ],
+    "A2": [
+     0.803,
+     0.694,
+     0.787
+    ],
+    "A3": [
+     0.813,
+     0.763,
+     0.809
+    ],
+    "A4": [
+     0.76,
+     0.685,
+     0.74
+    ],
+    "A5": [
+     0.822,
+     0.746,
+     0.796
+    ],
+    "A6": [
+     0.839,
+     0.747,
+     0.82
+    ],
+    "A7": [
+     0.784,
+     0.682,
+     0.737
+    ],
+    "A8_gain": [
+     0.869,
+     0.742,
+     0.807
+    ],
+    "A8_decline": [
+     0.768,
+     0.723,
+     0.808
+    ],
+    "A10": [
+     0.886,
+     0.783,
+     0.866
+    ],
+    "A11": [
+     0.882,
+     0.79,
+     0.875
+    ],
+    "A12_share": [
+     0.842,
+     0.743,
+     0.818
+    ],
+    "A12_amount": [
+     0.845,
+     0.747,
+     0.823
+    ],
+    "A12_drift": [
+     0.776,
+     0.744,
+     0.821
+    ],
+    "A13_final": [
+     0.839,
+     0.75,
+     0.821
+    ],
+    "A14": [
+     0.837,
+     0.741,
+     0.813
+    ],
+    "A16": [
+     0.821,
+     0.724,
+     0.798
+    ],
+    "A17_outside": [
+     0.842,
+     0.753,
+     0.819
+    ],
+    "A17_change": [
+     0.788,
+     0.719,
+     0.799
+    ],
+    "A18": [
+     0.85,
+     0.785,
+     0.822
+    ],
+    "A19": [
+     0.796,
+     0.683,
+     0.773
+    ]
+   }
+  }
+ },
+ "changing_share_before_collapse": 0.096,
+ "changing_share_quiet": 0.106,
+ "planned_set": [
+  {
+   "sites": 1000,
+   "collapses": 20,
+   "sets": 500,
+   "scores_above_both": 0.594,
+   "both_leads_clear_zero": 0.054,
+   "R1_cleared": 0.998,
+   "interval_holds_true_lead": 0.924,
+   "true_lead_over_R7": 0.0942,
+   "true_lead_over_R7L": 0.0124,
+   "fewest_squares": 55
+  },
+  {
+   "sites": 1000,
+   "collapses": 40,
+   "sets": 500,
+   "scores_above_both": 0.67,
+   "both_leads_clear_zero": 0.072,
+   "R1_cleared": 1.0,
+   "interval_holds_true_lead": 0.951,
+   "true_lead_over_R7": 0.0939,
+   "true_lead_over_R7L": 0.0125,
+   "fewest_squares": 55
+  },
+  {
+   "sites": 1000,
+   "collapses": 80,
+   "sets": 500,
+   "scores_above_both": 0.702,
+   "both_leads_clear_zero": 0.05,
+   "R1_cleared": 1.0,
+   "interval_holds_true_lead": 0.951,
+   "true_lead_over_R7": 0.0932,
+   "true_lead_over_R7L": 0.0128,
+   "fewest_squares": 55
+  },
+  {
+   "sites": 1000,
+   "collapses": 160,
+   "sets": 500,
+   "scores_above_both": 0.764,
+   "both_leads_clear_zero": 0.088,
+   "R1_cleared": 1.0,
+   "interval_holds_true_lead": 0.962,
+   "true_lead_over_R7": 0.0916,
+   "true_lead_over_R7L": 0.0132,
+   "fewest_squares": 54
+  }
+ ],
+ "requirement_at_1000_sites": null
+}
