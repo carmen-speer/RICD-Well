@@ -18,5 +18,6 @@ Who has seen what, before registration. Entries name the page, the kind of value
 | December 27, 2026 | Design session | A second reply from the Kansas Geological Survey, read directly: which past versions of rights, pumping and maps are kept | Database | No measured value |
 | December 27, 2026 | Design session | A third reply from the Kansas Geological Survey, read directly: an offer of dated downloads of the water-use data | Database | No measured value |
 | December 27, 2026 | Design session | Drillers' report files, read by script: column names, rock-type labels, counts of filled columns and of irrigation wells by decade | State | No measured value |
+| December 27, 2026 | Design session | Drillers' logs, read by script: pooled share of soaked ground recorded as caliche, cemented sand, topsoil and marl | State | Pooled statistics; no depth, level or yield |
 
 The records scout read pages through a filtering tool. The pages themselves hold results, so anyone making design decisions stays off the Geological Survey's Technical Series 22 and 25, its High Plains atlases and its annual water-level reports until registration.
