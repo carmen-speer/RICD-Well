@@ -98,14 +98,15 @@ def limit(repeats,workers):
     errors=collections.defaultdict(list); counts=collections.defaultdict(list)
     with ProcessPoolExecutor(workers) as ex:
         for k,e,c in ex.map(limit_case,jobs,chunksize=2): errors[k].append(e); counts[k].append(c)
-    rows=[]
-    for k in errors:
+    rows=[]; least={}
+    for k in sorted(errors,key=lambda k:k[1]):        # smallest swing first
         c=np.array(counts[k],float); g=np.random.default_rng([SEED,3]); w=g.multinomial(len(c),np.full(len(c),1/len(c)),4000)@c
         rise=(w[:,4]-w[:,3])/w[:,5]; loss=(w[:,0]-w[:,1])/w[:,2]; s=c.sum(0)
+        extra=loss-least.setdefault(k[0],loss)             # beyond what missing records cost at the smallest error
         rows.append(dict(kind=k[0],swing=k[1],error95=round(float(np.percentile(np.concatenate(errors[k]),95)),4),
             rise_in_false_alarms=round(float((s[4]-s[3])/s[5]),4),upper95=round(float(np.percentile(rise,97.5)),4),
-            fall_in_hits=round(float((s[0]-s[1])/s[2]),4),fall_upper95=round(float(np.percentile(loss,97.5)),4),false_alarms_complete=round(float(s[3]/s[5]),4),forecasts_kept=round(float(s[6]/s[7]),3)))
-    rows.sort(key=lambda r:r["error95"]); fine=lambda r:r["upper95"]<=.01 and r["fall_upper95"]<=.02
+            fall_in_hits=round(float((s[0]-s[1])/s[2]),4),extra_fall_upper95=round(float(np.percentile(extra,97.5)),4),false_alarms_complete=round(float(s[3]/s[5]),4),forecasts_kept=round(float(s[6]/s[7]),3)))
+    rows.sort(key=lambda r:r["error95"]); fine=lambda r:r["upper95"]<=.01 and r["extra_fall_upper95"]<=.02
     bad=[r["error95"] for r in rows if not fine(r)]
     good=[r["error95"] for r in rows if fine(r) and r["error95"]<min(bad,default=9)]
     best=int(100*max(good))/100 if good else None
