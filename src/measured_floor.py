@@ -1,6 +1,6 @@
 """The measured floor H*, from drillers' reports. Pooled results only.
 
-Design draft 19, ruling 2. A well is able if its reported yield reaches the standard.
+Design draft 20, ruling 2. A well is able if its reported yield reaches the standard.
 p(T) is the share of irrigation wells able at full saturated thickness T, fitted so that
 it never falls as T rises. P is the share able in the quarter of wells with the greatest
 thickness. H* is the smallest T with p(T) >= P/2.
