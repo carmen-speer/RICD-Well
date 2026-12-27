@@ -14,5 +14,6 @@ Who has seen what, before registration. Entries name the page, the kind of value
 | December 24, 2026 | Kansas yield and limits scout (separate agent) | Names of monitoring wells and one well identifier with a link, on a local management area's page; no value, link not opened | Well | Not relayed; the scout takes no design decisions |
 | December 24, 2026 | Design session | Two saturated-thickness criteria used by Kansas agencies, with no area named | Policy criteria | One is the official line of the design's secondary run |
 | December 24, 2026 | Rainfall scout and design session | Annual precipitation, 1901 to 2025 | Climate division | Intended: droughts are defined from rainfall before any well is looked at |
+| December 27, 2026 | Design session | A reply from the Kansas Geological Survey, read directly and not through a separate agent: counts of network wells, a database code, how the bedrock map is made | Network | No measured value. The two counts were asked for and are the kind the design allows |
 
 The records scout read pages through a filtering tool. The pages themselves hold results, so anyone making design decisions stays off the Geological Survey's Technical Series 22 and 25, its High Plains atlases and its annual water-level reports until registration.
