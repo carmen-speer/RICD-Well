@@ -1,9 +1,10 @@
 """Part B: conditional paired statistical power. No aquifer or Kansas inputs."""
 from __future__ import annotations
-import argparse
+import argparse, os
 from dataclasses import dataclass, asdict, replace
 from functools import lru_cache
 from math import asin, pi
+from multiprocessing import Pool
 from statistics import NormalDist
 from time import perf_counter
 import numpy as np
@@ -17,6 +18,12 @@ PILOT=5
 # what has been seen. EARLIER_LEAD, the figure ruled December 24, is reported beside it.
 PLANNED_LEAD=.04
 EARLIER_LEAD=.10
+# Leads at steady sites (ruled December 27). STEADY_LEAD is what the go-ahead counts:
+# about half the .034 the full simulation measured. FULL_STEADY_LEAD is shown beside it.
+STEADY_LEAD=.02
+FULL_STEADY_LEAD=.034
+SHARES=(.05,.10,.20,.30,.50)
+MIN_EVENTS=20
 YEARS=18
 CLUSTER=8
 NORMAL=NormalDist()
@@ -35,11 +42,13 @@ class Case:
     fpr:float=.20
     qpos:float=.7
     qneg:float=.7
+    steady:float=0.
 
     @property
     def pplus(self): return min(.8,self.share*self.pos_multiplier)
     @property
-    def true_delta(self): return self.pplus*(self.tpr-.50)-self.share*(self.fpr-.20)
+    def true_delta(self): return (self.pplus*(self.tpr-.50)-self.share*(self.fpr-.20)
+                                   +(1-self.pplus)*self.steady)
 
 def agreement(p1,p2,r):
     """Gaussian copula agreement via integration of Plackett's derivative.
@@ -124,12 +133,12 @@ def latent(c,groups,random):
     return np.sqrt(c.rho)*shared[:,groups,None]+np.sqrt(1-c.rho)*residual
 
 def paired_flags(c,y,change,x,identical=False):
-    pos=y==1
+    pos=y==1; settled=.6+c.steady
     p1=np.where(pos,np.where(change,.5,.6),.2)
-    p2=np.where(pos,np.where(change,c.tpr,.6),np.where(change,c.fpr,.2))
-    r=np.where(pos,np.where(change,calibrate(.5,c.tpr,c.qpos),calibrate(.6,.6,.95)),
+    p2=np.where(pos,np.where(change,c.tpr,settled),np.where(change,c.fpr,.2))
+    r=np.where(pos,np.where(change,calibrate(.5,c.tpr,c.qpos),calibrate(.6,settled,.95)),
                   np.where(change,calibrate(.2,c.fpr,c.qneg),calibrate(.2,.2,.95)))
-    thresholds={p:NORMAL.inv_cdf(1-p) for p in (.5,.6,.2,c.tpr,c.fpr)}
+    thresholds={p:NORMAL.inv_cdf(1-p) for p in (.5,.6,.2,c.tpr,c.fpr,settled)}
     def threshold(p):
         a=np.empty(p.shape)
         for v,h in thresholds.items(): a[p==v]=h
@@ -145,12 +154,13 @@ def changing_status(c,y,random):
     return x>np.where(y==1,NORMAL.inv_cdf(1-c.pplus),NORMAL.inv_cdf(1-c.share))
 
 def case_key(c):
-    return tuple(asdict(c).items())
+    # A tie at steady sites keeps the key, and so the draws, of specification 0.5.
+    return tuple((k,v) for k,v in asdict(c).items() if k!="steady" or v)
 
 def feasible(c):
     if c.D>c.B//2 or c.G>c.D or c.G>c.B//8: return "infeasible cohort"
     try:
-        calibrate(.5,c.tpr,c.qpos); calibrate(.2,c.fpr,c.qneg)
+        calibrate(.5,c.tpr,c.qpos); calibrate(.2,c.fpr,c.qneg); calibrate(.6,.6+c.steady,.95)
     except ValueError: return "infeasible agreement"
     return None
 
@@ -173,6 +183,40 @@ def cases():
     grid.append(replace(large,tpr=.50+PLANNED_LEAD/2,fpr=.20-PLANNED_LEAD/2))
     # CHOICE: one-departure rule applies to all sensitivities, including q.
     return list(dict.fromkeys(grid))
+
+def steady_cases():
+    """The go-ahead grid of specification 0.6: leads at changing and steady sites."""
+    base=Case(tpr=.50+PLANNED_LEAD,steady=STEADY_LEAD)
+    grid=[replace(base,B=b,D=d,G=g,share=s) for b in (200,400,1000,2000)
+          for d in (20,40,80,160,320) for g in (5,10,20,40) for s in SHARES]
+    grid.extend(replace(base,steady=FULL_STEADY_LEAD,B=b,D=d,G=g,share=s) for b in (400,1000)
+                for d in (20,40,80,160) for g in (10,20) for s in (.10,.20,.30))
+    middle=replace(base,B=1000,D=80,G=20,share=.10)
+    grid.extend(replace(middle,rho=r) for r in (0.,.6))
+    grid.extend((replace(middle,unequal=True),replace(middle,qpos=.85),replace(middle,qneg=.85)))
+    return [c for c in dict.fromkeys(grid) if feasible(c) is None]
+
+def central(r):
+    return (r["rho"]==.3 and not r["unequal"] and r["pos_multiplier"]==1
+            and r["qpos"]==.7 and r["qneg"]==.7 and r["fpr"]==.2)
+
+def requirement(rows,steady=STEADY_LEAD):
+    """For each changing share, the smallest sites, collapses and events with an 80%
+    chance of a win. Shares are kept apart: with a lead at steady sites, more changing
+    sites are no longer simply better."""
+    out={}
+    for s in SHARES:
+        ok=[r for r in rows if central(r) and r["steady"]==steady and r["share"]==s and r["win"]>=.8]
+        out[s]=[{k:r[k] for k in ("B","D","G","win","established","r1","coverage")} for r in ok
+                if not any(all(o[k]<=r[k] for k in "BDG") and any(o[k]<r[k] for k in "BDG") for o in ok)]
+    return out
+
+def go_ahead(need,sites,collapses,events,share):
+    """Blind counts against the requirement, at the run shares on both sides of the count."""
+    if events<MIN_EVENTS or share>max(SHARES): return False
+    below=[s for s in SHARES if s<=share]; above=[s for s in SHARES if s>=share]
+    use={max(below) if below else min(SHARES),min(above)}
+    return all(any(r["B"]<=sites and r["D"]<=collapses and r["G"]<=events for r in need[s]) for s in use)
 
 def ci(scores_,weights,counts):
     vals=scores(weights@counts)[2]; bad=~np.isfinite(vals)
@@ -237,7 +281,7 @@ def front(rows,lead):
     """Smallest combinations reaching an 80% chance of a win at this lead."""
     # CHOICE: count coordinates of conditional design use median across
     # replicates; uncertainty/quantiles are also in case output, not hidden.
-    candidates=[r for r in rows if r["rho"]==.3 and abs((r["tpr"]-r["fpr"])-.3-lead)<1e-9
+    candidates=[r for r in rows if r.get("steady",0)==0 and r["rho"]==.3 and abs((r["tpr"]-r["fpr"])-.3-lead)<1e-9
                 and r["win"]>=.8 and r["pos_multiplier"]==1 and not r["unequal"]
                 and r["qpos"]==.7 and r["qneg"]==.7]
     coords=("changing_blocks_median","collapsing_changing_blocks_median","D","G")
@@ -257,10 +301,31 @@ def decisions(rows):
                 min_separate_events=min(eligible,default=None),conditional_only=True,
                 collapse_minimum=max(10,min(r["D"] for r in planned)) if planned else None)
 
+def timed(task):
+    c,reps=task; tick=perf_counter(); row=run_case(c,reps)
+    row["seconds"]=perf_counter()-tick; return row
+
+def steady_main(pilot,reps):
+    start=perf_counter(); rows=[]
+    with Pool(os.cpu_count()) as pool:
+        for row in pool.imap(timed,[(c,reps) for c in steady_cases()]):
+            rows.append(row); print({k:row[k] for k in ("B","D","G","share","steady","win","seconds")},flush=True)
+    elapsed=perf_counter()-start
+    settings=dict(repeats=reps,bootstraps=BOOTSTRAPS,seed=SEED,pilot=pilot,cluster=CLUSTER,years=YEARS,
+                  changing_lead=PLANNED_LEAD,steady_lead=STEADY_LEAD,full_steady_lead=FULL_STEADY_LEAD,
+                  minimum_events=MIN_EVENTS)
+    need={} if pilot else dict(requirement=requirement(rows),
+                               requirement_at_full_steady_lead=requirement(rows,FULL_STEADY_LEAD))
+    write_results("well_site_count"+("_pilot" if pilot else ""),settings,rows,decisions=need,
+                  seconds=elapsed,estimated_full_seconds=elapsed*REPEATS/reps)
+    print(f"Elapsed {elapsed:.2f}s; estimated full {elapsed*REPEATS/reps:.2f}s")
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pilot",action="store_true",help="five repeats per feasible power case")
+    parser.add_argument("--steady",action="store_true",help="the go-ahead grid of specification 0.6")
     args=parser.parse_args(); reps=PILOT if args.pilot else REPEATS
+    if args.steady: return steady_main(args.pilot,reps)
     start=perf_counter(); rows=[]; skipped=[]
     for c in cases():
         why=feasible(c)

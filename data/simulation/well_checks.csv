@@ -25,6 +25,9 @@ Part B marginal rates and agreement,"22 feasible combinations, 250,000 independe
 Part B identical flags,point ΔJ=0; all paired resamples tie,PASS
 Part B production flag mapping,all four outcome × changing strata within 1.610 SE,PASS
 Part B planned lead,243 feasible cases at 0.04; each lead read separately,PASS
+Part B lead at steady sites,rates and agreement within 1.62 SE; overall lead 0.025 by hand,PASS
+Part B go-ahead rule,363 feasible cases; both neighbouring shares and 20 events required,PASS
+divergence sorting,equals the count over all pairs; best score equals the best cut-off; projected margin by hand,PASS
 1000 randomized records: independent reference,"3,000 draw comparisons; flags, cases, statuses, crossings, episodes and readings agree",PASS
 saved posterior draws: independent reference,"4,000 draws; SHA256 9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7",PASS
 identity guard,"93,604 defined historical distances checked in reference suite; 31,498 undefined readings counted; deliberate corruption rejected",PASS

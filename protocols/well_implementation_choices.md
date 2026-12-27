@@ -51,6 +51,8 @@ December 26, specification 0.5, flex accounts: `base` in `h9_projection` is the 
 
 ### Part B
 
+December 27, specification 0.6: `python src/well_power.py --steady` runs the go-ahead grid and `go_ahead` applies the rule to blind counts. Cases with a tie at steady sites keep their draws and reproduce the full run exactly, so they are not run again.
+
 December 26, specification 0.4: `PLANNED_LEAD` (0.04) and `EARLIER_LEAD` (0.10) sit at the top of `src/well_power.py`. The go-ahead set and the collapse minimum are read at the planned lead; the set at the earlier lead is stored beside them. The minimum number of separate events and the sensitivity cases keep the central rates below. The cases of specification 0.3 are unchanged and reproduce exactly.
 20. In the unequal-event case use as near to half as possible for the largest event while leaving at least one collapse in every other event.
 21. Spillover uses cyclic numerical cluster order, with distinct starting clusters. Only touched clusters are joined for resampling.

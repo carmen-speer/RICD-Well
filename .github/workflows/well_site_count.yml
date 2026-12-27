@@ -1,0 +1,61 @@
+# Two follow-ups to the full simulation (specification 0.6). No Kansas record is read.
+# sites: how many sites, collapses and separate events the go-ahead needs.
+# divergence: does reading the official account sort cut sites better than not reading it.
+# Commits only their result files in data/simulation.
+name: well site count
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: well-site-count
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+jobs:
+  work:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: site_count
+            command: python src/well_power.py --steady
+          - name: divergence
+            command: python src/well_divergence.py
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: ${{ matrix.command }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: data/simulation/well_${{ matrix.name }}.*
+          if-no-files-found: error
+  join:
+    needs: work
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: data/simulation
+      - name: Commit results only
+        run: |
+          set -euo pipefail
+          git add -- data/simulation
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record site count and divergence results (invented aquifers only)'
+          git pull --rebase origin main
+          git push

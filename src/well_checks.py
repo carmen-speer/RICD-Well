@@ -4,12 +4,13 @@ import hashlib
 import argparse
 from time import perf_counter
 import numpy as np
+from well_divergence import sorting,best,depth
 from well_model import (rng,fit,tracker,trend,ledger,identity_check,flag_summary,
     risk_set,outcomes,limit_history,h9_projection,flex_readings,predictions,changing,write_results,
     OUT,SEED,FLOOR,med,DRAWS)
 from well_reference import reading,aggregate,rival
 from well_worlds import generate,cutoff,CENTRAL,fit_random,site_draws,short_record,evaluate,new_agg,accumulate,summarize
-from well_power import cases,feasible,decisions,PLANNED_LEAD,EARLIER_LEAD,Case,calibrate,agreement,paired_flags,cohort,changing_status,latent
+from well_power import steady_cases,requirement,go_ahead,STEADY_LEAD,FULL_STEADY_LEAD,cases,feasible,decisions,PLANNED_LEAD,EARLIER_LEAD,Case,calibrate,agreement,paired_flags,cohort,changing_status,latent
 
 RANDOM_RECORDS=1000
 RANDOM_DRAWS=3
@@ -315,6 +316,42 @@ def power_checks():
     assert len(listed)==243 and all(feasible(c) is None for c in listed)
     check("Part B planned lead",f"{len(listed)} feasible cases at {PLANNED_LEAD:.2f}; each lead read separately")
 
+def steady_checks():
+    # Production rates with a lead at steady sites, in the order steady/changing.
+    r=rng("checks","steady_flag_mapping"); n=CALIBRATION_N; maxz=0.
+    for lead in (STEADY_LEAD,FULL_STEADY_LEAD):
+        c=Case(B=4,tpr=.5+PLANNED_LEAD,steady=lead)
+        y=np.repeat(np.array([[1.],[1.],[0.],[0.]]),n,axis=1)
+        ch=np.repeat(np.array([[False],[True],[False],[True]]),n,axis=1)
+        a,b=paired_flags(c,y,ch,r.standard_normal((2,4,n)))
+        for i,(p1,p2,q) in enumerate(((.6,.6+lead,.95),(.5,.54,.7),(.2,.2,.95),(.2,.2,.7))):
+            for seen,p in ((b[i].mean(),p1),(a[i].mean(),p2),((a[i]==b[i]).mean(),q)):
+                z=abs(seen-p)/np.sqrt(p*(1-p)/n); maxz=max(maxz,z); assert z<=3.5
+    close(Case(tpr=.54,share=.25,steady=.02).true_delta,.25*.04+.75*.02)
+    check("Part B lead at steady sites",f"rates and agreement within {maxz:.2f} SE; overall lead 0.025 by hand")
+    def row(B,D,G,share,win):
+        return dict(B=B,D=D,G=G,share=share,win=win,rho=.3,unequal=False,pos_multiplier=1.,qpos=.7,
+                    qneg=.7,fpr=.2,steady=STEADY_LEAD,established=0.,r1=1.,coverage=.95)
+    need=requirement([row(400,40,20,.1,.79),row(400,80,20,.1,.81),row(1000,160,20,.1,.9),row(1000,160,20,.2,.8)])
+    assert [r["D"] for r in need[.1]]==[80] and [r["D"] for r in need[.2]]==[160]
+    assert go_ahead(need,1000,160,20,.15) and not go_ahead(need,1000,159,20,.15)
+    assert go_ahead(need,400,80,20,.1) and not go_ahead(need,400,80,19,.1) and not go_ahead(need,1e9,1e9,1e9,.6)
+    assert not go_ahead(need,1e9,1e9,1e9,.05)
+    assert all(feasible(c) is None for c in steady_cases())
+    check("Part B go-ahead rule",f"{len(steady_cases())} feasible cases; both neighbouring shares and 20 events required")
+
+def divergence_checks():
+    # Sorting ability by counting every pair, against the binned form.
+    r=rng("checks","sorting"); hi=r.integers(0,12,60); lo=r.integers(0,9,80)
+    pairs=np.mean([(a>b)+.5*(a==b) for a in hi for b in lo])
+    pos,neg=np.bincount(hi,minlength=12).astype(float),np.bincount(lo,minlength=12).astype(float)
+    close(sorting(pos,neg),pairs)
+    cuts=max(np.mean(hi>=k)-np.mean(lo>=k) for k in range(12)); close(best(pos,neg),cuts)
+    # Two draws, a margin of 10 feet, yearly loss of 1 then 4 feet: 5 and -10 feet left.
+    S=np.array([[.1,.2]]); R=10*S; flows=np.repeat(np.array([[[.1],[.8]]]),5,axis=2)
+    close(-depth(R,S,flows),[-2.5])
+    check("divergence sorting","equals the count over all pairs; best score equals the best cut-off; projected margin by hand")
+
 def independent_compare(h,q,S,E):
     r=tracker(h,q,S,E); b=r["tracker"]["book"]
     B,K=S.shape; checks=0
@@ -397,7 +434,7 @@ def main():
     start=perf_counter()
     print("RICD-Well v0.3 validation | seed",SEED,"| no pilot/full run",flush=True)
     H,Q,E=five_examples()
-    noiseless(); site_yield_checks(); cutoff_checks(); limits_checks(); flex_checks(); fixed_records(); power_checks()
+    noiseless(); site_yield_checks(); cutoff_checks(); limits_checks(); flex_checks(); fixed_records(); power_checks(); steady_checks(); divergence_checks()
     digest=reference_checks(H,Q,E)
     for filename in args.archive:
         with np.load(filename) as z:
