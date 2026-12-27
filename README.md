@@ -6,16 +6,38 @@
 
 Well is a tracker of collapse risk in groundwater, built on the theory Recursive Information-Container Dynamics (RICD). It starts with the High Plains aquifer in Kansas, where water levels are measured by tape every January and each water right's pumping is reported every year.
 
-Well carries RICD's main prediction test: using only what was known at the time, can the theory's point of no return foresee which parts of the aquifer will run too low to pump within five years?
+Well carries RICD's main prediction test: can the theory's point of no return foresee, up to five years ahead, which parts of the aquifer will run too low to water a full field? Behind it lies a second question: what separates the wells that survive a drought from the wells that do not?
 
-**Status (December 24, 2026):** design stage. No well data has been read. Done so far:
+## Results so far
 
-- **Design:** the container, the floor, what counts as collapse, how renewal is read, the messengers and the comparison tests are set out in [`protocols/well_design_draft_21.md`](protocols/well_design_draft_21.md).
-- **Blind checks of the records:** how Kansas organizes its water levels, pumping reports and drillers' reports, read for structure alone.
-- **First trials on invented aquifers:** the tracker scored above both trend rivals, 0.83 against 0.80 for a straight line and 0.73 for a percentage trend, and led in 11 of 12 kinds of aquifer. These trials are exploratory and shaped the design ([`reports/first_simulation_trials.md`](reports/first_simulation_trials.md)).
+**In the full simulation, the tracker foresaw collapse better than both of its rivals.** It caught 86 of every 100 collapses within the next five years and raised a false alarm in 2 of every 100 quiet cases. The aquifers were invented, so that the right answer was known in every one.
+
+| Forecaster | Collapses caught | False alarms | Score (caught minus false alarms) |
+|---|---|---|---|
+| **Tracker** | **86%** | **2%** | **0.84** |
+| Straight line: the water keeps falling by the same number of feet | 83% | 3% | 0.80 |
+| Percentage trend: the water keeps falling by the same percentage | 75% | 2% | 0.73 |
+
+- **It led across very different aquifers.** It scored above the percentage trend in all 25 kinds and above the straight line in 23.
+- **It held up under harder conditions.** Pooled over all kinds, it led both rivals in each of 13 settings, including noisier levels, stronger swings in rainfall and poorer knowledge of the ground.
+- **It led most where good luck hides a problem.** When extra water flowed in for a few years and then stopped, the tracker scored 0.84 and the straight line 0.68. A trend sees the level holding. The tracker also sees how much is being pumped.
+- **The straight line led in two kinds:** where inflow drops for good, and where a growing share of pumping goes unreported.
+
+**What this means.** Weighing what is taken against what flows back gives a truer warning than following the water level alone. The Kansas test asks whether that holds in a real aquifer.
+
+Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`reports/first_simulation_trials.md`](reports/first_simulation_trials.md).
+
+## Where the project stands
+
+**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is drafted and under technical review. No water level, pumping amount or well yield has been seen by anyone deciding the design.
+
+- **Design:** the 21st draft, with the reason for every choice ([`protocols/well_design_draft_21.md`](protocols/well_design_draft_21.md)).
+- **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth a well needs to water a full circle of crops. The script that measures that depth from drillers' reports is built and tested on made-up wells.
+- **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
+- **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
 
-**What runs next:** the measured floor, from drillers' reports, now that a check of the state's files has counted 6,942 irrigation wells whose logs show the aquifer's full thickness ([`data/drillers_reports/`](data/drillers_reports/)); then the counts of sites, collapses and separate events, set against the requirement the simulation gives ([specification](protocols/well_simulation_specification_v0_6.md), [results](data/simulation/)); then the registration protocol; then the data.
+**What runs next:** the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 
@@ -29,7 +51,7 @@ Well is that same tool, used on an aquifer:
 - **What it actually does** is the water pumped and the level measured each January.
 - **What its messengers report** is the advice of state scientists, the positions of local groundwater boards and the pumpers' own conservation plans.
 
-**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that resource debt has used up the water above the floor, the level at which large wells give out.
+**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that resource debt has used up the water above the floor, the level below which a well can no longer water a full circle of crops.
 
 **An anchor** is outside help that holds a system up while it recovers, such as a payment that lets a farmer rest a field through a drought. When an anchor holds a weakened system upright, the tracker's collapse reading shows as distress.
 
@@ -47,8 +69,10 @@ The theory has its own repository: [Recursive Information-Container Dynamics](ht
 |---|---|
 | `protocols/` | The design, the simulation specification and the code notes |
 | `reports/` | Results, in plain language |
-| `data/simulation/` | Output of the code checks and first trials |
+| `data/simulation/` | Output of the full simulation, the code checks and the first trials |
 | `data/rainfall/` | The rainfall record and the droughts found in it |
-| `src/` | The simulation code, its checks, the drought script and the first trials |
+| `data/drillers_reports/` | The layout and fingerprints of the state's drillers' files, without any measurement |
+| `data/specific_yield_by_material.csv` | How much water each kind of ground releases, with its source |
+| `src/` | The simulation code, the floor scripts, the drought script, their checks and the first trials |
 | `exposure_record.md` | Who has seen what, before registration |
 | `CLAUDE.md` | The blindness rules every AI session follows |
