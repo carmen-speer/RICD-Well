@@ -1,5 +1,6 @@
 """Last simulation before registration: the protocol's final rules on invented aquifers.
-Specification 0.7. No Kansas record is read.
+Specification 0.8 (0.7 is the version of commit e947ee2). No Kansas record is read.
+Since 0.8, years filled in by the protocol enter the fit of renewal as well.
   python src/final_rules.py limit                      F1, the limit for filled-in reports
   python src/final_rules.py piece --index 0 --of 20 --out pieces     F2, one share of the forecasts
   python src/final_rules.py join pieces                F2 and F3 from all shares
@@ -15,7 +16,7 @@ from well_worlds import CENTRAL, generate
 OUT=Path(__file__).resolve().parents[1]/"data/simulation"
 ARMS=("A1","A2","A3","A4","A5","A6","A7","A8_gain","A8_decline","A10","A11","A12_share","A12_amount",
       "A12_drift","A13_final","A14","A16","A17_outside","A17_change","A18","A19")
-TIMES=range(8,30); COVER=.80; LEAST=8; REPEATS=40
+TIMES=range(8,30); COVER=.80; LEAST=8; REPEATS=40; FIRST=200   # new aquifers: earlier runs used repeats 0 to 101
 KINDS={"random years, 12 rights":(12,"random"),"runs of three years, 12 rights":(12,"runs"),
        "dry years, 12 rights":(12,"dry"),"random years, 5 rights":(5,"random")}
 SWINGS=(.1,.25,.5,.8,1.2)
@@ -87,27 +88,28 @@ def limit_case(a):
     r2,f2,usual=fill(np.where(hide,np.nan,q)); m=~np.isfinite(r2)&np.isfinite(f2)
     err=(np.abs(f2-total)/usual)[m]
     times=range(8,30,3); key=(1,ARMS.index(arm),rep)
-    A,y,_=forecasts(w,h,total,total,key,times,200); C,_,_=forecasts(w,h,raw,full,key,times,200)
+    A,y,_=forecasts(w,h,total,total,key,times,200); C,_,_=forecasts(w,h,full,full,key,times,200)
     both=np.isfinite(A[0])&np.isfinite(C[0])&np.isfinite(y); pos=both&(y==1); neg=both&(y==0)
     use=np.isfinite(A[0])&np.isfinite(y)
     return (name,swing),err,[(A[0]==1)[pos].sum(),(C[0]==1)[pos].sum(),pos.sum(),(A[0]==1)[neg].sum(),(C[0]==1)[neg].sum(),neg.sum(),both.sum(),use.sum()]
 
 def limit(repeats,workers):
-    jobs=[(k,s,a,r) for k in KINDS for s in SWINGS for a in ("A1","A3","A4","A7","A18") for r in range(repeats)]
+    jobs=[(k,s,a,r) for k in KINDS for s in SWINGS for a in ("A1","A3","A4","A7","A18") for r in range(FIRST,FIRST+repeats)]
     errors=collections.defaultdict(list); counts=collections.defaultdict(list)
     with ProcessPoolExecutor(workers) as ex:
         for k,e,c in ex.map(limit_case,jobs,chunksize=2): errors[k].append(e); counts[k].append(c)
     rows=[]
     for k in errors:
         c=np.array(counts[k],float); g=np.random.default_rng([SEED,3]); w=g.multinomial(len(c),np.full(len(c),1/len(c)),4000)@c
-        rise=(w[:,4]-w[:,3])/w[:,5]; s=c.sum(0)
+        rise=(w[:,4]-w[:,3])/w[:,5]; loss=(w[:,0]-w[:,1])/w[:,2]; s=c.sum(0)
         rows.append(dict(kind=k[0],swing=k[1],error95=round(float(np.percentile(np.concatenate(errors[k]),95)),4),
             rise_in_false_alarms=round(float((s[4]-s[3])/s[5]),4),upper95=round(float(np.percentile(rise,97.5)),4),
-            change_in_hits=round(float((s[1]-s[0])/s[2]),4),false_alarms_complete=round(float(s[3]/s[5]),4),forecasts_kept=round(float(s[6]/s[7]),3)))
-    rows.sort(key=lambda r:r["error95"]); bad=[r["error95"] for r in rows if r["upper95"]>.01]
-    good=[r["error95"] for r in rows if r["upper95"]<=.01 and r["error95"]<min(bad,default=9)]
+            fall_in_hits=round(float((s[0]-s[1])/s[2]),4),fall_upper95=round(float(np.percentile(loss,97.5)),4),false_alarms_complete=round(float(s[3]/s[5]),4),forecasts_kept=round(float(s[6]/s[7]),3)))
+    rows.sort(key=lambda r:r["error95"]); fine=lambda r:r["upper95"]<=.01 and r["fall_upper95"]<=.02
+    bad=[r["error95"] for r in rows if not fine(r)]
+    good=[r["error95"] for r in rows if fine(r) and r["error95"]<min(bad,default=9)]
     best=int(100*max(good))/100 if good else None
-    return dict(specification="0.7, F1",seed=SEED,repeats=repeats,rows=rows,limit=best)
+    return dict(specification="0.8, F1",seed=SEED,repeats=repeats,rows=rows,limit=best)
 
 # ---------------------------------------------------------------- F2 and F3
 def world_case(a):
@@ -117,12 +119,12 @@ def world_case(a):
     gone=pattern(w,g,q.shape,"mixed",.01); hh=np.where(g.random(h.shape)<.02,np.nan,h)
     late=np.where(g.random(B)<.2,g.integers(1,11,B),0); before=np.arange(h.shape[1])[None,:]<late[:,None]
     hh=np.where(before,np.nan,hh); qq=np.where(gone|before[:,None,:-1],np.nan,q); raw,full,_=fill(qq)
-    C=forecasts(w,hh,raw,full,(2,i,rep),TIMES,500)
+    C=forecasts(w,hh,full,full,(2,i,rep),TIMES,500)
     code=lambda x:np.where(np.isfinite(x),x,-1).astype(np.int8)
     return {f"{arm}|{rep}|{n}|{k}":code(v) for n,r in (("complete",A),("final",C)) for k,v in zip(("flag","y","moved"),r)}
 
 def piece(index,of,out,repeats,workers):
-    jobs=[(a,r) for r in range(repeats) for a in ARMS][index::of]; data={}
+    jobs=[(a,r) for r in range(FIRST,FIRST+repeats) for a in ARMS][index::of]; data={}
     with ProcessPoolExecutor(workers) as ex:
         for d in ex.map(world_case,jobs): data.update(d)
     Path(out).mkdir(parents=True,exist_ok=True); np.savez_compressed(Path(out)/f"final_{index:02d}.npz",**data)
@@ -161,30 +163,34 @@ def join(folder,sets,resamples):
         j=J(pool); summary[kind]=dict(tracker=round(float(j[0]),4),R7=round(float(j[1]),4),R7L=round(float(j[2]),4),
             hit_rate=round(float(pool[0,0]/pool[0,1]),4),false_alarm_rate=round(float(pool[0,2]/pool[0,3]),4),
             forecasts=int(pool[0,1]+pool[0,3]),worlds_ahead_of_both=sum(v[0]>max(v[1:]) for v in worlds.values()),worlds=worlds)
-    # F3: whole clusters from every world, final rules.
-    mine=[n for n in names if n.endswith("final")]
-    C=np.concatenate([per[n][0] for n in mine]); hit=np.concatenate([per[n][1] for n in mine]); mv=np.concatenate([per[n][2] for n in mine])
-    groups=len(C)//8; g=np.random.default_rng([SEED,5]); sites=125*8; power=[]
-    # Thinning leaves each collapsing site's record whole, so the target lead is that of the pooled sites.
-    P,N=C[hit].sum(0),C[~hit].sum(0)
-    for D in (20,40,80,160):
-        win=lead=r1=held=0; short=0; squares=[]; first=[]
-        pos=C[hit]; share=D/sites; keep_mean=(pos.mean(0)*share+C[~hit].mean(0)*(1-share)); true=J(keep_mean); td=true[0]-true[1:]
-        for _ in range(sets):
-            pick=(g.choice(groups,min(groups,1000),replace=False)[:,None]*8+np.arange(8)).ravel()
-            centre=np.repeat(g.uniform(0,1,(len(pick)//8,2))*[150,200],8,0)
-            bad=np.flatnonzero(hit[pick]); quiet=np.flatnonzero(~hit[pick])
-            # Whole clusters are used until the set has its collapses, then its quiet sites.
-            chosen=np.r_[bad[:D],quiet[:sites-D]]
-            if len(bad)<D: short+=1; continue
-            xy=centre[chosen]+g.uniform(-4,4,(sites,2)); c=C[pick[chosen]]; j=J(c.sum(0)); lo,hi,m=envelope(g,xy,c,24.,resamples)
-            win+=j[0]>max(j[1:]); lead+=(lo[1:]>0).all(); r1+=lo[0]>0; held+=np.mean((lo[1:]<=td)&(td<=hi[1:])); squares.append(m)
-        k=max(sets-short,1); power.append(dict(sites=sites,collapses=D,sets=k,scores_above_both=round(win/k,3),both_leads_clear_zero=round(lead/k,3),
-            R1_cleared=round(r1/k,3),interval_holds_true_lead=round(held/k,3),true_lead_over_R7=round(float(td[0]),4),true_lead_over_R7L=round(float(td[1]),4),fewest_squares=int(min(squares,default=0))))
-    m=mv.sum(0); reach=[r["collapses"] for r in power if r["scores_above_both"]>=.8 and r["collapses"]>=80]
-    return dict(specification="0.7, F2 and F3",seed=SEED,runs=len(mine),pooled=summary,
+    # F3: whole clusters from every world.
+    plans={}
+    for kind in ("final","complete"):
+        mine=[n for n in names if n.endswith(kind)]
+        C=np.concatenate([per[n][0] for n in mine]); hit=np.concatenate([per[n][1] for n in mine]); mv=np.concatenate([per[n][2] for n in mine])
+        groups=len(C)//8; g=np.random.default_rng([SEED,5]); sites=125*8; power=[]
+        # Thinning leaves each collapsing site's record whole, so the target lead is that of the pooled sites.
+        P,N=C[hit].sum(0),C[~hit].sum(0)
+        for D in (40,80,160,320):
+            win=lead=r1=held=0; short=0; squares=[]; first=[]
+            pos=C[hit]; share=D/sites; keep_mean=(pos.mean(0)*share+C[~hit].mean(0)*(1-share)); true=J(keep_mean); td=true[0]-true[1:]
+            for _ in range(sets):
+                pick=(g.choice(groups,min(groups,1000),replace=False)[:,None]*8+np.arange(8)).ravel()
+                centre=np.repeat(g.uniform(0,1,(len(pick)//8,2))*[150,200],8,0)
+                bad=np.flatnonzero(hit[pick]); quiet=np.flatnonzero(~hit[pick])
+                # Whole clusters are used until the set has its collapses, then its quiet sites.
+                chosen=np.r_[bad[:D],quiet[:sites-D]]
+                if len(bad)<D: short+=1; continue
+                xy=centre[chosen]+g.uniform(-4,4,(sites,2)); c=C[pick[chosen]]; j=J(c.sum(0)); lo,hi,m=envelope(g,xy,c,24.,resamples)
+                win+=j[0]>max(j[1:]); lead+=(lo[1:]>0).all(); r1+=lo[0]>0; held+=np.mean((lo[1:]<=td)&(td<=hi[1:])); squares.append(m)
+            k=max(sets-short,1); power.append(dict(sites=sites,collapses=D,sets=k,scores_above_both=round(win/k,3),both_leads_clear_zero=round(lead/k,3),
+                R1_cleared=round(r1/k,3),interval_holds_true_lead=round(held/k,3),true_lead_over_R7=round(float(td[0]),4),true_lead_over_R7L=round(float(td[1]),4),fewest_squares=int(min(squares,default=0))))
+        plans[kind]=power
+        if kind=="final": moved=mv.sum(0)
+    m=moved; reach=[r["collapses"] for r in plans["final"] if r["scores_above_both"]>=.8 and r["collapses"]>=80]
+    return dict(specification="0.8, F2 and F3",seed=SEED,runs=len(mine),pooled=summary,
         changing_share_before_collapse=round(float(m[0]/m[1]),3),changing_share_quiet=round(float(m[2]/m[3]),3),
-        planned_set=power,requirement_at_1000_sites=min(reach,default=None))
+        planned_set=plans["final"],same_with_complete_records=plans["complete"],requirement_at_1000_sites=min(reach,default=None))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument("what",choices=("limit","piece","join")); p.add_argument("folder",nargs="?")
@@ -193,7 +199,7 @@ def main():
     a=p.parse_args()
     if a.what=="piece": piece(a.index,a.of,a.out,a.repeats or REPEATS,a.workers); return
     r=limit(a.repeats or 6,a.workers) if a.what=="limit" else join(a.folder,a.sets,1000)
-    name="final_rules_limit.json" if a.what=="limit" else "final_rules.json"
+    name="final_rules_v0_8_limit.json" if a.what=="limit" else "final_rules_v0_8.json"
     text=json.dumps(r,indent=1); (OUT/name).write_text(text+"\n"); print(text)
 
 if __name__=="__main__": main()

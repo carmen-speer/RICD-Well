@@ -1,5 +1,5 @@
-# Last simulation before registration, on invented aquifers (specification 0.7). No Kansas record is read.
-# Commits only final_rules.json and final_rules_limit.json in data/simulation.
+# Last simulation before registration, on invented aquifers (specification 0.8). No Kansas record is read.
+# Commits only final_rules_v0_8.json and final_rules_v0_8_limit.json in data/simulation.
 name: well final rules
 on:
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: limit
-          path: data/simulation/final_rules_limit.json
+          path: data/simulation/final_rules_v0_8_limit.json
           if-no-files-found: error
   join:
     needs: [pieces, limit]
@@ -75,10 +75,10 @@ jobs:
       - name: Commit results only
         run: |
           set -euo pipefail
-          git add -- data/simulation/final_rules.json data/simulation/final_rules_limit.json
+          git add -- data/simulation/final_rules_v0_8.json data/simulation/final_rules_v0_8_limit.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Record the final-rules simulation (invented aquifers only)'
+          git commit -m 'Record the final-rules simulation, specification 0.8 (invented aquifers only)'
           git pull --rebase origin main
           git push
