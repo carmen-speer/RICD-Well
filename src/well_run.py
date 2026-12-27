@@ -68,7 +68,7 @@ def join(a):
     rows.sort(key=where); rows+=W.mix_h9(rows)
     trial=a.repeats is not None; name="well_worlds_trial" if trial else "well_worlds"
     full=sum(t["seconds"]*c[2]/t["repeats"] for t,c in zip(sorted(timing,key=where),cells()))
-    head=dict(specification="Well simulation 0.3; design 12; C-CT 0.3",seed=SEED,numpy=np.__version__,trial=trial,
+    head=dict(specification="Well simulation 0.4; design 13; C-CT 0.3",seed=SEED,numpy=np.__version__,trial=trial,
         blocks=W.BLOCKS,years=W.YEARS,draws=DRAWS,central_repeats=a.repeats or W.REPEATS,
         sensitivity_repeats=a.repeats or W.SENSITIVITY_REPEATS,rows=len(rows),
         machine_hours=sum(t["seconds"] for t in timing)/3600,estimated_full_machine_hours=full/3600,

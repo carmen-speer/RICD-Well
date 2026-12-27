@@ -42,7 +42,7 @@ def jsonable(x):
 def write_results(name, settings, rows, **extra):
     OUT.mkdir(parents=True, exist_ok=True)
     payload = dict(seed=SEED, numpy=np.__version__, python=platform.python_version(),
-                   specification="Well simulation 0.3; design 12; C-CT 0.3",
+                   specification="Well simulation 0.4; design 13; C-CT 0.3",
                    settings=settings, rows=rows, **extra)
     (OUT/(name+".json")).write_text(json.dumps(jsonable(payload), indent=2, allow_nan=False))
     fields = sorted({k for row in rows for k in row})

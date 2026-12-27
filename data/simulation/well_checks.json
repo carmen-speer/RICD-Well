@@ -1,8 +1,8 @@
 {
   "seed": 20261224,
-  "numpy": "2.5.3",
+  "numpy": "2.3.5",
   "python": "3.13.18",
-  "specification": "Well simulation 0.3; design 12; C-CT 0.3",
+  "specification": "Well simulation 0.4; design 13; C-CT 0.3",
   "settings": {
     "seed": 20261224,
     "random_records": 1000,
@@ -114,7 +114,7 @@
     {
       "check": "Part B marginal rates and agreement",
       "status": "PASS",
-      "detail": "19 feasible combinations, 250,000 independent calibration draws each; max 2.257 SE"
+      "detail": "22 feasible combinations, 250,000 independent calibration draws each; max 2.484 SE"
     },
     {
       "check": "Part B identical flags",
@@ -125,6 +125,11 @@
       "check": "Part B production flag mapping",
       "status": "PASS",
       "detail": "all four outcome \u00d7 changing strata within 1.610 SE"
+    },
+    {
+      "check": "Part B planned lead",
+      "status": "PASS",
+      "detail": "243 feasible cases at 0.04; each lead read separately"
     },
     {
       "check": "1000 randomized records: independent reference",
@@ -147,6 +152,6 @@
       "detail": "User instructed not to run pilot"
     }
   ],
-  "seconds": 12.025848155000006,
+  "seconds": 14.039595403999982,
   "draw_sha256": "9351e931f8caad9faf7ff845f76bdc669e18d6965e4348530fb9751afa581dc7"
 }

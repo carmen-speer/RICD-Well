@@ -48,6 +48,8 @@ These are the open-detail readings explicitly marked with `CHOICE:` in the sourc
 19. Choose the changing-site cutoffs using pooled central-case classification counts. Exact ties favor the registered provisional pair, then the narrower ratio band. No collapse or predictor scores enter that selection.
 
 ### Part B
+
+December 26, specification 0.4: `PLANNED_LEAD` (0.04) and `EARLIER_LEAD` (0.10) sit at the top of `src/well_power.py`. The go-ahead set and the collapse minimum are read at the planned lead; the set at the earlier lead is stored beside them. The minimum number of separate events and the sensitivity cases keep the central rates below. The cases of specification 0.3 are unchanged and reproduce exactly.
 20. In the unequal-event case use as near to half as possible for the largest event while leaving at least one collapse in every other event.
 21. Spillover uses cyclic numerical cluster order, with distinct starting clusters. Only touched clusters are joined for resampling.
 22. The one-departure sensitivity rule applies to the agreement parameters too; infeasible marginal/paired agreements and event combinations are listed, not silently clipped.

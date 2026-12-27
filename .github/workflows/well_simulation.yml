@@ -1,4 +1,4 @@
-# Full simulation on invented aquifers (specification 0.3). No Kansas record is read.
+# Full simulation on invented aquifers (specification 0.4). No Kansas record is read.
 # trial: one repeat of every case, to test the chain and time the full run.
 # full: every repeat, plus Part B (how many sites the test needs).
 # Commits only the result files in data/simulation.

@@ -12,6 +12,11 @@ from well_model import rng, clustered_counts, scores, write_results, SEED
 REPEATS=2000
 BOOTSTRAPS=1000
 PILOT=5
+# Leads at changing sites. PLANNED_LEAD is what the design plans for (ruled December 26):
+# the lead the confirmed first trials showed, so a go-ahead means the test can detect
+# what has been seen. EARLIER_LEAD, the figure ruled December 24, is reported beside it.
+PLANNED_LEAD=.04
+EARLIER_LEAD=.10
 YEARS=18
 CLUSTER=8
 NORMAL=NormalDist()
@@ -158,6 +163,14 @@ def cases():
                 "qpos":(.5,.85),"qneg":(.85,)}
     for key,values in departures.items(): grid.extend(replace(center,**{key:v}) for v in values)
     grid.append(replace(center,tpr=.55,fpr=.15))
+    # The planned lead is smaller, so it needs a larger range of sites and collapses.
+    small=replace(center,tpr=.50+PLANNED_LEAD)
+    grid.extend(replace(small,B=b,D=d,G=g,share=s) for b in (400,1000,2000)
+                for d in (40,80,160,320,480,640,960) if d<=b//2
+                for g in (5,10,20,40) for s in (.10,.20,.30,.50))
+    large=replace(small,B=1000,D=320,G=20,share=.50)
+    grid.extend(replace(large,rho=r) for r in (0.,.6))
+    grid.append(replace(large,tpr=.50+PLANNED_LEAD/2,fpr=.20-PLANNED_LEAD/2))
     # CHOICE: one-departure rule applies to all sensitivities, including q.
     return list(dict.fromkeys(grid))
 
@@ -220,24 +233,29 @@ def run_case(c,reps=REPEATS):
             out[k+"_p95"]=float(np.percentile(finite,95))
     return out
 
-def decisions(rows):
+def front(rows,lead):
+    """Smallest combinations reaching an 80% chance of a win at this lead."""
     # CHOICE: count coordinates of conditional design use median across
     # replicates; uncertainty/quantiles are also in case output, not hidden.
-    candidates=[r for r in rows if r["rho"]==.3 and abs((r["tpr"]-r["fpr"])-.3-.10)<1e-9
+    candidates=[r for r in rows if r["rho"]==.3 and abs((r["tpr"]-r["fpr"])-.3-lead)<1e-9
                 and r["win"]>=.8 and r["pos_multiplier"]==1 and not r["unequal"]
                 and r["qpos"]==.7 and r["qneg"]==.7]
     coords=("changing_blocks_median","collapsing_changing_blocks_median","D","G")
-    front=[r for r in candidates if not any(all(s[k]<=r[k] for k in coords)
+    return [r for r in candidates if not any(all(s[k]<=r[k] for k in coords)
             and any(s[k]<r[k] for k in coords) for s in candidates)]
+
+def decisions(rows):
+    planned=front(rows,PLANNED_LEAD); earlier=front(rows,EARLIER_LEAD)
     # CHOICE: separate-event gate uses the stated central case D=40,
     # B=400, share=.20, equal event sizes, central agreement/rates.
     central=[r for r in rows if r["D"]==40 and r["B"]==400 and r["share"]==.2
              and r["rho"]==.3 and not r["unequal"] and r["pos_multiplier"]==1
              and r["tpr"]==.6 and r["fpr"]==.2 and r["qpos"]==.7 and r["qneg"]==.7]
     eligible=[r["G"] for r in central if r["coverage"]>=.92]
-    return dict(pareto=front,min_separate_events=min(eligible,default=None),
-                conditional_only=True,collapse_minimum=max(10,min([r["D"] for r in front],default=10))
-                if front else None)
+    return dict(planned_lead=PLANNED_LEAD,pareto=planned,
+                earlier_lead=EARLIER_LEAD,pareto_at_earlier_lead=earlier,
+                min_separate_events=min(eligible,default=None),conditional_only=True,
+                collapse_minimum=max(10,min(r["D"] for r in planned)) if planned else None)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

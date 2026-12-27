@@ -9,7 +9,7 @@ from well_model import (rng,fit,tracker,trend,ledger,identity_check,flag_summary
     OUT,SEED,FLOOR,med,DRAWS)
 from well_reference import reading,aggregate,rival
 from well_worlds import generate,cutoff,CENTRAL,fit_random,site_draws,short_record,evaluate,new_agg,accumulate,summarize
-from well_power import Case,calibrate,agreement,paired_flags,cohort,changing_status,latent
+from well_power import cases,feasible,decisions,PLANNED_LEAD,EARLIER_LEAD,Case,calibrate,agreement,paired_flags,cohort,changing_status,latent
 
 RANDOM_RECORDS=1000
 RANDOM_DRAWS=3
@@ -221,6 +221,7 @@ def power_checks():
     rates += [(.5,p,q) for p in (.5,.55,.6,.7,.8) for q in (.5,.7,.85)
               if abs(1-.5-p)<=q<=1-abs(.5-p)+1e-12]
     rates += [(.2,p,q) for p in (.15,.2) for q in (.7,.85)]
+    rates += [(.5,.5+PLANNED_LEAD,.7),(.5,.5+PLANNED_LEAD/2,.7),(.2,.2-PLANNED_LEAD/2,.7)]
     from statistics import NormalDist
     norm=NormalDist()
     maxse=0.
@@ -259,6 +260,18 @@ def power_checks():
             z=abs(observed-p)/np.sqrt(p*(1-p)/n)
             maxz=max(maxz,z); assert z<=3
     check("Part B production flag mapping",f"all four outcome × changing strata within {maxz:.3f} SE")
+    # Both leads are read separately, and each picks the smaller of two winning cases.
+    def row(lead,D,win):
+        return dict(B=1000,D=D,G=10,share=.2,rho=.3,unequal=False,pos_multiplier=1.,
+                    tpr=.5+lead,fpr=.2,qpos=.7,qneg=.7,win=win,coverage=.95,
+                    changing_blocks_median=D,collapsing_changing_blocks_median=D)
+    d=decisions([row(PLANNED_LEAD,320,.79),row(PLANNED_LEAD,480,.81),row(PLANNED_LEAD,640,.9),
+                 row(EARLIER_LEAD,40,.81),row(EARLIER_LEAD,80,.95)])
+    assert [r["D"] for r in d["pareto"]]==[480] and d["collapse_minimum"]==480
+    assert [r["D"] for r in d["pareto_at_earlier_lead"]]==[40]
+    listed=[c for c in cases() if abs(c.true_delta-c.share*PLANNED_LEAD)<1e-9]
+    assert len(listed)==243 and all(feasible(c) is None for c in listed)
+    check("Part B planned lead",f"{len(listed)} feasible cases at {PLANNED_LEAD:.2f}; each lead read separately")
 
 def independent_compare(h,q,S,E):
     r=tracker(h,q,S,E); b=r["tracker"]["book"]
