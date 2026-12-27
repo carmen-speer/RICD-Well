@@ -70,11 +70,12 @@ def contest(Z,gpm,town,standard=FULL_CIRCLE,resamples=RESAMPLES):
     T=Z.sum(1); able=(gpm>=standard).astype(float); one=np.ones(len(T)); H=floor(T,able,one)[0]
     names,at=np.unique(town.astype(str),return_inverse=True)
     r=np.random.default_rng([SEED,77]); part=r.permutation(np.arange(len(names))%ROUNDS)[at]
-    shared=np.zeros(len(T),bool); own=shared.copy()
+    shared=np.zeros(len(T),bool); own=shared.copy(); near=shared.copy()
     for f in range(ROUNDS):
         out=part==f; k,_,_=learn(Z[~out],able[~out])
-        shared[out]=T[out]>=floor(T[~out],able[~out],one[~out])[0]; own[out]=reaches(Z[out],k)
-    near=np.abs(T-H)<=BAND_FEET; a=able==1
+        h=floor(T[~out],able[~out],one[~out])[0]
+        shared[out]=T[out]>=h; near[out]=np.abs(T[out]-h)<=BAND_FEET; own[out]=reaches(Z[out],k)
+    a=able==1
     gain=((shared!=a).astype(float)-(own!=a))*near
     s=np.bincount(at,gain,len(names)); n=np.bincount(at,near,len(names))
     draw=r.multinomial(len(names),np.full(len(names),1/len(names)),size=resamples)

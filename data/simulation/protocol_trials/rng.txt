@@ -1,0 +1,8 @@
+field 0 years 8 true reach of 0.10: 0 mi | draft {0.0: 10} | revised {0.0: 6, 2.0: 4}
+field 0 years 20 true reach of 0.10: 0 mi | draft {0.0: 10} | revised {0.0: 10}
+field 5 years 8 true reach of 0.10: 7 mi | draft {10.0: 2, 15.0: 7, 20.0: 1} | revised {6.0: 6, 10.0: 4}
+field 5 years 20 true reach of 0.10: 7 mi | draft {15.0: 7, 20.0: 3} | revised {6.0: 10}
+field 15 years 8 true reach of 0.10: 20 mi | draft {50.0: 10} | revised {20.0: 10}
+field 15 years 20 true reach of 0.10: 20 mi | draft {50.0: 10} | revised {20.0: 10}
+field 30 years 8 true reach of 0.10: 40 mi | draft {50.0: 10} | revised {20.0: 1, 50.0: 9}
+field 30 years 20 true reach of 0.10: 40 mi | draft {50.0: 10} | revised {50.0: 10}

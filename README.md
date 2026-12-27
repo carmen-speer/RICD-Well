@@ -29,15 +29,16 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is drafted and under technical review. No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its third draft after two technical reviews ([`protocols/well_registration_protocol_draft_3.md`](protocols/well_registration_protocol_draft_3.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
-- **Design:** the 21st draft, with the reason for every choice ([`protocols/well_design_draft_21.md`](protocols/well_design_draft_21.md)).
+- **Design:** the 22nd draft, with the reason for every choice ([`protocols/well_design_draft_22.md`](protocols/well_design_draft_22.md)).
+- **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
 - **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth a well needs to water a full circle of crops. The script that measures that depth from drillers' reports is built and tested on made-up wells.
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
 
-**What runs next:** the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
+**What runs next:** a last simulation with the final rules; then the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 
@@ -67,7 +68,7 @@ The theory has its own repository: [Recursive Information-Container Dynamics](ht
 
 | Folder or file | What it holds |
 |---|---|
-| `protocols/` | The design, the simulation specification and the code notes |
+| `protocols/` | The registration protocol, the design, the simulation specification and the code notes |
 | `reports/` | Results, in plain language |
 | `data/simulation/` | Output of the full simulation, the code checks and the first trials |
 | `data/rainfall/` | The rainfall record and the droughts found in it |

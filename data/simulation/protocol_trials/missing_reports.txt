@@ -1,0 +1,16 @@
+missing reports 0.0%, Januaries 0% all_present scored 1.00 J 0.838 line 0.795
+missing reports 0.0%, Januaries 0% fill95 scored 1.00 J 0.838 line 0.795
+missing reports 0.0%, Januaries 0% fill80 scored 1.00 J 0.838 line 0.795
+missing reports 0.0%, Januaries 0% fill50 scored 1.00 J 0.838 line 0.795
+missing reports 0.5%, Januaries 0% all_present scored 0.43 J 0.851 line 0.799
+missing reports 0.5%, Januaries 0% fill95 scored 0.58 J 0.847 line 0.805
+missing reports 0.5%, Januaries 0% fill80 scored 0.94 J 0.832 line 0.794
+missing reports 0.5%, Januaries 0% fill50 scored 1.00 J 0.832 line 0.795
+missing reports 2.0%, Januaries 2% all_present scored 0.11 J 0.829 line 0.786
+missing reports 2.0%, Januaries 2% fill95 scored 0.19 J 0.850 line 0.814
+missing reports 2.0%, Januaries 2% fill80 scored 0.74 J 0.827 line 0.811
+missing reports 2.0%, Januaries 2% fill50 scored 0.96 J 0.816 line 0.798
+missing reports 5.0%, Januaries 3% all_present scored 0.06 J 0.833 line 0.809
+missing reports 5.0%, Januaries 3% fill95 scored 0.05 J 0.826 line 0.832
+missing reports 5.0%, Januaries 3% fill80 scored 0.31 J 0.747 line 0.784
+missing reports 5.0%, Januaries 3% fill50 scored 0.67 J 0.768 line 0.778

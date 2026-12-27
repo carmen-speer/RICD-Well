@@ -25,7 +25,7 @@ s,silt,2,8,3,19,table (silt)
 ts,top soil,2,,,,no value in the table
 o,overburden,2,,,,no value in the table
 m,marl,2,,,,no value in the table
-ca,calcified material (limestone/caliche),2,,,,no value in the table
+ca,calcified material (limestone/caliche),2,7.5,5,10,mean of values assigned in two California studies quoted in the paper
 fds,fine sandy silt,3,14.5,3,28,between silt and sand
 fmds,fine to medium sandy silt,3,15.8,3,32,between silt and sand
 mds,medium sandy silt,3,17,3,32,between silt and sand
@@ -44,7 +44,7 @@ fcrsss,fine to coarse silty sand,3,16.3,3,35,between silt and sand
 mcrsss,medium to coarse sandy silt,3,17.2,3,35,between silt and sand
 crsss,coarse silty sand,3,17.5,3,35,between silt and sand
 u,unknown,3,,,,no value in the table
-cesd/cg,cemented sand and/or gravel,3,,,,no value in the table
+cesd/cg,cemented sand and/or gravel,3,10.5,5,18,mean of values assigned in California studies quoted in the paper
 fsnd,fine sand,3,21,10,28,table
 fmsnd,fine to medium sand,3,23.5,10,32,mean of the table's sands in this range
 snd,sand,4,24.7,10,35,mean of the table's sands in this range
