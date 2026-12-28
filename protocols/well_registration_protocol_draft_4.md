@@ -1,6 +1,6 @@
 # RICD-Well: registration protocol
 
-Draft 3, December 27, 2026. Not yet registered. It fixes every rule of the test before any real outcome is read. It adopts the design (draft 22), the simulation specification (0.6) and the general C-CT computation specification (0.3) as they stand; where this protocol is more exact, it governs. No water level, pumping amount, legal quantity or yield was read in writing it.
+Draft 4, December 27, 2026. Not yet registered. It fixes every rule of the test before any real outcome is read. It adopts the design (draft 23), the simulation specification (0.6) and the general C-CT computation specification (0.3) as they stand; where this protocol is more exact, it governs. No water level, pumping amount, legal quantity or yield was read in writing it.
 
 Each rule below carries one of two marks:
 
@@ -34,7 +34,9 @@ The order is part of the registration. A stage opens only when the one before it
 
 **Missing pumping reports.** A right in force without a report for a year is missing, never zero. A reported zero is zero.
 
-**Filling in a missing report (ruled December 27).** The missing right is given its own mean over the five years before, from at least three of them, if the rights that did report hold at least 80% of the block's usual pumping. The year is labelled as filled in, and so is every reading that depends on it. It enters the resource debt and the projection, and never the fit of renewal. The share of missing reports is counted before scoring, and if it exceeds 2% of right-years the headline is reported as resting on incomplete records.
+**Filling in a missing report (ruled December 27).** The missing right is given its own mean over the five years before, from at least three of them, if the rights that did report hold at least 80% of the block's usual pumping. The year is labelled as filled in, and so is every reading that depends on it. It enters the fit of renewal, the resource debt and the projection. The share of missing reports is counted before scoring, and if it exceeds 2% of right-years the headline is reported as resting on incomplete records.
+
+**Why the fit as well (ruled December 27).** An earlier draft kept filled-in years out of the fit. One missing report then cost it the whole year. Where dry years lose more reports, inflow was read about 6% too high, and collapses were missed. On invented aquifers with gaps, the tracker's lead over the straight line was 0.014 under that rule and 0.025 under this one, against 0.032 with complete records.
 
 **Usual pumping (technical)** is the sum of each right's mean over the five calendar years before, from at least three of them, using only reports available at the cutoff. If a mean cannot be had or the sum is not positive, nothing is filled in. A filled-in report for the last year before a forecast is allowed by the same rule.
 
@@ -48,7 +50,7 @@ Trials on invented aquifers, with no filling in, with a line of 95% and with the
 | 2% | 2% | 11% | 19% | 74% | 0.83 | 0.81 |
 | 5% | 3% | 6% | 5% | 31% | 0.75 | 0.78 |
 
-**How this rule can still change.** Before any outcome is read, a script hides real reports at random, in clusters and in dry years, fills them in and compares. It shows one pooled figure: the error that 95% of filled-in block totals stay within, as a share of usual pumping. The limit for it is fixed at registration by trials on invented aquifers: the largest error at which filling in raises the false-alarm rate by at most 1 in 100, with 95% confidence, in every kind of trial. If the real figure exceeds the limit or cannot be computed, or if no limit qualifies, no year is filled in.
+**How this rule can still change.** Before any outcome is read, a script hides real reports at random, in clusters and in dry years, fills them in and compares. It shows one pooled figure: the error that 95% of filled-in block totals stay within, as a share of usual pumping. The limit for it is 38%, from trials on invented aquifers (`data/simulation/final_rules_v0_8_limit.json`). Up to that error, filling in raised the false-alarm rate by less than 1 in 100 and cost less than 2 more hits in 100 as the error grew, with 95% confidence, in all twenty kinds of trial. If the real figure exceeds the limit or cannot be computed, no year is filled in.
 
 Once outcomes have been read the rule stays, whatever the false alarms. Two things are reported beside the result: the whole test without filled-in years, and the false alarms at sites with and without them. A better rule suggested by those figures is tested on ground not yet read.
 
@@ -167,7 +169,7 @@ Repeated collapses, the share of changing forecasts before collapses and in quie
 
 **The requirement.** The counts must meet a combination in `data/simulation/well_site_count.json` at the run shares on both sides of the share found, or at the one share if it falls exactly on it, with at least 20 separate events. The run shares go from 5 to 50%, and nothing is read outside them. If forecasts of unknown status could move the share into another step, that step must be met too.
 
-For about 1,000 sites this means 40 to 80 collapses, depending on the share. Meeting it gives at least an 80% chance of scoring above the stronger rival under the assumptions of the simulation: a lead of 0.04 at changing and 0.02 at steady forecasts, and an equal share of changing forecasts before collapses and in quiet cases. The chance that the interval of the lead also lies wholly above zero is then only about 15 to 17%. This is stated whenever the result is discussed. This gate alone decides whether scoring goes ahead; the two older gates of the design are reported beside it.
+For about 1,000 sites this means 40 to 80 collapses, depending on the share. Meeting it gives at least an 80% chance of scoring above the stronger rival under the assumptions of the simulation: a lead of 0.04 at changing and 0.02 at steady forecasts, and an equal share of changing forecasts before collapses and in quiet cases. The chance that the interval of the lead also lies wholly above zero is then only about 15 to 17%. This is stated whenever the result is discussed. A second simulation used the tracker's own forecasts under the final rules, with gaps in the records (`data/simulation/final_rules_v0_8.json`): at 1,000 sites the chance of scoring above both rivals was 86% with 80 collapses and 78% with 40, and the chance that both leads also clear their margin of error was 18% and 13%. This gate alone decides whether scoring goes ahead; the two older gates of the design are reported beside it.
 
 If the counts fall short, the finding is that Kansas cannot tell the forecasters apart. Texas is added or the test moves.
 
@@ -254,10 +256,12 @@ The shares of resource debt by layer are shares of the deficits accrued. Repayme
 | E. Drillers' logs made after the forecast | Ruled December 27 |
 | F. A site without a usable log, if individual floors lead | Ruled December 27 |
 | Projection window | The last five calendar years, at least three of them known, as the simulation code has it. Pumping and renewal must both be known in those years. This replaces the drifts of the general specification's section 6 |
-| The limit for the error of filled-in reports (section 3) | Technical, to set from trials |
-| A simulation with the final rules: filled-in reports, logs by date, squares, repeated collapses, unequal shares | Technical, before registration |
+| The limit for the error of filled-in reports (section 3) | Set at 38% from trials, December 27 |
+| A simulation with the final rules | Done December 27 (specification 0.8); the tracker scored above both rivals, and the go-ahead table stands |
 | Second review (December 27) | Its points are worked in here |
-| Annexes for H2 to H9 and the reciprocal group | To write before stage 3 |
+| J. Filled-in years in the fit of renewal | Ruled December 27 |
+| Annex for H8, drought survival | Drafted, `well_annex_drought_survival.md`; rulings G, H and I made December 27; awaits review |
+| Annexes for H2 to H7, H9 and the reciprocal group | To write before stage 3 |
 | H9's scope | Waits on the Division of Water Resources |
 | Use of the water-level database | Waits on the Geological Survey |
 | Kansas State handbook C560 (0.25 inch a day, 589 gallons a minute on 125 acres; 0.30 to 0.32 inch on sandy soils) | Confirmed on the page image, December 27 |

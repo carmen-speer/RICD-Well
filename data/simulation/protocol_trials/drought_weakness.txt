@@ -1,0 +1,6 @@
+ordinary  years before, answers differ False: sites 684, fell in drought 227, fell later 53 | in drought: falling level 0.868, balance 0.889, own past answer 0.508 (true 0.500) | later: level 0.888, balance 0.907
+ordinary  years before, answers differ True: sites 673, fell in drought 200, fell later 58 | in drought: falling level 0.814, balance 0.828, own past answer 0.709 (true 0.727) | later: level 0.876, balance 0.890
+wet       years before, answers differ False: sites 657, fell in drought 198, fell later 60 | in drought: falling level 0.639, balance 0.800, own past answer 0.513 (true 0.500) | later: level 0.708, balance 0.826
+wet       years before, answers differ True: sites 658, fell in drought 190, fell later 59 | in drought: falling level 0.538, balance 0.644, own past answer 0.735 (true 0.749) | later: level 0.660, balance 0.743
+dry       years before, answers differ False: sites 674, fell in drought 213, fell later 56 | in drought: falling level 0.926, balance 0.909, own past answer 0.492 (true 0.500) | later: level 0.922, balance 0.923
+dry       years before, answers differ True: sites 672, fell in drought 214, fell later 48 | in drought: falling level 0.926, balance 0.909, own past answer 0.714 (true 0.734) | later: level 0.921, balance 0.913

@@ -1,6 +1,6 @@
 # RICD-Well: design, Kansas High Plains aquifer
 
-Draft 22, December 27, 2026. Replaces draft 21; the changes are the corrections listed at the end of section 8. The registration protocol (`well_registration_protocol_draft_3.md`) makes these rules exact and governs where it is more precise. Includes the December 24 rulings, the blind check of the Kansas records and two technical reviews folded in. Maps Kansas groundwater onto the general C-CT computation specification v0.3. Nothing here is registered, and no unit-level value was read in writing it.
+Draft 23, December 27, 2026. Replaces draft 22; the one change is that years with a filled-in pumping report enter the fit of renewal (section 4.1). The registration protocol (`well_registration_protocol_draft_4.md`) makes these rules exact and governs where it is more precise. Includes the December 24 rulings, the blind check of the Kansas records and two technical reviews folded in. Maps Kansas groundwater onto the general C-CT computation specification v0.3. Nothing here is registered, and no unit-level value was read in writing it.
 
 # 1. What Well tests
 
@@ -197,7 +197,7 @@ For each draw of S, the model is fitted in a, with b derived. E may be zero or n
 
 - **Centre well for the block.** The level is measured at one point and taken to represent storage across the block. This is an observation assumption that follows from Ruling 1 and is tested in the simulation.
 
-- **Minimum record.** Eight complete annual balance intervals, the shortest that passed in the full simulation (rule fixed in the simulation specification, section 5). Eight consecutive intervals need nine Januaries. Eligibility for the fit and for the ledger are assessed separately: the regression can skip a missing year, the ledger cannot. A missing pumping report may be filled in for the ledger and the projection, never for the fit, by the protocol’s section 3 (ruled December 27).
+- **Minimum record.** Eight complete annual balance intervals, the shortest that passed in the full simulation (rule fixed in the simulation specification, section 5). Eight consecutive intervals need nine Januaries. Eligibility for the fit and for the ledger are assessed separately: the regression can skip a missing year, the ledger cannot. A missing pumping report may be filled in for the fit, the ledger and the projection, by the protocol’s section 3 (ruled December 27).
 
 ## 4.2 Inputs to the specification
 

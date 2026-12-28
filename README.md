@@ -20,6 +20,7 @@ Well carries RICD's main prediction test: can the theory's point of no return fo
 
 - **It led across very different aquifers.** It scored above the percentage trend in all 25 kinds and above the straight line in 23.
 - **It held up under harder conditions.** Pooled over all kinds, it led both rivals in each of 13 settings, including noisier levels, stronger swings in rainfall and poorer knowledge of the ground.
+- **It holds up when records have gaps.** With missing pumping reports, missing Januaries, late starts and few early drilling logs, on new invented aquifers, the tracker scored 0.84, the straight line 0.81 and the percentage trend 0.74.
 - **It led most where good luck hides a problem.** When extra water flowed in for a few years and then stopped, the tracker scored 0.84 and the straight line 0.68. A trend sees the level holding. The tracker also sees how much is being pumped.
 - **The straight line led in two kinds:** where inflow drops for good, and where a growing share of pumping goes unreported.
 
@@ -29,16 +30,17 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its third draft after two technical reviews ([`protocols/well_registration_protocol_draft_3.md`](protocols/well_registration_protocol_draft_3.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its fourth draft after two technical reviews and a last simulation ([`protocols/well_registration_protocol_draft_4.md`](protocols/well_registration_protocol_draft_4.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
-- **Design:** the 22nd draft, with the reason for every choice ([`protocols/well_design_draft_22.md`](protocols/well_design_draft_22.md)).
+- **Design:** the 23rd draft, with the reason for every choice ([`protocols/well_design_draft_23.md`](protocols/well_design_draft_23.md)).
 - **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
 - **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth a well needs to water a full circle of crops. The script that measures that depth from drillers' reports is built and tested on made-up wells.
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
+- **Drought survival:** the rules for asking what separates the wells that survive a drought are drafted ([`protocols/well_annex_drought_survival.md`](protocols/well_annex_drought_survival.md)).
 
-**What runs next:** a last simulation with the final rules; then the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
+**What runs next:** the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 
