@@ -1,6 +1,6 @@
 # Well
 
-*Well* (n.): a shaft sunk to reach water hidden underground. (adj.): in good health.
+*Well* (n.): a shaft sunk to reach water underground. (adj.): in good health.
 
 ## What this repository is
 
