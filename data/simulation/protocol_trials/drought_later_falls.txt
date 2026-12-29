@@ -1,0 +1,3 @@
+ordinary 10015 tipped by drought (truth) 0.16 | read as tipped 0.28 | right when tipped 0.71, right when own course 0.80, right overall 0.79 | of those read as tipped, truly 0.41
+harsh 8916 tipped by drought (truth) 0.45 | read as tipped 0.55 | right when tipped 0.83, right when own course 0.67, right overall 0.74 | of those read as tipped, truly 0.67
+noisy 9831 tipped by drought (truth) 0.16 | read as tipped 0.34 | right when tipped 0.70, right when own course 0.73, right overall 0.72 | of those read as tipped, truly 0.33

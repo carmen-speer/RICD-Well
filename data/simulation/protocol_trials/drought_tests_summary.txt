@@ -1,126 +1,185 @@
-27000 readings. Share of trials supported, % (number of trials), by collapses in droughts available to the test
+4950 invented worlds.
 
-WEAKNESS FIRST
-                       10-19       20-29       30-44       45-59       60-79       80-99     100-129     130-169     170-249     250-399
-full  ordinary      52 ( 343)    86 ( 346)    96 ( 428)    98 ( 395)   100 ( 391)   100 ( 207)   100 ( 221)   100 ( 234)   100 ( 238)   100 ( 145)
-full  harsh         52 ( 127)    71 ( 225)    91 ( 305)    97 ( 273)   100 ( 391)   100 ( 256)   100 ( 402)   100 ( 259)   100 ( 302)   100 ( 299)
-full  noisy         47 ( 368)    80 ( 317)    94 ( 432)    99 ( 349)   100 ( 410)   100 ( 219)   100 ( 231)   100 ( 221)   100 ( 232)   100 ( 149)
-half  ordinary      32 ( 354)    53 ( 357)    75 ( 446)    92 ( 372)    98 ( 379)   100 ( 210)   100 ( 221)   100 ( 225)   100 ( 226)   100 ( 111)
-half  harsh         27 ( 145)    42 ( 221)    75 ( 346)    90 ( 268)    97 ( 404)    99 ( 264)   100 ( 372)   100 ( 259)   100 ( 281)   100 ( 287)
-half  noisy         19 ( 387)    44 ( 341)    70 ( 467)    84 ( 418)    93 ( 349)    97 ( 190)   100 ( 218)   100 ( 216)   100 ( 217)   100 ( 113)
-false ordinary       1 ( 366)     1 ( 356)     1 ( 467)     2 ( 387)     2 ( 361)     1 ( 201)     2 ( 204)     1 ( 208)     2 ( 231)     2 ( 120)
-false harsh          2 ( 153)     1 ( 229)     2 ( 318)     1 ( 300)     2 ( 401)     1 ( 273)     1 ( 350)     3 ( 258)     2 ( 306)     3 ( 279)
-false noisy          1 ( 391)     1 ( 360)     1 ( 499)     3 ( 351)     1 ( 360)     2 ( 200)     4 ( 194)     3 ( 222)     4 ( 208)     4 ( 112)
+% of worlds with the verdict SUPPORTED among those that meet the least evidence, with the 95% range of that figure and the number of worlds,
+by distinct sites that fell in droughts and that the test could use
+
+WEAKNESS FIRST (3 feet)
+                               20-29           30-44           45-59           60-79           80-99         100-129         130-169         170-249         250-399
+full ordinary         85 [80-89] 222  96 [93-98] 299100 [99-100] 262100 [99-100] 259100 [97-100] 121100 [97-100] 145100 [97-100] 138100 [97-100] 127 100 [95-100] 77
+full harsh            77 [69-83] 129  96 [92-98] 236  98 [95-99] 213100 [98-100] 271100 [98-100] 165100 [98-100] 235100 [98-100] 153100 [98-100] 196100 [97-100] 142
+full noisy            77 [71-82] 230  93 [90-96] 294 99 [97-100] 275100 [98-100] 233100 [97-100] 137100 [98-100] 164100 [97-100] 115100 [97-100] 117 100 [95-100] 77
+half ordinary         49 [43-56] 215  73 [68-77] 320  91 [87-94] 259  98 [96-99] 235100 [97-100] 125100 [97-100] 130100 [97-100] 136100 [97-100] 110 100 [94-100] 66
+half harsh            49 [41-57] 148  76 [69-81] 221  89 [84-92] 218100 [98-100] 268 99 [96-100] 195100 [98-100] 193100 [98-100] 164100 [98-100] 192100 [97-100] 145
+half noisy            35 [29-42] 226  68 [63-73] 323  86 [82-90] 271  97 [94-99] 229 99 [96-100] 129100 [98-100] 150100 [97-100] 114100 [97-100] 116 100 [94-100] 63
+quarter ordinary      21 [17-27] 228  39 [34-44] 325  56 [49-62] 244  73 [67-78] 229  86 [79-90] 146  94 [89-97] 140 99 [95-100] 113100 [97-100] 112 100 [94-100] 62
+false ordinary           0 [0-2] 235     1 [0-2] 318     1 [0-3] 269     1 [0-3] 233     2 [1-6] 132     2 [1-6] 141     1 [0-4] 126     1 [0-5] 112      0 [0-6] 61
+false harsh              1 [0-4] 146     0 [0-2] 238     1 [0-3] 217     1 [0-3] 258     0 [0-2] 207     2 [1-6] 206     1 [0-3] 158     1 [0-3] 177     1 [0-5] 142
+false noisy              0 [0-3] 217     1 [0-3] 329     1 [0-3] 255     0 [0-2] 223     0 [0-3] 132     1 [0-4] 142     1 [0-4] 124     2 [0-6] 125      0 [0-6] 60
+false_tied ordinary      1 [0-3] 252     0 [0-2] 326     1 [0-3] 260     1 [0-3] 191     0 [0-3] 127     1 [0-5] 150     1 [0-5] 101     1 [0-5] 114     3 [1-15] 33
+
+weakness first with pairs within 5 feet
+                               20-29           30-44           45-59           60-79           80-99         100-129         130-169         170-249         250-399
+full ordinary         83 [78-88] 209  96 [93-97] 296100 [98-100] 270100 [99-100] 281100 [97-100] 135100 [98-100] 155100 [97-100] 142100 [97-100] 132 100 [96-100] 83
+full harsh            74 [67-81] 145  95 [91-97] 219 99 [97-100] 208100 [99-100] 278100 [98-100] 192100 [99-100] 259100 [98-100] 150100 [98-100] 207100 [98-100] 159
+full noisy            74 [68-79] 232  93 [90-96] 292100 [98-100] 287100 [99-100] 264100 [97-100] 137100 [98-100] 168100 [97-100] 121100 [97-100] 125 100 [95-100] 81
+half ordinary         50 [44-57] 221  76 [71-80] 315  94 [91-97] 268100 [98-100] 250 99 [96-100] 140100 [97-100] 141100 [97-100] 145100 [97-100] 110 100 [95-100] 70
+half harsh            41 [33-49] 150  78 [72-83] 225  91 [87-94] 207  99 [96-99] 287100 [98-100] 190100 [98-100] 246100 [98-100] 151100 [98-100] 208100 [98-100] 161
+half noisy            44 [38-51] 227  71 [66-76] 317  87 [83-91] 282 99 [97-100] 254100 [97-100] 137100 [97-100] 146100 [97-100] 135100 [97-100] 116 100 [95-100] 70
+quarter ordinary      25 [20-31] 238  45 [40-51] 328  60 [54-66] 262  83 [77-87] 241  91 [85-94] 158 99 [96-100] 148100 [97-100] 124100 [97-100] 115 100 [94-100] 66
+false ordinary           1 [0-3] 232     1 [0-3] 319     2 [1-4] 264     1 [1-4] 267     4 [2-8] 142     4 [2-8] 152     3 [1-8] 127     3 [1-7] 118      0 [0-6] 63
+false harsh              1 [0-4] 151     0 [0-2] 226     1 [0-4] 212     3 [1-6] 275     2 [1-4] 200     3 [1-6] 230     2 [1-6] 168     2 [1-6] 177     4 [2-8] 151
+false noisy              1 [0-3] 228     2 [1-4] 328     1 [1-4] 276     2 [1-5] 236     1 [0-4] 136     1 [0-5] 149     3 [1-8] 132     2 [1-7] 127      2 [0-9] 61
+false_tied ordinary      2 [1-4] 252     0 [0-2] 335     1 [0-2] 289     1 [0-4] 208     1 [0-4] 127     3 [1-6] 157     1 [0-5] 112     1 [0-5] 116     3 [0-14] 37
 
 PREDICTION
-                       10-19       20-29       30-44       45-59       60-79       80-99     100-129     130-169     170-249     250-399
-full  ordinary       5 ( 456)    22 ( 359)    35 ( 415)    43 ( 366)    56 ( 268)    80 ( 203)    94 ( 206)    97 ( 206)    99 ( 211)   100 ( 116)
-full  harsh          2 ( 256)     6 ( 288)    14 ( 319)    24 ( 338)    30 ( 276)    39 ( 298)    53 ( 272)    82 ( 210)    92 ( 291)    98 ( 265)
-full  noisy          4 ( 436)    17 ( 371)    28 ( 389)    42 ( 346)    62 ( 289)    75 ( 196)    89 ( 200)    95 ( 214)    99 ( 211)   100 ( 120)
-half  ordinary       1 ( 430)     1 ( 399)     3 ( 399)     3 ( 347)     5 ( 270)     4 ( 193)    11 ( 220)    16 ( 192)    20 ( 196)    32 (  94)
-half  harsh          1 ( 283)     1 ( 286)     2 ( 352)     4 ( 316)     5 ( 309)     3 ( 271)    11 ( 265)    14 ( 221)    28 ( 272)    45 ( 242)
-half  noisy          0 ( 459)     2 ( 417)     2 ( 420)     5 ( 356)     5 ( 241)    10 ( 181)    12 ( 212)    19 ( 192)    29 ( 189)    47 (  91)
-false ordinary       0 ( 456)     0 ( 392)     0 ( 419)     0 ( 356)     0 ( 256)     0 ( 174)     0 ( 198)     0 ( 194)     0 ( 199)     0 (  98)
-false harsh          0 ( 287)     0 ( 289)     0 ( 364)     0 ( 301)     0 ( 319)     0 ( 264)     0 ( 251)     0 ( 241)     0 ( 281)     0 ( 251)
-false noisy          0 ( 463)     0 ( 423)     0 ( 409)     0 ( 329)     0 ( 254)     0 ( 185)     0 ( 198)     0 ( 197)     0 ( 175)     0 (  88)
+                               20-29           30-44           45-59           60-79           80-99         100-129         130-169         170-249         250-399
+full ordinary          11 [8-16] 255  19 [15-24] 283  40 [34-46] 268  55 [48-62] 190  72 [64-79] 133  91 [86-95] 151  96 [92-98] 133100 [97-100] 125 100 [95-100] 70
+full harsh               3 [1-6] 199    6 [4-10] 218  16 [12-21] 272  23 [17-30] 183  37 [31-43] 227  55 [47-62] 173  76 [69-81] 172  90 [85-94] 189  96 [91-98] 143
+full noisy             10 [7-14] 283  22 [17-27] 287  29 [23-34] 266  49 [42-56] 193  60 [52-68] 151  81 [74-86] 145  97 [92-99] 117 99 [95-100] 121 100 [94-100] 62
+half ordinary            1 [0-2] 289     2 [1-4] 287     1 [1-4] 268     2 [1-5] 181    6 [3-12] 131   10 [6-17] 121  15 [10-22] 135   23 [16-32] 96   38 [27-51] 58
+half harsh               0 [0-3] 206     1 [0-3] 252     2 [1-4] 245     3 [1-6] 215     4 [2-8] 192     4 [2-8] 169    6 [3-11] 155  21 [15-27] 190  42 [34-50] 150
+half noisy               1 [1-4] 288     2 [1-5] 281     3 [2-6] 264     3 [1-6] 183    6 [3-12] 142   11 [7-18] 142  15 [10-24] 104  22 [15-30] 115   47 [33-61] 47
+quarter ordinary         0 [0-1] 276     0 [0-1] 289     0 [0-2] 249     0 [0-2] 186     0 [0-2] 156     0 [0-3] 129     0 [0-3] 114     0 [0-3] 106      0 [0-7] 52
+false ordinary           0 [0-2] 278     0 [0-1] 282     0 [0-2] 248     0 [0-2] 185     0 [0-3] 140     0 [0-3] 140     0 [0-3] 123     0 [0-3] 109      0 [0-7] 48
+false harsh              0 [0-2] 191     0 [0-1] 282     0 [0-2] 221     0 [0-2] 232     0 [0-2] 207     0 [0-2] 156     0 [0-2] 159     0 [0-2] 180     0 [0-3] 139
+false noisy              0 [0-1] 283     0 [0-1] 280     0 [0-2] 243     0 [0-2] 182     0 [0-3] 136     0 [0-3] 137     0 [0-3] 113     0 [0-3] 111      0 [0-7] 49
+false_tied ordinary      0 [0-1] 303     0 [0-1] 309     0 [0-2] 228     0 [0-2] 172     0 [0-3] 116     0 [0-2] 155      0 [0-4] 92     0 [0-4] 102               -
 
-ANSWER TO FEEDBACK
-                       10-19       20-29       30-44       45-59       60-79       80-99     100-129     130-169     170-249     250-399
-full  ordinary       4 ( 343)    12 ( 346)    22 ( 428)    33 ( 395)    46 ( 391)    55 ( 207)    68 ( 221)    79 ( 234)    95 ( 238)   100 ( 145)
-full  harsh         10 ( 127)    27 ( 225)    51 ( 305)    63 ( 273)    77 ( 391)    82 ( 256)    89 ( 402)    93 ( 259)    99 ( 302)   100 ( 299)
-full  noisy          4 ( 368)     9 ( 317)    15 ( 432)    31 ( 349)    42 ( 410)    49 ( 219)    62 ( 231)    81 ( 221)    88 ( 232)    98 ( 149)
-half  ordinary       3 ( 354)    11 ( 357)    14 ( 446)    28 ( 372)    39 ( 379)    51 ( 210)    62 ( 221)    84 ( 225)    92 ( 226)   100 ( 111)
-half  harsh         11 ( 145)    20 ( 221)    44 ( 346)    62 ( 268)    74 ( 404)    81 ( 264)    90 ( 372)    92 ( 259)   100 ( 281)   100 ( 287)
-half  noisy          4 ( 387)     7 ( 341)    12 ( 467)    22 ( 418)    30 ( 349)    38 ( 190)    50 ( 218)    71 ( 216)    86 ( 217)   100 ( 113)
-false ordinary       0 ( 366)     1 ( 356)     1 ( 467)     1 ( 387)     2 ( 361)     1 ( 201)     0 ( 204)     1 ( 208)     1 ( 231)     2 ( 120)
-false harsh          1 ( 153)     0 ( 229)     0 ( 318)     0 ( 300)     0 ( 401)     1 ( 273)     1 ( 350)     1 ( 258)     0 ( 306)     1 ( 279)
-false noisy          0 ( 391)     1 ( 360)     1 ( 499)     1 ( 351)     1 ( 360)     0 ( 200)     1 ( 194)     1 ( 222)     3 ( 208)     0 ( 112)
+prediction against a rival that gives every site the average path
+                               20-29           30-44           45-59           60-79           80-99         100-129         130-169         170-249         250-399
+full ordinary          11 [8-16] 255  19 [15-24] 283  40 [34-46] 268  55 [48-62] 190  72 [64-79] 133  91 [86-95] 151  96 [92-98] 133100 [97-100] 125 100 [95-100] 70
+full harsh               3 [1-6] 199    6 [4-10] 218  16 [12-21] 272  23 [17-30] 183  37 [31-43] 227  55 [47-62] 173  76 [69-81] 172  90 [85-94] 189  96 [91-98] 143
+full noisy             10 [7-14] 283  22 [17-27] 287  29 [23-34] 266  49 [42-56] 193  60 [52-68] 151  81 [74-86] 145  97 [92-99] 117 99 [95-100] 121 100 [94-100] 62
+half ordinary            1 [0-2] 289     2 [1-4] 287     1 [1-4] 268     2 [1-5] 181    6 [3-12] 131   10 [6-17] 121  15 [10-22] 135   23 [16-32] 96   38 [27-51] 58
+half harsh               0 [0-3] 206     1 [0-3] 252     2 [1-4] 245     3 [1-6] 215     4 [2-8] 192     4 [2-8] 169    6 [3-11] 155  21 [15-27] 190  42 [34-50] 150
+half noisy               1 [1-4] 288     2 [1-5] 281     3 [2-6] 264     3 [1-6] 183    6 [3-12] 142   11 [7-18] 142  15 [10-24] 104  22 [15-30] 115   47 [33-61] 47
+quarter ordinary         0 [0-1] 276     0 [0-1] 289     0 [0-2] 249     0 [0-2] 186     0 [0-2] 156     0 [0-3] 129     0 [0-3] 114     0 [0-3] 106      0 [0-7] 52
+false ordinary           0 [0-2] 278     0 [0-1] 282     0 [0-2] 248     0 [0-2] 185     0 [0-3] 140     0 [0-3] 140     0 [0-3] 123     0 [0-3] 109      0 [0-7] 48
+false harsh              0 [0-2] 191     0 [0-1] 282     0 [0-2] 221     0 [0-2] 232     0 [0-2] 207     0 [0-2] 156     0 [0-2] 159     0 [0-2] 180     0 [0-3] 139
+false noisy              0 [0-1] 283     0 [0-1] 280     0 [0-2] 243     0 [0-2] 182     0 [0-3] 136     0 [0-3] 137     0 [0-3] 113     0 [0-3] 111      0 [0-7] 49
+false_tied ordinary      0 [0-1] 303     0 [0-1] 309     0 [0-2] 228     0 [0-2] 172     0 [0-3] 116     0 [0-2] 155      0 [0-4] 92     0 [0-4] 102               -
 
-Weakness not supported, 30 to 44 collapses
-   ordinary  how often seen: full 0.040 half 0.247 false 0.985 -> probability full, half, false: [ 3. 19. 77.] from [428, 446, 467]
-   harsh     how often seen: full 0.089 half 0.254 false 0.984 -> probability full, half, false: [ 7. 19. 74.] from [305, 346, 318]
-   noisy     how often seen: full 0.060 half 0.296 false 0.988 -> probability full, half, false: [ 4. 22. 74.] from [432, 467, 499]
-Weakness not supported, 45 to 59 collapses
-   ordinary  how often seen: full 0.015 half 0.083 false 0.979 -> probability full, half, false: [ 1.  8. 91.] from [395, 372, 387]
-   harsh     how often seen: full 0.026 half 0.104 false 0.993 -> probability full, half, false: [ 2.  9. 88.] from [273, 268, 300]
-   noisy     how often seen: full 0.009 half 0.158 false 0.974 -> probability full, half, false: [ 1. 14. 85.] from [349, 418, 351]
-Weakness not supported, 60 to 79 collapses
-   ordinary  how often seen: full 0.000 half 0.018 false 0.978 -> probability full, half, false: [ 0.  2. 98.] from [391, 379, 361]
-   harsh     how often seen: full 0.000 half 0.032 false 0.983 -> probability full, half, false: [ 0.  3. 97.] from [391, 404, 401]
-   noisy     how often seen: full 0.002 half 0.066 false 0.986 -> probability full, half, false: [ 0.  6. 94.] from [410, 349, 360]
-Weakness not supported, 80 to 129 collapses
-   ordinary  how often seen: full 0.000 half 0.000 false 0.980 -> probability full, half, false: [  0.   0. 100.] from [428, 431, 405]
-   harsh     how often seen: full 0.000 half 0.005 false 0.989 -> probability full, half, false: [  0.   0. 100.] from [658, 636, 623]
-   noisy     how often seen: full 0.000 half 0.017 false 0.972 -> probability full, half, false: [ 0.  2. 98.] from [450, 408, 394]
-Weakness supported, prediction not, 60 to 99 scored collapses
-   ordinary  how often seen: full 0.338 half 0.946 false 0.016 -> probability full, half, false: [26. 73.  1.] from [471, 463, 430]
-   harsh     how often seen: full 0.653 half 0.948 false 0.010 -> probability full, half, false: [41. 59.  1.] from [574, 580, 583]
-   noisy     how often seen: full 0.326 half 0.886 false 0.021 -> probability full, half, false: [26. 72.  2.] from [485, 422, 439]
-Weakness supported, prediction not, 100 to 169 scored collapses
-   ordinary  how often seen: full 0.044 half 0.869 false 0.018 -> probability full, half, false: [ 5. 93.  2.] from [412, 412, 392]
-   harsh     how often seen: full 0.342 half 0.874 false 0.022 -> probability full, half, false: [28. 71.  2.] from [482, 486, 492]
-   noisy     how often seen: full 0.077 half 0.847 false 0.030 -> probability full, half, false: [ 8. 89.  3.] from [414, 404, 395]
-Weakness supported, prediction not, 170 to 249 scored collapses
-   ordinary  how often seen: full 0.009 half 0.796 false 0.020 -> probability full, half, false: [ 1. 96.  2.] from [211, 196, 199]
-   harsh     how often seen: full 0.082 half 0.717 false 0.025 -> probability full, half, false: [10. 87.  3.] from [291, 272, 281]
-   noisy     how often seen: full 0.009 half 0.709 false 0.046 -> probability full, half, false: [ 1. 93.  6.] from [211, 189, 175]
-Weakness supported, prediction not, 250 to 399 scored collapses
-   ordinary  how often seen: full 0.000 half 0.681 false 0.020 -> probability full, half, false: [ 0. 97.  3.] from [116, 94, 98]
-   harsh     how often seen: full 0.023 half 0.545 false 0.028 -> probability full, half, false: [ 4. 92.  5.] from [265, 242, 251]
-   noisy     how often seen: full 0.000 half 0.527 false 0.034 -> probability full, half, false: [ 0. 94.  6.] from [120, 91, 88]
+ANSWER TO DRY YEARS
+                               20-29           30-44           45-59           60-79           80-99         100-129         130-169         170-249         250-399
+full ordinary         21 [16-27] 220  41 [35-48] 230  48 [40-56] 142  69 [61-76] 129   81 [71-88] 78   95 [88-98] 80   98 [92-99] 93  98 [91-100] 56               -
+full harsh            51 [44-57] 211  64 [57-70] 198  91 [86-95] 186  93 [88-96] 161  96 [91-99] 111 99 [96-100] 128 100 [96-100] 96100 [97-100] 111 100 [94-100] 58
+full noisy            18 [13-24] 211  37 [31-43] 227  45 [37-53] 147  59 [50-67] 134   71 [60-80] 75   84 [75-90] 88   93 [86-97] 86   95 [85-98] 55               -
+half ordinary         17 [13-23] 195  35 [29-41] 249  41 [34-49] 143  62 [54-70] 127   63 [52-72] 91   83 [74-89] 99   92 [83-97] 65   97 [91-99] 74               -
+half harsh            49 [42-56] 206  65 [59-72] 208  90 [84-93] 183  95 [90-97] 151 98 [95-100] 132 99 [96-100] 130 100 [96-100] 97100 [97-100] 124 100 [95-100] 72
+half noisy             11 [7-16] 220  23 [18-29] 244  26 [19-35] 125  41 [33-49] 139  63 [53-72] 100   76 [65-84] 75   90 [81-94] 87  98 [92-100] 63               -
+quarter ordinary      15 [11-21] 211  29 [24-35] 253  36 [29-44] 154  49 [41-58] 134   52 [42-61] 97   80 [70-87] 88   87 [78-93] 78   97 [91-99] 74               -
+false ordinary           0 [0-2] 195     0 [0-2] 285     0 [0-3] 134     0 [0-3] 145     0 [0-4] 101     0 [0-3] 112      0 [0-5] 79      0 [0-4] 94               -
+false harsh              0 [0-2] 198     0 [0-2] 193     0 [0-2] 219     0 [0-2] 176     0 [0-4] 102     0 [0-3] 122     0 [0-3] 116     1 [0-5] 119     0 [0-4] 105
+false noisy              0 [0-2] 209     0 [0-1] 263     0 [0-3] 138     0 [0-3] 142      0 [0-4] 90     0 [0-3] 106      0 [0-4] 84      0 [0-4] 89               -
+false_tied ordinary      1 [0-3] 243     0 [0-2] 238     0 [0-3] 121     0 [0-3] 144     0 [0-4] 104      0 [0-5] 79      0 [0-4] 84      0 [0-5] 67               -
 
-By size: collapses in droughts, share meeting the least of 20, share supported
-full  ordinary  1000 sites, droughts to 2013: 12 (8 scored), least met 0%, weakness 40%, prediction 0%
-full  ordinary  1000 sites, droughts to 2022: 18 (13 scored), least met 11%, weakness 55%, prediction 1%
-full  ordinary  2000 sites, droughts to 2013: 23 (15 scored), least met 70%, weakness 94%, prediction 11%
-full  ordinary  2000 sites, droughts to 2022: 34 (26 scored), least met 99%, weakness 98%, prediction 16%
-full  ordinary  4000 sites, droughts to 2013: 46 (30 scored), least met 100%, weakness 100%, prediction 49%
-full  ordinary  4000 sites, droughts to 2022: 68 (51 scored), least met 100%, weakness 100%, prediction 50%
-full  harsh     1000 sites, droughts to 2013: 19 (12 scored), least met 12%, weakness 60%, prediction 2%
-full  harsh     1000 sites, droughts to 2022: 27 (21 scored), least met 64%, weakness 70%, prediction 2%
-full  harsh     2000 sites, droughts to 2013: 38 (24 scored), least met 100%, weakness 96%, prediction 10%
-full  harsh     2000 sites, droughts to 2022: 56 (42 scored), least met 100%, weakness 98%, prediction 6%
-full  harsh     4000 sites, droughts to 2013: 75 (48 scored), least met 100%, weakness 100%, prediction 38%
-full  harsh     4000 sites, droughts to 2022: 111 (84 scored), least met 100%, weakness 100%, prediction 36%
-full  noisy     1000 sites, droughts to 2013: 11 (7 scored), least met 0%, weakness 32%, prediction 1%
-full  noisy     1000 sites, droughts to 2022: 16 (12 scored), least met 4%, weakness 48%, prediction 2%
-full  noisy     2000 sites, droughts to 2013: 23 (15 scored), least met 66%, weakness 86%, prediction 6%
-full  noisy     2000 sites, droughts to 2022: 33 (25 scored), least met 98%, weakness 95%, prediction 12%
-full  noisy     4000 sites, droughts to 2013: 47 (30 scored), least met 100%, weakness 100%, prediction 40%
-full  noisy     4000 sites, droughts to 2022: 68 (51 scored), least met 100%, weakness 100%, prediction 45%
-half  ordinary  1000 sites, droughts to 2013: 11 (7 scored), least met 0%, weakness 18%, prediction 0%
-half  ordinary  1000 sites, droughts to 2022: 16 (12 scored), least met 4%, weakness 30%, prediction 0%
-half  ordinary  2000 sites, droughts to 2013: 22 (14 scored), least met 60%, weakness 57%, prediction 1%
-half  ordinary  2000 sites, droughts to 2022: 32 (24 scored), least met 98%, weakness 70%, prediction 0%
-half  ordinary  4000 sites, droughts to 2013: 44 (28 scored), least met 100%, weakness 95%, prediction 4%
-half  ordinary  4000 sites, droughts to 2022: 64 (48 scored), least met 100%, weakness 99%, prediction 4%
-half  harsh     1000 sites, droughts to 2013: 18 (12 scored), least met 6%, weakness 33%, prediction 0%
-half  harsh     1000 sites, droughts to 2022: 26 (20 scored), least met 46%, weakness 40%, prediction 0%
-half  harsh     2000 sites, droughts to 2013: 36 (23 scored), least met 98%, weakness 88%, prediction 2%
-half  harsh     2000 sites, droughts to 2022: 53 (41 scored), least met 100%, weakness 92%, prediction 1%
-half  harsh     4000 sites, droughts to 2013: 72 (47 scored), least met 100%, weakness 100%, prediction 6%
-half  harsh     4000 sites, droughts to 2022: 107 (82 scored), least met 100%, weakness 100%, prediction 2%
-half  noisy     1000 sites, droughts to 2013: 11 (7 scored), least met 0%, weakness 16%, prediction 0%
-half  noisy     1000 sites, droughts to 2022: 16 (12 scored), least met 6%, weakness 16%, prediction 0%
-half  noisy     2000 sites, droughts to 2013: 22 (14 scored), least met 55%, weakness 48%, prediction 2%
-half  noisy     2000 sites, droughts to 2022: 31 (23 scored), least met 97%, weakness 62%, prediction 2%
-half  noisy     4000 sites, droughts to 2013: 42 (27 scored), least met 100%, weakness 94%, prediction 3%
-half  noisy     4000 sites, droughts to 2022: 61 (46 scored), least met 100%, weakness 96%, prediction 2%
-false ordinary  1000 sites, droughts to 2013: 11 (7 scored), least met 1%, weakness 1%, prediction 0%
-false ordinary  1000 sites, droughts to 2022: 16 (12 scored), least met 6%, weakness 0%, prediction 0%
-false ordinary  2000 sites, droughts to 2013: 22 (14 scored), least met 63%, weakness 2%, prediction 0%
-false ordinary  2000 sites, droughts to 2022: 31 (24 scored), least met 98%, weakness 2%, prediction 0%
-false ordinary  4000 sites, droughts to 2013: 43 (28 scored), least met 100%, weakness 2%, prediction 0%
-false ordinary  4000 sites, droughts to 2022: 63 (48 scored), least met 100%, weakness 3%, prediction 0%
-false harsh     1000 sites, droughts to 2013: 18 (11 scored), least met 12%, weakness 1%, prediction 0%
-false harsh     1000 sites, droughts to 2022: 26 (20 scored), least met 58%, weakness 0%, prediction 0%
-false harsh     2000 sites, droughts to 2013: 36 (23 scored), least met 99%, weakness 2%, prediction 0%
-false harsh     2000 sites, droughts to 2022: 53 (40 scored), least met 100%, weakness 2%, prediction 0%
-false harsh     4000 sites, droughts to 2013: 69 (44 scored), least met 100%, weakness 2%, prediction 0%
-false harsh     4000 sites, droughts to 2022: 103 (78 scored), least met 100%, weakness 2%, prediction 0%
-false noisy     1000 sites, droughts to 2013: 10 (6 scored), least met 0%, weakness 0%, prediction 0%
-false noisy     1000 sites, droughts to 2022: 15 (11 scored), least met 4%, weakness 1%, prediction 0%
-false noisy     2000 sites, droughts to 2013: 21 (13 scored), least met 54%, weakness 2%, prediction 0%
-false noisy     2000 sites, droughts to 2022: 30 (23 scored), least met 97%, weakness 2%, prediction 0%
-false noisy     4000 sites, droughts to 2013: 42 (27 scored), least met 100%, weakness 4%, prediction 0%
-false noisy     4000 sites, droughts to 2022: 61 (46 scored), least met 100%, weakness 3%, prediction 0%
+PROBABILITY OF EACH VERSION, equal weights of one third within the band
+
+Weakness not supported, 30 to 44 sites
+   ordinary  seen in: full 0.040 half 0.272 false 0.994 of [299, 320, 318] -> share of full, half, false: 3, 21, 76
+   harsh     seen in: full 0.042 half 0.244 false 0.996 of [236, 221, 238] -> share of full, half, false: 3, 19, 78
+   noisy     seen in: full 0.068 half 0.316 false 0.991 of [294, 323, 329] -> share of full, half, false: 5, 23, 72
+Weakness not supported, 45 to 59 sites
+   ordinary  seen in: full 0.000 half 0.089 false 0.989 of [262, 259, 269] -> share of full, half, false: 0, 8, 92
+   harsh     seen in: full 0.019 half 0.110 false 0.991 of [213, 218, 217] -> share of full, half, false: 2, 10, 88
+   noisy     seen in: full 0.007 half 0.137 false 0.992 of [275, 271, 255] -> share of full, half, false: 1, 12, 87
+Weakness not supported, 60 to 79 sites
+   ordinary  seen in: full 0.000 half 0.017 false 0.991 of [259, 235, 233] -> share of full, half, false: 0, 2, 98
+   harsh     seen in: full 0.004 half 0.004 false 0.992 of [271, 268, 258] -> share of full, half, false: 0, 0, 99
+   noisy     seen in: full 0.000 half 0.026 false 0.996 of [233, 229, 223] -> share of full, half, false: 0, 3, 97
+Weakness not supported, 80 to 99 sites
+   ordinary  seen in: full 0.000 half 0.000 false 0.977 of [121, 125, 132] -> share of full, half, false: 0, 0, 100
+   harsh     seen in: full 0.000 half 0.010 false 1.000 of [165, 195, 207] -> share of full, half, false: 0, 1, 99
+   noisy     seen in: full 0.000 half 0.008 false 1.000 of [137, 129, 132] -> share of full, half, false: 0, 1, 99
+Weakness not supported, 100 to 129 sites
+   ordinary  seen in: full 0.000 half 0.000 false 0.979 of [145, 130, 141] -> share of full, half, false: 0, 0, 100
+   harsh     seen in: full 0.000 half 0.000 false 0.976 of [235, 193, 206] -> share of full, half, false: 0, 0, 100
+   noisy     seen in: full 0.000 half 0.000 false 0.993 of [164, 150, 142] -> share of full, half, false: 0, 0, 100
+Weakness supported and prediction not, 80 to 99 sites
+   ordinary  seen in: full 0.278 half 0.939 false 0.007 of [133, 131, 140] -> share of full, half, false: 23, 77, 1
+   harsh     seen in: full 0.634 half 0.953 false 0.010 of [227, 192, 207] -> share of full, half, false: 40, 60, 1
+   noisy     seen in: full 0.397 half 0.908 false 0.007 of [151, 142, 136] -> share of full, half, false: 30, 69, 1
+Weakness supported and prediction not, 100 to 129 sites
+   ordinary  seen in: full 0.086 half 0.901 false 0.014 of [151, 121, 140] -> share of full, half, false: 9, 90, 1
+   harsh     seen in: full 0.451 half 0.959 false 0.006 of [173, 169, 156] -> share of full, half, false: 32, 68, 0
+   noisy     seen in: full 0.193 half 0.887 false 0.000 of [145, 142, 137] -> share of full, half, false: 18, 82, 0
+Weakness supported and prediction not, 130 to 169 sites
+   ordinary  seen in: full 0.038 half 0.852 false 0.008 of [133, 135, 123] -> share of full, half, false: 4, 95, 1
+   harsh     seen in: full 0.244 half 0.942 false 0.006 of [172, 155, 159] -> share of full, half, false: 20, 79, 1
+   noisy     seen in: full 0.034 half 0.846 false 0.018 of [117, 104, 113] -> share of full, half, false: 4, 94, 2
+Weakness supported and prediction not, 170 to 249 sites
+   ordinary  seen in: full 0.000 half 0.771 false 0.009 of [125, 96, 109] -> share of full, half, false: 0, 99, 1
+   harsh     seen in: full 0.095 half 0.795 false 0.006 of [189, 190, 180] -> share of full, half, false: 11, 89, 1
+   noisy     seen in: full 0.008 half 0.783 false 0.009 of [121, 115, 111] -> share of full, half, false: 1, 98, 1
+Weakness supported and prediction not, 250 to 399 sites
+   ordinary  seen in: full 0.000 half 0.621 false 0.000 of [70, 58, 48] -> share of full, half, false: 0, 100, 0
+   harsh     seen in: full 0.042 half 0.580 false 0.014 of [143, 150, 139] -> share of full, half, false: 7, 91, 2
+   noisy     seen in: full 0.000 half 0.532 false 0.000 of [62, 47, 49] -> share of full, half, false: 0, 100, 0
+
+BY SIZE: distinct usable sites that fell (weakness, prediction, answer); % meeting the least evidence; % supported
+full ordinary       1000 sites, records final to 2026: 10, 1%, 0%; 8, 0%, 0%; 2, 0%, 0%
+full ordinary       1000 sites, records final to 2030: 14, 6%, 3%; 13, 4%, 0%; 4, 0%, 0%
+full ordinary       2000 sites, records final to 2026: 22, 69%, 64%; 15, 13%, 1%; 6, 0%, 0%
+full ordinary       2000 sites, records final to 2030: 32, 99%, 95%; 25, 87%, 10%; 12, 2%, 1%
+full ordinary       4000 sites, records final to 2026: 47, 100%, 100%; 30, 87%, 26%; 16, 0%, 0%
+full ordinary       4000 sites, records final to 2030: 67, 100%, 100%; 51, 100%, 47%; 31, 97%, 52%
+full harsh          1000 sites, records final to 2026: 14, 9%, 7%; 12, 3%, 0%; 4, 0%, 0%
+full harsh          1000 sites, records final to 2030: 21, 54%, 39%; 21, 57%, 1%; 8, 0%, 0%
+full harsh          2000 sites, records final to 2026: 34, 98%, 94%; 24, 77%, 2%; 10, 0%, 0%
+full harsh          2000 sites, records final to 2030: 51, 100%, 98%; 43, 100%, 6%; 22, 62%, 44%
+full harsh          4000 sites, records final to 2026: 74, 100%, 100%; 49, 100%, 25%; 26, 0%, 0%
+full harsh          4000 sites, records final to 2030: 110, 100%, 100%; 86, 100%, 28%; 54, 100%, 100%
+full noisy          1000 sites, records final to 2026: 10, 0%, 0%; 8, 1%, 0%; 2, 0%, 0%
+full noisy          1000 sites, records final to 2030: 14, 5%, 2%; 13, 5%, 0%; 4, 0%, 0%
+full noisy          2000 sites, records final to 2026: 22, 67%, 61%; 15, 10%, 1%; 6, 0%, 0%
+full noisy          2000 sites, records final to 2030: 31, 99%, 88%; 25, 88%, 9%; 12, 3%, 0%
+full noisy          4000 sites, records final to 2026: 46, 100%, 100%; 29, 92%, 23%; 15, 0%, 0%
+full noisy          4000 sites, records final to 2030: 67, 100%, 100%; 51, 100%, 37%; 32, 99%, 48%
+half ordinary       1000 sites, records final to 2026: 9, 0%, 0%; 7, 0%, 0%; 2, 0%, 0%
+half ordinary       1000 sites, records final to 2030: 13, 4%, 1%; 12, 1%, 0%; 5, 0%, 0%
+half ordinary       2000 sites, records final to 2026: 21, 55%, 32%; 14, 12%, 1%; 7, 0%, 0%
+half ordinary       2000 sites, records final to 2030: 30, 97%, 66%; 24, 83%, 1%; 13, 4%, 2%
+half ordinary       4000 sites, records final to 2026: 44, 100%, 93%; 28, 90%, 1%; 16, 0%, 0%
+half ordinary       4000 sites, records final to 2030: 63, 100%, 98%; 48, 100%, 1%; 32, 99%, 49%
+half harsh          1000 sites, records final to 2026: 13, 7%, 5%; 12, 1%, 0%; 4, 0%, 0%
+half harsh          1000 sites, records final to 2030: 20, 45%, 20%; 21, 61%, 0%; 8, 0%, 0%
+half harsh          2000 sites, records final to 2026: 33, 99%, 75%; 24, 74%, 1%; 11, 0%, 0%
+half harsh          2000 sites, records final to 2030: 49, 100%, 86%; 42, 100%, 1%; 23, 77%, 49%
+half harsh          4000 sites, records final to 2026: 70, 100%, 100%; 46, 99%, 2%; 26, 0%, 0%
+half harsh          4000 sites, records final to 2030: 104, 100%, 100%; 81, 100%, 1%; 54, 100%, 99%
+half noisy          1000 sites, records final to 2026: 9, 0%, 0%; 7, 0%, 0%; 2, 0%, 0%
+half noisy          1000 sites, records final to 2030: 13, 4%, 1%; 12, 1%, 0%; 5, 0%, 0%
+half noisy          2000 sites, records final to 2026: 20, 56%, 23%; 14, 7%, 0%; 7, 0%, 0%
+half noisy          2000 sites, records final to 2030: 29, 96%, 48%; 23, 78%, 1%; 13, 8%, 0%
+half noisy          4000 sites, records final to 2026: 42, 100%, 93%; 27, 86%, 3%; 15, 0%, 0%
+half noisy          4000 sites, records final to 2030: 62, 100%, 99%; 46, 100%, 4%; 31, 98%, 33%
+quarter ordinary    1000 sites, records final to 2026: 9, 0%, 0%; 7, 0%, 0%; 2, 0%, 0%
+quarter ordinary    1000 sites, records final to 2030: 13, 4%, 1%; 12, 1%, 0%; 5, 0%, 0%
+quarter ordinary    2000 sites, records final to 2026: 21, 55%, 15%; 14, 5%, 0%; 6, 0%, 0%
+quarter ordinary    2000 sites, records final to 2030: 30, 95%, 28%; 24, 78%, 0%; 13, 6%, 1%
+quarter ordinary    4000 sites, records final to 2026: 43, 100%, 59%; 27, 86%, 0%; 15, 0%, 0%
+quarter ordinary    4000 sites, records final to 2030: 63, 100%, 75%; 48, 100%, 1%; 33, 99%, 40%
+false ordinary      1000 sites, records final to 2026: 9, 0%, 0%; 7, 0%, 0%; 3, 0%, 0%
+false ordinary      1000 sites, records final to 2030: 14, 5%, 0%; 12, 2%, 0%; 6, 0%, 0%
+false ordinary      2000 sites, records final to 2026: 21, 63%, 0%; 14, 5%, 0%; 7, 0%, 0%
+false ordinary      2000 sites, records final to 2030: 30, 99%, 1%; 24, 80%, 0%; 15, 15%, 0%
+false ordinary      4000 sites, records final to 2026: 42, 100%, 1%; 27, 86%, 0%; 16, 0%, 0%
+false ordinary      4000 sites, records final to 2030: 62, 100%, 3%; 47, 100%, 0%; 34, 100%, 1%
+false harsh         1000 sites, records final to 2026: 14, 9%, 0%; 11, 2%, 0%; 5, 0%, 0%
+false harsh         1000 sites, records final to 2030: 21, 53%, 1%; 20, 54%, 0%; 10, 0%, 0%
+false harsh         2000 sites, records final to 2026: 33, 98%, 1%; 23, 67%, 0%; 11, 0%, 0%
+false harsh         2000 sites, records final to 2030: 49, 100%, 1%; 40, 100%, 0%; 25, 87%, 0%
+false harsh         4000 sites, records final to 2026: 68, 100%, 1%; 45, 100%, 0%; 27, 0%, 0%
+false harsh         4000 sites, records final to 2030: 103, 100%, 3%; 80, 100%, 0%; 58, 100%, 0%
+false noisy         1000 sites, records final to 2026: 9, 0%, 0%; 7, 0%, 0%; 3, 0%, 0%
+false noisy         1000 sites, records final to 2030: 13, 3%, 0%; 12, 2%, 0%; 5, 0%, 0%
+false noisy         2000 sites, records final to 2026: 20, 56%, 0%; 13, 5%, 0%; 7, 0%, 0%
+false noisy         2000 sites, records final to 2030: 30, 97%, 0%; 23, 75%, 0%; 14, 7%, 0%
+false noisy         4000 sites, records final to 2026: 42, 100%, 1%; 27, 87%, 0%; 16, 0%, 0%
+false noisy         4000 sites, records final to 2030: 61, 100%, 1%; 46, 100%, 0%; 33, 99%, 0%
+false_tied ordinary 1000 sites, records final to 2026: 8, 0%, 0%; 7, 0%, 0%; 2, 0%, 0%
+false_tied ordinary 1000 sites, records final to 2030: 12, 1%, 0%; 11, 1%, 0%; 5, 0%, 0%
+false_tied ordinary 2000 sites, records final to 2026: 19, 41%, 0%; 13, 1%, 0%; 6, 0%, 0%
+false_tied ordinary 2000 sites, records final to 2030: 27, 91%, 1%; 22, 69%, 0%; 13, 7%, 0%
+false_tied ordinary 4000 sites, records final to 2026: 39, 100%, 1%; 25, 77%, 0%; 15, 0%, 0%
+false_tied ordinary 4000 sites, records final to 2030: 56, 100%, 3%; 42, 100%, 0%; 31, 99%, 1%

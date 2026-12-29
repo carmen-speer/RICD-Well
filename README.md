@@ -38,7 +38,7 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
-- **Drought survival:** the rules for asking what separates the wells that survive a drought are in their second draft, tried on made-up wells where the hypothesis is true and where it is false ([`protocols/well_annex_drought_survival.md`](protocols/well_annex_drought_survival.md)).
+- **Drought survival:** the rules for asking what separates the wells that survive a drought are in their third draft, tried on made-up wells where the hypothesis is true and where it is false ([`protocols/well_annex_drought_survival.md`](protocols/well_annex_drought_survival.md)).
 
 **What runs next:** the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 

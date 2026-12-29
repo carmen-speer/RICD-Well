@@ -9,6 +9,8 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `rng.txt` | Which rule finds the distance over which wells move together? | An upper bound below 0.10; an interval that only includes zero overstates it |
 | `sq.txt` | How large should the resampling squares be, and which of four grids decides? | 24 to 36 miles, and the envelope of all four |
 | `drought_tests_draft_1.txt` | Do the drought-survival tests of draft 1 tell a true hypothesis from a false one? | Both could support a false one; sites that fell after the drought now count as standing at its end, and prediction is judged by order |
-| `drought_tests_summary.txt` | How do the tests of draft 2 behave, and how much data do they need? | False support in 4% of trials or fewer for weakness first and in none for prediction; a failure counts from 60 and 170 collapses in droughts |
+| `drought_tests_summary.txt` | How do the tests of draft 3 behave, and how much data do they need? | False support in 2% of worlds for weakness first (3% in the smallest cell) and in none for prediction; a failure counts from 60 and 250 usable sites that fell. This replaces the table of draft 2, whose code gave four of the five divisions the wrong rainfall in the tests of prediction and of the answer to dry years |
+| `drought_tests_worlds.csv.gz` | Every invented world behind that table | One row for each world and last final January |
+| `drought_later_falls.txt` | Can sites tipped by a drought be told from sites already on course? | Roughly: the share read as tipped runs 10 to 18 points too high, and single sites are often misread |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.
