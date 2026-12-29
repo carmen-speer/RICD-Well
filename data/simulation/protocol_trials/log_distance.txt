@@ -1,0 +1,5 @@
+ground alike over 0 mi, own noise 0: true limit -1.0 | draft 4: [0.  0.  0.1] | new: [-1. -1. -1.] | error at sites with nearest log .3, 3, 8, 15 mi away: draft 4 [1.01 1.   1.   1.  ], new [1. 1. 1. 1.]
+ground alike over 3 mi, own noise 0.3: true limit 1.5 | draft 4: [0.  1.  4.7] | new: [-1.    1.25  3.6 ] | error at sites with nearest log .3, 3, 8, 15 mi away: draft 4 [0.9  0.99 1.02 1.03], new [0.88 0.98 1.   1.  ]
+ground alike over 8 mi, own noise 0.3: true limit 9.0 | draft 4: [ 0. 20. 20.] | new: [ 4.95  9.   13.1 ] | error at sites with nearest log .3, 3, 8, 15 mi away: draft 4 [0.68 0.76 0.95 1.13], new [0.58 0.7  0.93 1.  ]
+ground alike over 20 mi, own noise 0.3: true limit 13.0 | draft 4: [ 0. 20. 20.] | new: [10.  12.5 20. ] | error at sites with nearest log .3, 3, 8, 15 mi away: draft 4 [0.65 0.72 0.84 0.98], new [0.56 0.63 0.8  0.95]
+ground alike over 20 mi, own noise 0.7: true limit 6.0 | draft 4: [0. 0. 1.] | new: [-1.    5.25 14.2 ] | error at sites with nearest log .3, 3, 8, 15 mi away: draft 4 [0.99 1.   1.   1.  ], new [0.93 0.95 0.98 0.99]

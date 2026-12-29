@@ -30,10 +30,11 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 27, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its fourth draft after two technical reviews and a last simulation ([`protocols/well_registration_protocol_draft_4.md`](protocols/well_registration_protocol_draft_4.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 29, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its fifth draft after two technical reviews and a last simulation ([`protocols/well_registration_protocol_draft_5.md`](protocols/well_registration_protocol_draft_5.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
 - **Design:** the 23rd draft, with the reason for every choice ([`protocols/well_design_draft_23.md`](protocols/well_design_draft_23.md)).
 - **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
+- **Settings from measurement:** the scripts that turn real measurements into the test's settings are written, and they find the true answers on made-up files ([`src/calibration.py`](src/calibration.py)).
 - **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth a well needs to water a full circle of crops. The script that measures that depth from drillers' reports is built and tested on made-up wells.
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
