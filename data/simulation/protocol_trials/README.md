@@ -8,5 +8,7 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `rad.txt` | Which measure finds the true radius of influence? | The fixed physical coefficient, whenever pumping rises in dry years |
 | `rng.txt` | Which rule finds the distance over which wells move together? | An upper bound below 0.10; an interval that only includes zero overstates it |
 | `sq.txt` | How large should the resampling squares be, and which of four grids decides? | 24 to 36 miles, and the envelope of all four |
+| `drought_tests_draft_1.txt` | Do the drought-survival tests of draft 1 tell a true hypothesis from a false one? | Both could support a false one; sites that fell after the drought now count as standing at its end, and prediction is judged by order |
+| `drought_tests_summary.txt` | How do the tests of draft 2 behave, and how much data do they need? | False support in 4% of trials or fewer for weakness first and in none for prediction; a failure counts from 60 and 170 collapses in droughts |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.
