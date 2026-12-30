@@ -1,0 +1,11 @@
+places of 1,000 sites, 3 reruns with each version of the first check, 30 draws
+world | places where the tracker led both rivals | mean lead over the straight line: corrected reports, true first reports, first check, doubled, second check | the tracker fails on the true first reports | fires: first check, second, either, doubled (beside) | first check agrees with the true first reports
+true, small corrections | 8 of 8 | +0.029, +0.026, +0.031, +0.031, +0.028 | 1 | 1, 1, 1, 0 | 8
+true, medium corrections | 10 of 10 | +0.032, +0.031, +0.025, +0.024, +0.030 | 0 | 0, 0, 0, 0 | 10
+true, large corrections | 12 of 12 | +0.031, +0.023, +0.021, -0.010, +0.030 | 0 | 2, 0, 2, 8 | 10
+true, huge corrections | 12 of 12 | +0.032, -0.021, -0.013, -0.045, +0.034 | 9 | 8, 0, 8, 9 | 7
+false, hint at the next three years | 7 of 8 | +0.037, -, +0.022, -, -0.124 | - | 1, 7, 7, - | -
+false, hint at the three years after | 7 of 8 | +0.064, -, +0.038, -, -0.054 | - | 1, 7, 7, - | -
+false, hint at the floor | 8 of 8 | +0.092, -, +0.090, -, -0.137 | - | 0, 8, 8, - | -
+false, faint hint at the floor | 11 of 12 | +0.036, -, +0.032, -, -0.100 | - | 0, 11, 11, - | -
+false, hint in zeros | 1 of 8 | +0.049, -, +0.001, -, -0.005 | - | 0, 1, 1, - | -

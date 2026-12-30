@@ -8,7 +8,8 @@ Every step takes its sites from one list (`keep`), and its floors and dates from
 
 Still to write: R6, which needs the dated list of official instruments. Until then it is reported as not evaluable, and
 no verdict can be better than "incomplete".
-A single measurement error for all levels is used; the protocol asks for one by accuracy code.
+Each January's level carries its own measurement error, from its accuracy code (`errors_of`). The error of each code is a
+setting of the registration, and is not filled in until the Survey's own list of codes is at hand.
 """
 from __future__ import annotations
 import hashlib, json
@@ -22,7 +23,7 @@ from well_model import changing, fit, outcomes, risk_set, theil, tracker, trend
 from well_power import MIN_EVENTS, SHARES
 
 SEED=20261218; DRAWS=500; LEAST=8; FIRST_FORECAST=1998; HORIZON=5; RESAMPLES=10000; RERUNS=500
-LEAST_SQUARES=20; NEAR_YEARS=2; COURSE_YEARS=5; COURSE_KNOWN=3; LEAST_OTHERS=3; LEAST_SILENT=10
+LEAST_SQUARES=20; NEAR_YEARS=2; COURSE_YEARS=5; COURSE_KNOWN=3; LEAST_OTHERS=3; LEAST_SILENT=10; AHEAD=3; THIRDS=3; LEAST_DONORS=200
 NAMES=("tracker","R7","R7L","R5","R4"); SURROGATES=1000; R4_YEARS=10; NEED=Path(__file__).resolve().parents[1]/"data/simulation/well_site_count.json"
 
 @dataclass
@@ -46,7 +47,7 @@ class Place:
     droughts: tuple = ()        # (division, first dry year, last dry year)
     range_miles: float = 50.
     side: float = 36.
-    sigma: float = .1
+    sigma: object = .1          # measurement error in feet: one for all, or sites by Januaries, from errors_of
     copies: tuple = ()          # (year in which the copy was made, rights by years), dated copies of the reports
     left_out: dict = field(default_factory=dict)
 
@@ -56,7 +57,17 @@ def keep(p):
     out=dict(without_floor_or_need=int((~(np.isfinite(p.floor)&(p.floor>0)&(p.since>=0))).sum()),without_bedrock=int((~np.isfinite(p.bed)).sum()))
     if len(set(p.name))<len(p.name): raise ValueError("a site is listed twice")
     cut={f:getattr(p,f)[k] for f in ("name","xy","division","district","level","bed","floor","since","s_mean","s_error")}
+    if np.ndim(p.sigma): cut["sigma"]=p.sigma[k]
     return replace(p,**cut,left_out=out)
+
+def errors_of(codes,table):
+    """Measurement error in feet of each level, from its accuracy code. A level without a code takes the largest error of
+    the table, since nothing vouches for it. A code that the table does not know stops the run."""
+    codes=np.asarray(codes,object); blank=np.array([c is None or str(c).strip()=="" for c in codes.ravel()]).reshape(codes.shape)
+    unknown=sorted({str(c).strip() for c in codes[~blank]}-set(table))
+    if unknown: raise ValueError(f"accuracy codes without an error: {unknown}")
+    if not table or not all(np.isfinite(v) and v>0 for v in table.values()): raise ValueError("every code needs an error above zero")
+    out=np.full(codes.shape,max(table.values()),float); out[~blank]=[table[str(c).strip()] for c in codes[~blank]]; return out
 
 # ------------------------------------------------------------------ forecasts
 def stream(*names):
@@ -134,7 +145,7 @@ def forecasts(p,draws=DRAWS,rerun="main",corrected=None,with_R4=True):
         c=t-p.first; raw,full,dated[j]=use(t); hh=h[:,:c+1]; raw,full=raw[:,:c],full[:,:c]
         z=np.stack([stream(n,t,rerun).standard_normal((3,draws)) for n in p.name]); u=np.stack([stream(n,t,rerun,"u").random(draws) for n in p.name])
         S=np.clip(p.s_mean[:,c,None]+p.s_error[:,c,None]*z[:,0],.01,.45)
-        f=fit(hh,raw,p.sigma,(u,z[:,1]),draws=draws,minimum=LEAST,s_draws=S)
+        f=fit(hh,raw,p.sigma[:,:c+1] if np.ndim(p.sigma) else p.sigma,(u,z[:,1]),draws=draws,minimum=LEAST,s_draws=S)
         a=tracker(bridge(hh),full,f["S"],f["E"],floor=p.floor)["tracker"]["flag"]
         ok=on_time[:,j]&entered(hh,full)[:,-1]&risk_set(hh,full,p.floor)[:,-1]&np.isfinite(hh[:,-1])&np.isfinite(full[:,-1])
         for i,v in enumerate((a,trend(hh,False,p.floor)["flag"],trend(hh,True,p.floor)["flag"],region_warning(hh[:,-1],p.floor,p.district))): flag[i,:,j]=np.where(ok,v,np.nan)
@@ -250,7 +261,7 @@ def rerun_check(pairs):
     low,high=np.median(np.where(np.isfinite(x),x,-2),0),np.median(np.where(np.isfinite(x),x,2),0)
     return "passed" if (low>0).all() else "fired" if (high<=0).any() else "not evaluable"
 
-def verdict(p,f,c,pumping=None,bedrock=None,resamples=RESAMPLES):
+def verdict(p,f,c,pumping=None,bedrock=None,resamples=RESAMPLES,lean=None,doubled=None):
     """Protocol section 8, in its order: not enough evidence, fail, incomplete, pass."""
     if not c["go_ahead"]: return dict(verdict="not enough evidence",counts=c)       # nothing is scored
     y=f["y"]; use=np.isfinite(f["flag"][0])&np.isfinite(y); own=tallies(f["flag"][0],y,use); t=own.sum(0); both=t[1]>0 and t[3]>0
@@ -258,47 +269,98 @@ def verdict(p,f,c,pumping=None,bedrock=None,resamples=RESAMPLES):
     ends,fewest,empty=interval(p.xy,p.side,{"tracker":[own],**{n:[a,b] for n,(_,_,a,b) in L.items()}},resamples)
     enough=both and fewest>=LEAST_SQUARES; none="not evaluable"; say=lambda ok,bad:none if not ok else "fired" if bad else "passed"
     checks=dict(R1=say(enough,ends["tracker"][0]<=0),R2=say(both,S<.5),R3=say(both,F>.3),R6=none,
-        **{n:say(np.isfinite([a,b]).all(),b>=a) for n,(a,b,_,_) in L.items()},pumping_corrections=rerun_check(pumping if pumping is not None else []),bedrock=rerun_check(bedrock if bedrock is not None else []))
+        **{n:say(np.isfinite([a,b]).all(),b>=a) for n,(a,b,_,_) in L.items()},pumping_corrections=rerun_check(pumping if pumping is not None else []),pumping_lean=rerun_check(lean if lean is not None else []),bedrock=rerun_check(bedrock if bedrock is not None else []))
     fired=[k for k,v in checks.items() if v=="fired"]; open_=[k for k,v in checks.items() if v==none]
     r=lambda x:None if not np.isfinite(x) else round(float(x),4)
     return dict(verdict="fail" if fired else "incomplete" if open_ else "pass",fired=fired,not_evaluable=open_,checks=checks,counts=c,hit_rate=r(S),false_alarm_rate=r(F),tracker=r(S-F),tracker_interval=[r(x) for x in ends["tracker"]],
         comparators={n:dict(tracker_on_the_same=r(a),score=r(b),lead=r(a-b),interval=[r(x) for x in ends[n]],wording="outperformed" if enough and ends[n][0]>0 else "scored above" if a>b else "did not score above") for n,(a,b,_,_) in L.items()},
-        squares=fewest,interval_may_be_too_narrow=bool(2*p.range_miles>p.side or 4*p.radius>p.side),resamples_without_a_collapse_or_quiet_case=empty)
+        pumping_corrections_doubled_beside=rerun_check(doubled if doubled is not None else []),squares=fewest,interval_may_be_too_narrow=bool(2*p.range_miles>p.side or 4*p.radius>p.side),resamples_without_a_collapse_or_quiet_case=empty)
 
 # ------------------------------------------------------------------ the disturbed reruns
 def states(q,force):
     """0 an amount, 1 a zero, 2 missing, -1 not in force: the order of calibration.STATES."""
     return np.where(~force,-1,np.where(~np.isfinite(q),2,np.where(q>0,0,1)))
 
-def disturb_reports(q,force,donors,g):
-    """Protocol 4.5: every corrected right-year put back, with twice the correction measured in the dated copies.
+def stretches(fresh):
+    """Years in runs as long as the donors' fresh record. Each right takes new donors for each run: errors that persist are kept
+    as far as the copies can show them, and no longer, since one short history repeated for all years would cancel out."""
+    return np.arange(len(fresh))//max(int(np.sum(fresh)),1)
 
-    donors: early and late, each rights by years (nan missing), and `there`, where both copies hold a report or its absence.
-    An amount is divided by r^2, r being the donor's late figure over its early one. A change of state is taken from the
-    first donor, or else from the second, so that one found in 10% of reports occurs in 19%. Each right keeps its two donors
-    for all its years; where a donor has no year of the same late state, one is drawn from all that have."""
-    early,late,there=donors["early"],donors["late"],donors["there"]; se,sl=(states(x,there) for x in (early,late)); s=states(q,force); R,T=q.shape
-    who=g.integers(0,len(late),(2,R)); out=q.copy()
+def disturb_reports(q,force,donors,g,times=1):
+    """Protocol 4.5: every corrected right-year put back, with the correction measured in the dated copies.
+
+    donors: early and late, each rights by years (nan missing), `there`, where both copies hold a report or its absence, and
+    `fresh`, the calendar years whose early figure was seen before it had been corrected. Only fresh years show the size of a
+    correction: a copy made in 2018 holds 2005 as already corrected, and taken as a donor it would say that nothing changes.
+    times: 1 gives back what was known at the time (it decides, ruled December 30); 2 doubles it, and is reported beside it.
+    A fresh year stands for itself. Every other year is given one fresh year, the same for all rights, so that errors shared
+    by a whole year stay shared.
+    An amount is divided by r^times, r being the donor's late figure over its early one. A change of state is taken from the
+    first donor and, where doubled, else from the second, so that one found in 10% of reports then occurs in 19%. Each right
+    keeps its donors for a stretch of years as long as the fresh record; where a donor has no year of the same late state, one is drawn from all that have."""
+    early,late=donors["early"],donors["late"]; fresh=np.asarray(donors.get("fresh",np.ones(q.shape[1],bool))); there=donors["there"]&fresh[None]; se,sl=(states(x,there) for x in (early,late)); s=states(q,force); R,T=q.shape
+    if not there.any(): return q.copy()
+    out=q.copy()
+    part=stretches(fresh); who=g.integers(0,len(late),(2,R,part.max()+1))
     def usual(x):
         k=np.isfinite(x)&(x>0); n=k.sum(1); return np.divide(np.where(k,x,0).sum(1),n,out=np.full(len(x),np.nan),where=n>0)
-    mine,theirs=usual(q),usual(late); row=np.tile(who[:,:,None],(1,1,T)); col=np.tile(np.arange(T),(2,R,1))
+    mine,theirs=usual(q),usual(late); row=who[:,:,part]; col=np.tile(np.where(fresh,np.arange(T),g.choice(np.flatnonzero(fresh),T)),(2,R,1))
     for state in range(3):
         pool=np.argwhere(sl==state); need=(s==state)[None]&(sl[row,col]!=state)
         if len(pool) and need.any(): k=pool[g.integers(0,len(pool),int(need.sum()))]; row[need],col[need]=k[:,0],k[:,1]
         elif need.any(): row[need]=-1                                        # no donor of this state anywhere: left as it is
     has=row>=0; a=np.where(has,se[row,col],-9); change=has&(a!=s[None])&(s>=0)[None]
-    pick=np.where(change[0],0,np.where(change[1],1,-1)); i,j=np.nonzero(pick>=0); d,e=row[pick[i,j],i,j],col[pick[i,j],i,j]; to=se[d,e]
+    pick=np.where(change[0],0,np.where(change[1]&(times>1),1,-1)); i,j=np.nonzero(pick>=0); d,e=row[pick[i,j],i,j],col[pick[i,j],i,j]; to=se[d,e]
     scale=np.where(np.isfinite(mine[i]),mine[i],theirs[d])/theirs[d]; amount=early[d,e]*np.where(np.isfinite(scale),scale,1)
     out[i,j]=np.where(to==0,amount,np.where(to==1,0.,np.nan))
-    i,j=np.nonzero((pick<0)&(s==0)&has[0]); d,e=row[0,i,j],col[0,i,j]; r=late[d,e]/early[d,e]; out[i,j]=q[i,j]/r**2
+    i,j=np.nonzero((pick<0)&(s==0)&has[0]); d,e=row[0,i,j],col[0,i,j]; r=late[d,e]/early[d,e]; out[i,j]=q[i,j]/r**times
     return out
 
 def donors_from(p):
-    """Each right-year of the dated copies, earliest against latest."""
+    """Each right-year of the dated copies, earliest against latest. Fresh are the years first seen at the youngest age any
+    year held by two copies has, which is one year where a copy was made in the year after."""
     if len(p.copies)<2: return None
     c=sorted(p.copies,key=lambda x:x[0]); T=p.q.shape[1]; held=np.array([[y>p.first+t for t in range(T)] for y,_ in c])     # a copy made in year y holds the years before it
     a=held.argmax(0); two=held.sum(0)>=2; early=np.stack([c[k][1][:,t] for t,k in enumerate(a)],1); late=c[-1][1]
-    return dict(early=early,late=late,there=p.force&two[None])
+    age=np.array([c[k][0]-(p.first+t) for t,k in enumerate(a)]); fresh=two&(age==(age[two].min() if two.any() else 0))
+    return dict(early=early,late=late,there=p.force&two[None],fresh=fresh,age=age)
+
+def ahead_of(p):
+    """Rights by years: the kind of future a report's site went on to have, from the site nearest to the right.
+    3 or 4 at or below its floor at some January of the six that a forecast's outcome can read, 4 for the half of these that
+    falls faster; otherwise 0, 1 or 2, the third its yearly fall over the next three years belongs to; -1 where that is unknown
+    or no site lies within a block's radius."""
+    h=p.level; low=np.where(np.isfinite(h),h-p.bed[:,None]<=p.floor[:,None],False); T=p.q.shape[1]; R=len(p.q); r=p.points["right"]; many=np.bincount(r,minlength=R); n=np.maximum(many,1)
+    xy=np.stack([np.bincount(r,p.points["xy"][:,k],R)/n for k in (0,1)],1); d=distances(xy,p.xy); near=d.argmin(1); far=(d.min(1)>p.radius)|(many==0)
+    f=np.full((len(h),T),np.nan); reach=np.zeros(f.shape,bool)
+    for t in range(T):
+        reach[:,t]=low[:,t+1:t+2+HORIZON].any(1)
+        if t+1+AHEAD<h.shape[1]: f[:,t]=(h[:,t+1]-h[:,t+1+AHEAD])/AHEAD
+    if not np.isfinite(f).any(): return np.full((R,T),-1)
+    k=np.isfinite(f); rest=f[k&~reach] if (k&~reach).any() else f[k]; out=np.where(k,np.digitize(f,np.nanquantile(rest,np.arange(1,THIRDS)/THIRDS)),-1)
+    if reach.any(): fast=f>(np.median(f[k&reach]) if (k&reach).any() else np.inf); out=np.where(reach,THIRDS+fast,out)
+    out=out[near]; out[far]=-1; return out
+
+def matching(p,donors):
+    """The kinds of future used, or None where a third holds too few fresh amounts to borrow from. If too few reports lead
+    to the floor, they are read as one group, and then with the third that falls most."""
+    a=ahead_of(p); k=donors["there"]&donors["fresh"][None]&np.isfinite(donors["late"])&(donors["late"]>0); count=lambda c:int((k&(a==c)).sum())
+    if min(count(THIRDS),count(THIRDS+1))<LEAST_DONORS: a=np.where(a==THIRDS+1,THIRDS,a)         # one group for all that reach it
+    if count(THIRDS)<LEAST_DONORS: a=np.where(a==THIRDS,THIRDS-1,a)                              # and none of its own
+    return a if min(count(c) for c in range(THIRDS))>=LEAST_DONORS else None
+
+def leans(donors,ahead):
+    """How far each kind of future was corrected away from all reports together: the logarithm of its late total over its early
+    total, less the same for all. Zeros count in the totals, so that a zero turned into an amount is seen as well."""
+    ok=donors["there"]&donors["fresh"][None]&np.isfinite(donors["early"])&np.isfinite(donors["late"]); e,l=(np.where(ok,donors[k],0) for k in ("early","late"))
+    ratio=lambda k:float(np.log(max(l[k].sum(),1e-9)/max(e[k].sum(),1e-9))); return {int(c):ratio(ok&(ahead==c))-ratio(ok) for c in np.unique(ahead[ok]) if c>=0}
+
+def remove_leans(q,ahead,lean,times=2):
+    """The second check of corrections (ruled December 30): each kind of future loses its own lean, twice, and nothing else is
+    touched. Honest corrections have no lean, so that they are left as they are; a hint at the future is turned round."""
+    out=q.copy()
+    for c,x in lean.items(): out=np.where(ahead==c,q*np.exp(-times*x),out)
+    return out
 
 def disturb_bedrock(p,errors,g,by_square=False):
     """Protocol 5: the height of the rock in a log less that on the map, drawn for each site and added to its map for all years."""
@@ -306,11 +368,18 @@ def disturb_bedrock(p,errors,g,by_square=False):
     return replace(p,bed=p.bed+e)
 
 def rerun_leads(p,kind,which,errors=None,draws=DRAWS):
-    """Leads over R7 and R7L in the reruns numbered in `which`; pieces run apart and are then put together."""
-    out=[]; donors=donors_from(p) if kind=="pumping" else None
-    if kind=="pumping" and donors is None: return out
+    """Leads over R7 and R7L in the reruns numbered in `which`; pieces run apart and are then put together.
+    kind: 'pumping' (corrections undone once), 'pumping doubled' (reported beside it), 'pumping lean' (one run, nothing is drawn),
+    'bedrock', 'bedrock by square'."""
+    out=[]; pumped=kind.startswith("pumping"); donors=donors_from(p) if pumped else None
+    if pumped and (donors is None or not donors["fresh"].any()): return out
+    if kind=="pumping lean":
+        ahead=matching(p,donors)
+        if ahead is None: return out
+        q=remove_leans(p.q,ahead,leans(donors,ahead)); which=[0]
     for n in which:
         g=stream("rerun",kind,n)
-        f=forecasts(p,draws,f"pumping {n}",disturb_reports(p.q,p.force,donors,g),False) if kind=="pumping" else forecasts(disturb_bedrock(p,errors,g,kind=="bedrock by square"),draws,f"{kind} {n}",None,False)
+        if pumped: f=forecasts(p,draws,f"{kind} {n}",q if kind=="pumping lean" else disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1),False)
+        else: f=forecasts(disturb_bedrock(p,errors,g,kind=="bedrock by square"),draws,f"{kind} {n}",None,False)
         L=leads(f); out.append([L["R7"][0]-L["R7"][1],L["R7L"][0]-L["R7L"][1]])
     return out

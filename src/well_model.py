@@ -71,6 +71,20 @@ def covariance_tools(indices, sigma, tau_values):
     centered=inv-row[:,:,None]*row[:,None,:]/precision[:,None,None]
     return centered,row,precision,logdet
 
+def quadratics_by_january(d, x, mask, sigma, tau_values):
+    """What the fit needs when every January has its own error. d, x: sites by valid intervals; sigma: sites by Januaries.
+    Var e(y) = tau^2 + sigma(y)^2 + sigma(y+1)^2 and Cov(e(y), e(y+1)) = -sigma(y+1)^2, the January the two years share.
+    The part without tau is taken apart once for each site (eigenvalues), and tau^2 is then added to every eigenvalue.
+    Returns dd, dx, xx after the intercept is removed, the weighted sums of d and x, the precision and the log determinant."""
+    idx=np.flatnonzero(mask); v=np.asarray(sigma,float)**2; n=len(idx); D=np.zeros((len(d),n,n)); k=np.arange(n)
+    D[:,k,k]=v[:,idx]+v[:,idx+1]
+    a=np.flatnonzero(np.diff(idx)==1); D[:,a,a+1]=D[:,a+1,a]=-v[:,idx[a+1]]
+    if not np.isfinite(D).all(): raise ValueError("a January in use has no measurement error")
+    lam,V=np.linalg.eigh(D); d,x,one=(np.einsum("bij,bi->bj",V,z) for z in (d,x,np.ones_like(d)))
+    total=np.maximum(lam,0)[:,None,:]+np.asarray(tau_values)[None,:,None]**2; w=1/total; s=lambda p,r:np.einsum("btj,bj,bj->bt",w,p,r)
+    prec=s(one,one); d1,x1=s(d,one),s(x,one)
+    return s(d,d)-d1**2/prec,s(d,x)-d1*x1/prec,s(x,x)-x1**2/prec,d1,x1,prec,np.log(total).sum(-1)
+
 def fit(h, q, sigma, random, draws=DRAWS, minimum=MIN_RECORD, known_s=None,
         s_grid=S_GRID, tau_grid=TAU_GRID, s_draws=None):
     """Exact grid integration of the Gaussian intercept with improper flat prior.
@@ -78,7 +92,10 @@ def fit(h, q, sigma, random, draws=DRAWS, minimum=MIN_RECORD, known_s=None,
     random: Generator or (B, draws) arrays of uniforms and standard normals.
     s_draws (B, draws): specific yield drawn from independent site evidence. It is
     then never updated by the pumping record; tau and a are drawn given each S.
+    sigma: one measurement error for every January, or an array like h with one for each.
     """
+    by_january=np.ndim(sigma)>0
+    if by_january and (np.shape(sigma)!=np.shape(h) or s_draws is None): raise ValueError("errors by January need one for each level, and S from site evidence")
     h=np.asarray(h,float); q=np.asarray(q,float)
     B,T=q.shape
     if h.shape!=(B,T+1): raise ValueError("fit requires terminal January")
@@ -99,8 +116,16 @@ def fit(h, q, sigma, random, draws=DRAWS, minimum=MIN_RECORD, known_s=None,
         rows=np.flatnonzero(group==g)
         if mask.sum()<minimum: continue
         idx=tuple(np.flatnonzero(mask))
-        P,w,prec,ld=covariance_tools(idx,float(sigma),tuple(tg))
         d=dh[rows][:,mask]; x=q[rows][:,mask]
+        if by_january:
+            dd,dx,xx,d1,x1,prec,ld=quadratics_by_january(d,x,mask,np.asarray(sigma)[rows],tg); Sd=s_draws[rows]; iv=1/Sd[:,None,:]
+            lw=-.5*(dd[:,:,None]+2*dx[:,:,None]*iv+xx[:,:,None]*iv**2+(ld+np.log(prec))[:,:,None])
+            pt=np.exp(lw-lw.max(1,keepdims=True)); pt/=pt.sum(1,keepdims=True); ti=np.minimum((np.cumsum(pt,1)<u[rows][:,None,:]).sum(1),len(tg)-1)
+            am=(d1[:,:,None]+x1[:,:,None]*iv)/prec[:,:,None]
+            a_out[rows]=np.take_along_axis(am,ti[:,None,:],1)[:,0]+z[rows]/np.sqrt(np.take_along_axis(prec,ti,1))
+            s_out[rows]=Sd; tau_out[rows]=tg[ti]; e_mean[rows]=np.mean(np.sum(pt*am,1)*Sd,1)
+            continue
+        P,w,prec,ld=covariance_tools(idx,float(sigma),tuple(tg))
         dd=np.einsum("bi,tij,bj->bt",d,P,d)
         dx=np.einsum("bi,tij,bj->bt",d,P,x)
         xx=np.einsum("bi,tij,bj->bt",x,P,x)
