@@ -1,0 +1,27 @@
+python src/protocol_trials/need_group_floor_support.py
+true floors 34.6, 50 and 70.7 feet; 25 sets in each row
+large users | small pumps | wells | judged at | floor | able over thick aquifer | width of interval | supported | sets stopped by each gate
+15% | 0% | 2000 | 60 acres | 34 | 0.96 | 5 | 100% | {}
+15% | 0% | 2000 | 125 acres | 50 | 0.67 | 8 | 100% | {}
+15% | 0% | 2000 | 250 acres | 72 | 0.12 | 20 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 12}
+15% | 0% | 5000 | 60 acres | 34 | 0.96 | 3 | 100% | {}
+15% | 0% | 5000 | 125 acres | 50 | 0.67 | 6 | 100% | {}
+15% | 0% | 5000 | 250 acres | 71 | 0.12 | 17 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 6}
+15% | 20% | 2000 | 60 acres | 34 | 0.85 | 6 | 100% | {}
+15% | 20% | 2000 | 125 acres | 50 | 0.55 | 9 | 100% | {}
+15% | 20% | 2000 | 250 acres | 74 | 0.10 | 26 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 15}
+15% | 20% | 5000 | 60 acres | 34 | 0.85 | 4 | 100% | {}
+15% | 20% | 5000 | 125 acres | 50 | 0.54 | 7 | 100% | {}
+15% | 20% | 5000 | 250 acres | 72 | 0.10 | 19 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 9}
+30% | 0% | 2000 | 60 acres | 34 | 0.96 | 5 | 100% | {}
+30% | 0% | 2000 | 125 acres | 50 | 0.70 | 8 | 100% | {}
+30% | 0% | 2000 | 250 acres | 72 | 0.24 | 15 | 76% | {'95% interval is wider than 20 feet': 6}
+30% | 0% | 5000 | 60 acres | 34 | 0.96 | 3 | 100% | {}
+30% | 0% | 5000 | 125 acres | 50 | 0.70 | 6 | 100% | {}
+30% | 0% | 5000 | 250 acres | 70 | 0.24 | 12 | 96% | {'95% interval is wider than 20 feet': 1}
+30% | 20% | 2000 | 60 acres | 34 | 0.87 | 6 | 100% | {}
+30% | 20% | 2000 | 125 acres | 51 | 0.58 | 9 | 100% | {}
+30% | 20% | 2000 | 250 acres | 71 | 0.19 | 18 | 28% | {'share able over thick aquifer is below 0.20': 15, '95% interval is wider than 20 feet': 10}
+30% | 20% | 5000 | 60 acres | 34 | 0.87 | 4 | 100% | {}
+30% | 20% | 5000 | 125 acres | 50 | 0.58 | 6 | 100% | {}
+30% | 20% | 5000 | 250 acres | 71 | 0.19 | 13 | 8% | {'share able over thick aquifer is below 0.20': 23, '95% interval is wider than 20 feet': 1}

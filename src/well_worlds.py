@@ -61,8 +61,9 @@ def ar1(z,phi):
         z[...,y]=phi*z[...,y-1]+np.sqrt(1-phi*phi)*z[...,y]
     return z
 
-def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS):
-    """Synthetic generation only; A9_gain/fade and A13 vintages share draws."""
+def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS,floors=FLOOR):
+    """Synthetic generation only; A9_gain/fade and A13 vintages share draws.
+    floors: one floor, or one for each site; wells fail (A18) and drop out (A14) near their own."""
     if B%CLUSTER: raise ValueError("whole clusters required")
     root=arm.split("_")[0]
     key=seed_key(settings)
@@ -139,7 +140,7 @@ def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS):
     for t in range(YEARS):
         q=unconstrained[:,t].copy()
         if root=="A18":
-            failure_factor[:,t]=np.where(h[:,t]<36,np.maximum(.2,(h[:,t]-18)/18),1)
+            failure_factor[:,t]=np.where(h[:,t]<1.2*floors,np.maximum(.2,(h[:,t]-.6*floors)/(.6*floors)),1)
             q*=failure_factor[:,t]
         if root=="A3":
             # CHOICE: A3 follows the initial ceiling as well as new order
@@ -164,7 +165,7 @@ def generate(arm,settings=CENTRAL,repeat=0,B=BLOCKS):
         published=np.where(correction,y[None,:]+1+delay,1000)
     if root=="A14":
         leave=block_draw("dropout","random",YEARS+1)
-        chance=np.where(observed_h<=FLOOR,.25,.01)
+        chance=np.where(observed_h<=(floors if np.ndim(floors)==0 else floors[:,None]),.25,.01)
         # CHOICE: the triggering January remains observed; subsequent pumping
         # and Januaries are unavailable. No resurrection.
         drop=leave<chance

@@ -25,5 +25,6 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `orders_by_area.txt`, `binding_inside_area.txt`, `binding_control_in_time.txt` | How can a binding limit be told from any order? | Inside one area, less the same comparison ten years earlier |
 | `limits_and_lasting_cuts_verdict.txt` | Does the limit improve the forecast? | Judged against a version that distrusts every cut; false support 1 to 6%, against 24 to 84% under the earlier rule. `limits_and_lasting_cuts_worlds.py` makes its input first |
 | `need_groups.txt` | What does one standard for every well cost? | It misjudges 13% of small and 20% of large wells; groups by need, 4 and 10% |
+| `need_group_floor_support.txt` | Does each group's floor pass the design's gates? | Up to 180 acres, always; above 180 acres, never where 15% of wells were drilled for so large a need, and in 8 to 96% of sets where 30% were |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.

@@ -52,7 +52,9 @@ def main():
         (t/"n.csv").write_text("id,longitude,latitude\n1,-100.5,37.5\n")
         out=F.analyse(t/"w.zip",t/"l.zip",t/"b.json",t/"n.csv",100); c=out["counts"]; text=json.dumps({k:v for k,v in out.items() if k!="files"})
         assert (c["irrigation"],c["completed_in_time"],c["full_thickness_known"])==(890,870,840) and c["inside_the_aquifer"]==840 and c["and_away_from_network_wells"]<=840
-        assert not any(x in text for x in ("ZZNAME","77.123",".7771")); assert abs(out["results"][out["headline"]]["floor_feet"]-60)<25
+        assert not any(x in text for x in ("ZZNAME","77.123",".7771")); assert abs(out["floors"]["90 to 180 acres"]["floor_feet"]-60)<25
+        assert set(out["results"])==set(out["bands"])==set(F.GROUPS) and [round(f["standard_gpm"],1) for f in out["floors"].values()]==[283.2,590.,1180.]
+        assert out["groups_to_return_for_ruling"]==[g for g,f in out["floors"].items() if not f["supported"]]
     print("PASS whole chain: counts by hand, no name or marked figure in the output"); print("ALL CHECKS PASSED")
 
 if __name__=="__main__": main()

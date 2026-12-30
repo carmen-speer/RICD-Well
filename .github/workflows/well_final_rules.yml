@@ -1,5 +1,5 @@
-# Last simulation before registration, on invented aquifers (specification 0.8). No Kansas record is read.
-# Commits only final_rules_v0_8.json and final_rules_v0_8_limit.json in data/simulation.
+# Last simulation before registration, on invented aquifers (specification 0.9). No Kansas record is read.
+# Commits only final_rules_v0_9.json and final_rules_v0_9_limit.json in data/simulation.
 name: well final rules
 on:
   workflow_dispatch:
@@ -12,7 +12,21 @@ env:
   OMP_NUM_THREADS: '1'
   MKL_NUM_THREADS: '1'
 jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.3.5
+      - run: python src/need_groups_checks.py
+      - run: python src/measured_floor_checks.py
   pieces:
+    needs: checks
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +48,7 @@ jobs:
           path: pieces/
           if-no-files-found: error
   limit:
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -48,7 +63,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: limit
-          path: data/simulation/final_rules_v0_8_limit.json
+          path: data/simulation/final_rules_v0_9_limit.json
           if-no-files-found: error
   join:
     needs: [pieces, limit]
@@ -75,10 +90,10 @@ jobs:
       - name: Commit results only
         run: |
           set -euo pipefail
-          git add -- data/simulation/final_rules_v0_8.json data/simulation/final_rules_v0_8_limit.json
+          git add -- data/simulation/final_rules_v0_9.json data/simulation/final_rules_v0_9_limit.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Record the final-rules simulation, specification 0.8 (invented aquifers only)'
+          git commit -m 'Record the final-rules simulation, specification 0.9 (invented aquifers only)'
           git pull --rebase origin main
           git push

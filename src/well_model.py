@@ -297,6 +297,10 @@ def project(R,book,dproj,mode="tracker"):
                 projected=projected,projected_cross=projected_cross,projected_end=projected_end,
                 computable=computable,checks=checks,undefined=undefined)
 
+def per_site(floor,ndim):
+    """A single floor as it is, or one floor for each site shaped to fit arrays of ndim axes."""
+    return floor if np.ndim(floor)==0 else np.asarray(floor,float).reshape((-1,)+(1,)*(ndim-1))
+
 def trend(h,linear=False,floor=FLOOR):
     v=np.asarray(h,float)[...,-5:]
     valid=np.isfinite(v)
@@ -307,7 +311,7 @@ def trend(h,linear=False,floor=FLOOR):
     if not linear: future=np.exp(future)
     ok=np.isfinite(v[...,-1])&np.isfinite(slope)
     if not linear: ok &= np.all(~valid|(v>0),axis=-1)
-    f=(v[...,-1]<=floor)|np.any(future<=floor,axis=-1)
+    f=(v[...,-1]<=floor)|np.any(future<=per_site(floor,future.ndim),axis=-1)
     return dict(flag=np.where(ok,f.astype(float),np.nan),projected=future)
 
 def changing(q,lo=.8,hi=1.25):
@@ -431,7 +435,7 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None):
     h=np.asarray(h,float); q=np.asarray(q,float); S=np.asarray(S,float); E=np.asarray(E,float)
     B,T=q.shape; K=S.shape[1]
     if h.shape!=(B,T+1) or S.shape[0]!=B: raise ValueError("cutoff shape mismatch")
-    R=(h[:,None,:]-floor)*S[:,:,None]
+    R=(h[:,None,:]-per_site(floor,3))*S[:,:,None]
     W=np.broadcast_to(q[:,None,:],(B,K,T))
     if E.ndim==2: E=np.broadcast_to(E[:,:,None],W.shape)
     if E.shape!=W.shape: raise ValueError("renewal shape mismatch")
@@ -514,6 +518,7 @@ def outcomes(h,t,floor=FLOOR):
     # Each candidate pair: positive if both known below; disproved if either above.
     a=h[:,t+1:t+6]; b=h[:,t+2:t+7]
     if a.shape[1]!=5 or b.shape[1]!=5: raise ValueError("confirmation window missing")
+    floor=per_site(floor,2)
     yes=np.any((a<=floor)&(b<=floor),axis=1)
     no=np.all((a>floor)|(b>floor),axis=1)
     return np.where(yes,1.,np.where(no,0.,np.nan))
