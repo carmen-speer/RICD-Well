@@ -1,4 +1,4 @@
-"""Checks of the repairs that the third review led to, on made-up records. No real record is read.
+"""Checks of the repairs that the third and fourth reviews led to, on made-up records. No real record is read.
 Each repair is also run with the old error put back, and the check must fail then.
   python src/floor_repairs_checks.py
 """
@@ -40,10 +40,19 @@ def crossing_not_skipped():
     k=np.array([0,0,0,0,1/200]); gravel=np.array([0,0,0,0,1.])
     assert I.site_floor([(0,80,gravel)],80,k)==14.5 and np.isnan(I.site_floor([(0,60,gravel)],80,k))
 
+def shares_and_depths_that_exist():
+    """The fourth review's logs: shares that add up to twice a layer invent no ground, and no floor lies deeper than its log."""
+    double=np.array([1,1,0,0,0.]); assert I.soaked([(4,10,double)],0,10) is None
+    row=dict(LITHOLOGY_CODES="g,s",LITHOLOGY_PERCENTAGES="100,100",**{f"PERCENTAGE_CATEGORY_{c}":v for c,v in zip(range(1,6),(100,100,0,0,0))}); assert I.percentages(row).sum()==0
+    f=I.site_floor([(0,1.8,np.array([0,0,0,0,1.]))],1.8,np.full(5,.26)); assert np.isnan(f)
+    assert I.site_floor([(0,1.8,np.array([0,0,0,0,1.]))],1.8,np.full(5,1/1.8**2+1e-9))==1.8       # reached at the very end of the log
+    # Known ground cannot lose worth with height, so a known height below the line rules out a crossing lower down.
+    g=np.random.default_rng(8); z=np.cumsum(g.dirichlet(np.ones(5),200)*.5,0); C=.5*np.arange(1,201)*(z@np.sort(g.random(5))); assert (np.diff(C)>0).all()
+
 def one_township():
     """Two hundred wells from one township give no supported floor, whatever their interval."""
     g=np.random.default_rng(2); T=g.uniform(10,150,200); d=dict(T=T,gpm=np.where(T>60,800.,100.),town=np.array(["1"]*200,object))
-    r=F.fit(d,590.,100); assert r["interval_feet"][0]==r["interval_feet"][1] and not r["supported"]
+    r=F.fit(d,590.,100); why=" ".join(r["reasons_not_supported"]); assert r["interval_feet"][0]==r["interval_feet"][1] and "fewer than 30 townships" in why and "in 10 townships near the floor" in why
     d["town"]=g.integers(0,60,200).astype(str).astype(object); assert F.fit(d,590.,100)["supported"]
     assert F.scoring_floors(dict(d,gpm=np.full(200,10.)),50)=={g:None for g in F.GROUPS}
 
@@ -53,17 +62,25 @@ def fall_must_be_shown():
         g=np.random.default_rng([s,9]); T=g.uniform(15,180,3000); d=dict(T=T,gpm=np.where(g.random(3000)<.6,800.,200.),town=g.integers(0,300,3000).astype(str).astype(object))
         assert not F.fit(d,590.,100)["supported"],s
 
+def four_weak_townships():
+    """The fourth review's world: four thin townships that all happen to have small pumps are four chances, not forty wells, and give no floor."""
+    T=np.repeat([10.]*4+[20.]*26,10); d=dict(T=T,gpm=np.repeat([200.]*4+[800.]*13+[200.]*13,10),town=np.repeat(np.arange(30),10).astype(str).astype(object))
+    r=F.fit(d,590.,200); assert r["townships_below_by_other_rounds"]==4 and not r["supported"]
+    for s in range(3):                                         # where the ground does limit wells, the floor is still found
+        g=np.random.default_rng([s,4]); T=g.uniform(15,180,3000); real=dict(T=T,gpm=np.where((g.random(3000)<.6)&(T>50*np.exp(.17*g.standard_normal(3000))),800.,200.),town=g.integers(0,300,3000).astype(str).astype(object)); assert F.fit(real,590.,100)["supported"]
+    assert F.fit(dict(T=np.array([]),gpm=np.array([]),town=np.array([],object)),590.,10)["supported"] is False
+
 def files():
-    """Reports of one number that disagree, plugging reports and reports without a township, counted from files."""
+    """Reports of one number that disagree, in their date too, plugging reports and reports without a real township or place, counted from files."""
     head="WELL_ID WELL_USE STATUS COMPLE_DATE STATIC_DEPTH EST_YIELD CASING_DIAM_1 NAD83_LONGITUDE NAD83_LATITUDE TOWNSHIP TWN_DIR RANGE RANGE_DIR".split(); W,D=io.StringIO(),io.StringIO(); w,l=csv.writer(W),csv.writer(D); w.writerow(head); l.writerow(["WELL_ID","TOP","BOTTOM","LOG"])
-    row=lambda i,level=50,status="CONSTRUCTED",town=20:w.writerow([i,"Irrigation",status,"01-JAN-1980",level,700,16,-100,38,town,"S",30,"W"])
-    row("A"); row("A"); row("B"); row("B",60); row("C",status="PLUGGED"); row("D",town=""); row("E"); row("F")
-    for i in "ABCDEF": l.writerow([i,0,120,"sand"]); l.writerow([i,130 if i=="F" else 120,200,"shale and clay" if i=="E" else "shale"])
+    row=lambda i,level=50,status="CONSTRUCTED",town=20,day="01-JAN-1980",lon=-100,way="S":w.writerow([i,"Irrigation",status,day,level,700,16,lon,38,town,way,30,"W"])
+    row("A"); row("A"); row("B"); row("B",60); row("C",status="PLUGGED"); row("D",town=""); row("E"); row("F"); row("G"); row("G",day="01-JAN-1985"); row("H",town=20.5); row("I",way="Q"); row("J",lon="")
+    for i in "ABCDEFGHIJ": l.writerow([i,0,120,"sand"]); l.writerow([i,130 if i=="F" else 120,200,"shale and clay" if i=="E" else "shale"])
     with tempfile.TemporaryDirectory() as t:
         for name,s in (("w",W),("l",D)):
             with zipfile.ZipFile(Path(t)/f"{name}.zip","w") as z: z.writestr(name+".txt",s.getvalue())
         d,c=F.read_wells(Path(t)/"w.zip",Path(t)/"l.zip")
-    assert c["same_number_different_reports"]==1 and c["without_a_township"]==1 and c["plugging_reports_with_figures"]==1 and c["rock_unclear_or_not_reached"]==1
+    assert c["same_number_different_reports"]==2 and c["without_a_township"]==3 and c["without_a_place"]==1 and c["plugging_reports_with_figures"]==1 and c["rock_unclear_or_not_reached"]==1
     assert d["plugged"].tolist()==[False,True,False] and d["mixed"].tolist()==[False,False,True] and c["full_thickness_known"]==2 and (d["T"]==70).all()
 
 def polygons_overlap():
@@ -94,6 +111,9 @@ def both_bad_and_groups():
     k=np.array([0,.03,.15,.6,1.])/900; own=T*(Z@k)>=1; gpm=np.where(own,300.,100.); gpm=np.where((T>=100)&own,800.,gpm)
     r=I.contests(Z,gpm,town,("up to 90 acres","90 to 180 acres"),200); a,b=r["up to 90 acres"],r["90 to 180 acres"]
     assert a["individual_floors_lead"] and a["errors_shared"]!=b["errors_shared"] and r["above 180 acres"]["evaluable"] is False
+    # The shared floor is learned from every well it rests on, not from the wells with layers alone.
+    more=dict(T=np.r_[T,np.linspace(5,300,3000)],gpm=np.r_[gpm,np.where(np.linspace(5,300,3000)>=200,800.,100.)],town=np.r_[town,(np.arange(3000)%90).astype(str).astype(object)])
+    alone,full=(I.contest(Z,gpm,town,590.,50,source=x) for x in (None,more)); assert full["shared_floor_feet"]>=150>alone["shared_floor_feet"]+20
     few=I.contest(Z[:60],gpm[:60],np.array(["1"]*30+["2"]*30,object),283.2,50); assert few["evaluable"] is False and not few["individual_floors_lead"]
 
 def unknown_need_gets_no_floor():
@@ -110,8 +130,41 @@ def unknown_need_gets_no_floor():
     assert np.isfinite(M.trend(h,True,fl)["flag"][0]) and np.isnan(M.tracker(h,q,np.full((2,3),.15),np.ones((2,3)),floor=fl)["tracker"]["flag"][1])
     C4=np.ones((3,3,4)); assert R.by_need(C4,np.array([True]*3),np.array([0,-1,2]))["without the largest group"]["sites"]==1
 
+def no_floor_by_a_side_door():
+    """An individual floor in a group without a supported one is refused; dates are whole calendar years; nothing is forecast before both are known."""
+    names=list(F.GROUPS); none={g:None for g in names}; f,_,y,why=S.floors_of_sites(["a"],{"a":(60,1992)},none,{"a":(10.,1994)},(names[0],)); assert np.isnan(f[0]) and y[0]==-1 and "not supported" in why[0]
+    shared=dict(zip(names,(20.,30.,42.))); f,_,y,why=S.floors_of_sites(["a","b"],{"a":(60,n),"b":(60,1992)},shared,{"b":(25.,n)},(names[0],)); assert np.isnan(f).all() and why==["need not known","no floor of its own"]
+    for bad in ({"a":(60,1992.5)},{"a":(60,4)}):                # half a year; a column of a table in place of a year
+        try: S.floors_of_sites(["a"],bad,shared)
+        except ValueError: continue
+        raise AssertionError("accepted")
+    try: S.floors_of_sites([" "],{},shared); raise RuntimeError
+    except ValueError: pass
+    except RuntimeError: raise AssertionError("a site without a number")
+    assert S.may_be_forecast([1996,-1],[1995,1996,1997]).tolist()==[[False,True,True],[False]*3]
+
+def calculated_needs_supported_floors():
+    """No calculated floor where either smaller group has no floor to draw the curve from."""
+    g=np.random.default_rng(7); N=2500; T=g.uniform(15,180,N); a=dict(T=T,gpm=np.where(T>30,300.,100.)+400*(g.random(N)<.05),town=g.integers(0,250,N).astype(str).astype(object))
+    r=F.calculated_floor(a,60); assert r["floor_feet"] is None and "no supported floor" in r["reason"]
+
+def five_logs_or_none():
+    """The rule for neighbouring logs was tried with five; with fewer the regional mean stands."""
+    few=dict(xy=np.zeros((4,2)),s=np.array([.1,.1,.2,.2])); v,own=C.site_yield(np.zeros((1,2)),few,3.); assert not own[0] and abs(v[0]-.15)<1e-12
+    many=dict(xy=np.r_[np.zeros((5,2)),np.full((5,2),50.)],s=np.r_[np.full(5,.1),np.full(5,.2)]); v,own=C.site_yield(np.zeros((1,2)),many,3.); assert own[0] and abs(v[0]-.1)<1e-12
+
+def bridge_year_warns_of_nothing():
+    """The forward test: a dip expected in the bridge year alone is no warning for the five years after it."""
+    R=np.array([[[10.,9,8,7,6,5]]]); book=M.ledger(R,np.full((1,1,5),1.),np.full((1,1,5),.5)); d=np.array([[[6.,-9,0,0,0,0]]])
+    assert M.project(R,book,d,"margin")["flag"][0]==1 and M.project(R,book,d,"margin",1)["flag"][0]==0 and M.project(R,book,np.array([[[1.,1,1,1,1,1]]]),"margin",1)["flag"][0]==1
+    assert M.trend(np.array([[40.,34,28,22,16]]),True,11.,6,1)["flag"][0]==1
+
 def calculated_needs_values():
     """Where too many resamples have no value, no 95% interval is named."""
+    old=F.fit; F.fit=lambda *a,**k:dict(supported=True)
+    try: _needs_values()
+    finally: F.fit=old
+def _needs_values():
     g=np.random.default_rng(6); N=400; T=g.uniform(15,180,N); a=dict(T=T,gpm=np.where(T>60,1300.,np.where(T>58,300.,100.)),town=g.integers(0,40,N).astype(str).astype(object))
     r=F.calculated_floor(a,200); assert r["floor_feet"] is None or (r["resamples_without_a_value"]>.025 and r["interval_feet"] is None)
 
@@ -125,7 +178,7 @@ def six_years_ahead():
     assert f(20,9,9,20,20,20,20)==(1,0) and np.isnan(f(20,20,20,20,20,9,n)[0]) and f(20,20,20,20,20,20,n)==(0,0)
     q=np.full((1,20),1.); H=np.linspace(110,30,21)[None]; a=[M.tracker(H,q,np.full((1,50),.15),np.full((1,50),.4),floor=fl,steps=k)["tracker"]["flag"][0] for fl,k in ((6.5,5),(6.5,6))]; assert a==[0,1]
 
-CHECKS=(six_years_ahead,need_knows_no_future,rock_without_gaps,feet_counted_once,crossing_not_skipped,one_township,fall_must_be_shown,files,polygons_overlap,hidden_logs_stay_hidden,error_at_the_distance,both_bad_and_groups,unknown_need_gets_no_floor,calculated_needs_values)
+CHECKS=(four_weak_townships,shares_and_depths_that_exist,no_floor_by_a_side_door,calculated_needs_supported_floors,five_logs_or_none,bridge_year_warns_of_nothing,six_years_ahead,need_knows_no_future,rock_without_gaps,feet_counted_once,crossing_not_skipped,one_township,fall_must_be_shown,files,polygons_overlap,hidden_logs_stay_hidden,error_at_the_distance,both_bad_and_groups,unknown_need_gets_no_floor,calculated_needs_values)
 
 # ------------------------------------------------ the old errors, one at a time
 def old_need(a,w=1.):
@@ -153,9 +206,19 @@ def old_floors(sites,record,shared,*a):
 def old_reach(logs):
     r=C_reach(logs); r["error_at_the_distance_chosen"]=r.get("error_with_no_log_hidden"); return r
 def pooled(Z,gpm,town,supported,resamples=100): r=I.contest(Z,gpm,town,590.,resamples); return {g:dict(r) for g in F.GROUPS}
-F_need,F_inside,C_reach,M_trend=F.first_need,F.inside,C.reach,M.trend
+F_need,F_inside,C_reach,M_trend,M_project,I_contest,S_floors,I_site=F.first_need,F.inside,C.reach,M.trend,M.project,I.contest,S.floors_of_sites,I.site_floor
+def same_wells(T,able,at,line=.5,seed=(0,)):
+    H,P,_=F.floor(T,able,np.ones(len(T)),line); under=T<H; k=at.max()+1; w=np.random.default_rng(1).multinomial(k,np.full(k,1/k),300); a,b=np.bincount(at,under*able,k),np.bincount(at,under,k)
+    low=(w@a)/(w@b); return bool(under.sum()>=20 and np.nanpercentile(low,97.5)<line*P),int(under.sum()),4
+def side_door(sites,record,shared,individual=None,groups=()): return S_floors(sites,record,{g:(1. if g in groups else v) for g,v in shared.items()},individual,groups)
+def past_the_log(layers,rock,k,step=.5):
+    for h in np.arange(step,rock-min(t for t,_,_ in layers)+step/2,step):
+        z=I.soaked(layers,rock-h,rock)
+        if z is not None and h*(z@k)>=1: return float(h)
+    return n
+def any_logs(xy,logs,D): d=C.distances(xy,logs["xy"]); i=np.argsort(d,1)[:,:5]; return logs["s"][i].mean(1),np.ones(len(xy),bool)
 def errors():
-    yield "five steps for the forward test",(M,"trend",lambda h,lin=False,fl=30.,steps=5:M_trend(h,lin,fl,5)),six_years_ahead
+    yield "five steps for the forward test",(M,"trend",lambda h,lin=False,fl=30.,steps=5,window=0:M_trend(h,lin,fl,5)),six_years_ahead
     yield "a last dip counted without its confirming January",(M,"forward_outcomes",lambda h,l,fl:(np.where((h[:,l+2:l+7]<=fl).any(1),1.,0.),np.zeros(len(h),bool))),six_years_ahead
     yield "need read without a date",(F,"first_need",old_need),need_knows_no_future
     yield "five known years in place of five calendar years",(F,"first_need",five_known),need_knows_no_future
@@ -163,8 +226,17 @@ def errors():
     yield "a layer listed twice counted twice (floors)",(I,"once",twice),feet_counted_once
     yield "a layer listed twice counted twice (water in the ground)",(L,"once",twice),feet_counted_once
     yield "one township enough for a floor",(F,"LEAST_TOWNS",0,"LEAST_NEAR_TOWNS",0),one_township
-    yield "a fall taken from the few thinnest wells",(F,"LEAST_NEAR",0,"LEAST_NEAR_TOWNS",0),fall_must_be_shown
-    yield "a report without its township kept",(F,"town_name",lambda r:"|".join(r[k] for k in ("TOWNSHIP","TWN_DIR"))),files
+    yield "a fall taken from the few thinnest wells",(F,"the_fall",lambda *a:(True,0,0)),fall_must_be_shown
+    yield "a floor confirmed by the wells it was chosen on",(F,"the_fall",same_wells),four_weak_townships
+    yield "shares above the whole layer kept",(I,"MOST_SHARE",9.),shares_and_depths_that_exist
+    yield "a floor deeper than its log",(I,"site_floor",past_the_log),shares_and_depths_that_exist
+    yield "an individual floor in a group without one",(S,"floors_of_sites",side_door),no_floor_by_a_side_door
+    yield "any number taken as a year",(S,"calendar",lambda y:-1 if y!=y else int(y)),no_floor_by_a_side_door
+    yield "a floor calculated from unsupported ones",(F,"fit",lambda *a,**k:dict(supported=True)),calculated_needs_supported_floors
+    yield "fewer than five logs averaged",(C,"site_yield",any_logs),five_logs_or_none
+    yield "the bridge year counted as a warning",(M,"project",lambda R,b,d,mode="tracker",window=0:M_project(R,b,d,mode)),bridge_year_warns_of_nothing
+    yield "the shared floor learned from wells with layers alone",(I,"contest",lambda *a,source=None,**k:I_contest(*a,**k)),both_bad_and_groups
+    yield "a report without its township kept",(F,"town_name",lambda r:"|".join(str(r[k]) for k in ("TOWNSHIP","TWN_DIR"))),files
     yield "pieces of the boundary cancel",(F,"inside",old_inside),polygons_overlap
     yield "hidden logs used when too few are left",(C.np,"isfinite",None),hidden_logs_stay_hidden
     yield "error stated for the nearest log",(C,"reach",old_reach),error_at_the_distance

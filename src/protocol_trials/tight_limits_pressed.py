@@ -6,7 +6,7 @@ import sys,os,warnings; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__))
 import numpy as np, binding_inside_area as c, secondary_rules as s
 START,BACK=28,10
 def area(g,B,world,wander=.1):
-    q,lim=c.area(g,B,2,START,"nobody",wander); before=q[:,START-5:START].mean(1); tight=s.h7_groups(lim,before); y=slice(START,START+5); n=B; noise=np.exp(.05*g.standard_normal((B,5)))
+    q,lim=c.area(g,B,2,START,"nobody",wander); before=q[:,START-5:START].mean(1); tight=s.h7_groups(lim,before)==1; y=slice(START,START+5); n=B; noise=np.exp(.05*g.standard_normal((B,5)))
     if world in ("limits hold","limits hold, and a shock"): q[:,y]=np.minimum(q[:,y],lim[:,None]*np.exp(-abs(np.log(noise))))
     if world=="all cut alike": q[:,y]*=.8
     if world=="shock on tight places, order without effect": q[tight,y]*=.7        # a pest, a price or a broken pump that has nothing to do with the order
@@ -17,7 +17,7 @@ def area(g,B,world,wander=.1):
     return q,lim
 def trial(g,B,world,line=.9,boots=200):
     q,lim=area(g,B,world); d={}
-    for k,t in (("now",START),("then",START-BACK)): b=q[:,t-5:t].mean(1); d[k]=(s.h7_groups(lim,b),np.log(q[:,t:t+5].mean(1)/b))
+    for k,t in (("now",START),("then",START-BACK)): b=q[:,t-5:t].mean(1); d[k]=(s.h7_groups(lim,b)==1,np.log(q[:,t:t+5].mean(1)/b))
     if min(min(x[0].sum(),(~x[0]).sum()) for x in d.values())<5: return None
     cl=np.arange(B)//4; K=cl.max()+1; W=np.r_[np.ones((1,B)),g.multinomial(K,np.full(K,1/K),boots)[:,cl]]
     f=lambda b,x:(W@(b*x))/np.maximum(W@b.astype(float),1e-9)-(W@(~b*x))/np.maximum(W@(~b).astype(float),1e-9)

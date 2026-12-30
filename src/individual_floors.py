@@ -1,6 +1,6 @@
 """A floor for each site, calculated from its rock layers, and its contest with H*.
 
-Design draft 26, ruling 2. Pooled results only; no single well's figure is shown.
+Design draft 27, ruling 2. Pooled results only; no single well's figure is shown.
 Let z_c(h) be the feet of grade c (1 clay to 5 gravel, the Geological Survey's grades)
 in the lowest h soaked feet above the rock. What the ground can give a well there is
 
@@ -17,7 +17,7 @@ import numpy as np
 from scipy.optimize import minimize
 from measured_floor import FULL_CIRCLE, GROUPS, LEAST_NEAR, LEAST_NEAR_TOWNS, MOST_WITHOUT_VALUE, SEED, floor, number, once, rows, standard
 
-ROUNDS=10; LEAST_COVER=.80; BAND_FEET=15.; LEAD_POINTS=.10; RESAMPLES=2000
+ROUNDS=10; LEAST_COVER=.80; BAND_FEET=15.; LEAD_POINTS=.10; RESAMPLES=2000; MOST_SHARE=1.02
 
 def percentages(r):
     """Shares of the five grades in one layer; 'unknown' material counts as missing."""
@@ -25,7 +25,8 @@ def percentages(r):
     codes=[x.strip() for x in (r["LITHOLOGY_CODES"] or "").split(",")]
     parts=[number(x) for x in (r["LITHOLOGY_PERCENTAGES"] or "").split(",")]
     if "u" in codes and len(codes)==len(parts): share[2]-=sum(p for c,p in zip(codes,parts) if c=="u")/100
-    return np.where(np.isfinite(share),np.maximum(share,0),0)
+    share=np.where(np.isfinite(share),np.maximum(share,0),0)
+    return share if share.sum()<=MOST_SHARE else np.zeros(5)          # shares that add up to more than the layer say nothing
 
 def read_layers(path,wanted):
     out={}
@@ -41,7 +42,7 @@ def soaked(layers,level,rock):
     proportions of the known ones; None if under 80% is known, or if the log contradicts itself."""
     z=np.zeros(5); clean=once(layers,level,rock) if rock>level else None
     if clean is None: return None
-    for t,b,share in clean: z+=(b-t)*share
+    for t,b,share in clean: z+=(b-t)*share*(share.sum()<=MOST_SHARE)
     return z*(rock-level)/z.sum() if z.sum()>=LEAST_COVER*(rock-level) else None
 
 def unpack(x): return np.cumsum(np.exp(x[:5])),np.exp(x[5]),1/(1+np.exp(-x[6]))
@@ -62,27 +63,32 @@ def reaches(Z,k): return Z.sum(1)*(Z@k)>=1
 def site_floor(layers,rock,k,step=.5):
     """Smallest h, in half feet, with C(h) >= 1; nan if not reached within the log, or if the layers just
     below that height are not known, since the line may then have been crossed lower down."""
-    top=min((t for t,_,_ in layers),default=rock); known=True
-    for h in np.arange(step,rock-top+step/2,step):
+    # C never falls as h grows, so a known height still below the line rules out every lower crossing.
+    top=min((t for t,_,_ in layers),default=rock); known=True; deep=rock-top
+    for h in np.unique(np.r_[np.arange(step,deep,step),deep]) if deep>0 else ():
         z=soaked(layers,rock-h,rock)
         if z is not None and h*(z@k)>=1: return float(h) if known else float("nan")
         known=z is not None
     return float("nan")
 
-def contest(Z,gpm,town,standard=FULL_CIRCLE,resamples=RESAMPLES):
+def contest(Z,gpm,town,standard=FULL_CIRCLE,resamples=RESAMPLES,source=None):
     """Ten rounds: learn from nine tenths of the townships, judge the wells of the tenth.
 
+    The shared floor is learned in each round from `source`, every well that floor rests on (T, gpm, town), and the
+    individual ones from the wells with layers, Z. Both judge the same wells with layers. Learned from those wells
+    alone, the shared floor would not be the one that is used.
     The shared floor keeps its place unless the individual ones win. If neither errs less in the band than
     calling every well there able, or every one unable, `both_do_badly` returns the choice for ruling."""
-    T=Z.sum(1); able=(gpm>=standard).astype(float); one=np.ones(len(T)); H=floor(T,able,one)[0]
-    names,at=np.unique(town.astype(str),return_inverse=True)
-    r=np.random.default_rng([SEED,77]); part=r.permutation(np.arange(len(names))%ROUNDS)[at]
+    T=Z.sum(1); able=(gpm>=standard).astype(float); every=source or dict(T=T,gpm=gpm,town=town)
+    T2,able2=every["T"],(every["gpm"]>=standard).astype(float); one=np.ones(len(T2)); H=floor(T2,able2,one)[0]
+    names,both=np.unique(np.r_[town.astype(str),every["town"].astype(str)],return_inverse=True); at,at2=both[:len(T)],both[len(T):]
+    r=np.random.default_rng([SEED,77]); rounds=r.permutation(np.arange(len(names))%ROUNDS); part,part2=rounds[at],rounds[at2]
     shared=np.zeros(len(T),bool); own=shared.copy(); near=shared.copy()
     for f in range(ROUNDS):
         out=part==f; fit=learn(Z[~out],able[~out])
         if fit is None: return dict(wells=len(T),evaluable=False,reason="the learning did not settle in every round",individual_floors_lead=False,both_do_badly=None)
         k=fit[0]
-        h=floor(T[~out],able[~out],one[~out])[0]
+        rest=part2!=f; h=floor(T2[rest],able2[rest],one[rest])[0]
         shared[out]=T[out]>=h; near[out]=np.abs(T[out]-h)<=BAND_FEET; own[out]=reaches(Z[out],k)
     a=able==1; inband=len(np.unique(at[near]))
     if near.sum()<LEAST_NEAR or inband<LEAST_NEAR_TOWNS:
@@ -100,7 +106,7 @@ def contest(Z,gpm,town,standard=FULL_CIRCLE,resamples=RESAMPLES):
         fewer_errors=round(float(lead),3),interval=[round(float(lo),3),round(float(hi),3)],
         individual_floors_lead=bool(sure and not bad and lead>=LEAD_POINTS and lo>0))
 
-def contests(Z,gpm,town,supported,resamples=RESAMPLES):
+def contests(Z,gpm,town,supported,resamples=RESAMPLES,source=None):
     """One contest for each group of need, on the same townships in the same rounds. Only a group that wins
     its own contest switches; errors are never pooled across groups. `supported`: groups with a floor."""
-    return {g:contest(Z,gpm,town,standard(a),resamples) if g in supported else dict(evaluable=False,reason="the group has no supported floor",individual_floors_lead=False,both_do_badly=None) for g,a in GROUPS.items()}
+    return {g:contest(Z,gpm,town,standard(a),resamples,source) if g in supported else dict(evaluable=False,reason="the group has no supported floor",individual_floors_lead=False,both_do_badly=None) for g,a in GROUPS.items()}

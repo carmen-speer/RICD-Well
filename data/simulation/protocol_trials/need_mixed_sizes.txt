@@ -5,5 +5,5 @@ large farms on better ground [ 0.075  0.071  0.064  0.073  0.06   0.109  0.084  
  -0.066 -0.004  0.082]
 pumps and ground | floor found | true floor | supported
 pump size unrelated to thickness | 15 | none | 0%
-larger pumps over thicker aquifer, mild | 16 | none | 5%
+larger pumps over thicker aquifer, mild | 16 | none | 0%
 the same, strong | 81 | none | 22%

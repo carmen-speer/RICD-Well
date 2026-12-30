@@ -1,18 +1,17 @@
-python src/protocol_trials/need_group_floor_support.py
 true floors 34.6, 50 and 70.7 feet; 25 sets in each row
 large users | small pumps | wells | judged at | floor | able over thick aquifer | width of interval | supported | sets stopped by each gate
 15% | 0% | 2000 | 60 acres | 34 | 0.96 | 5 | 100% | {}
 15% | 0% | 2000 | 125 acres | 50 | 0.67 | 8 | 100% | {}
-15% | 0% | 2000 | 250 acres | 72 | 0.12 | 20 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 12}
+15% | 0% | 2000 | 250 acres | 72 | 0.12 | 20 | 0% | {'share able over thick aquifer is below 0.20': 25, 'townships judged by a floor learned elsewhere do not show the fall': 5, '95% interval is wider than 20 feet': 12}
 15% | 0% | 5000 | 60 acres | 34 | 0.96 | 3 | 100% | {}
 15% | 0% | 5000 | 125 acres | 50 | 0.67 | 6 | 100% | {}
-15% | 0% | 5000 | 250 acres | 71 | 0.12 | 17 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 6}
+15% | 0% | 5000 | 250 acres | 71 | 0.12 | 17 | 0% | {'share able over thick aquifer is below 0.20': 25, 'townships judged by a floor learned elsewhere do not show the fall': 2, '95% interval is wider than 20 feet': 6}
 15% | 20% | 2000 | 60 acres | 34 | 0.85 | 6 | 100% | {}
 15% | 20% | 2000 | 125 acres | 50 | 0.55 | 9 | 100% | {}
-15% | 20% | 2000 | 250 acres | 74 | 0.10 | 26 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 15}
+15% | 20% | 2000 | 250 acres | 74 | 0.10 | 26 | 0% | {'share able over thick aquifer is below 0.20': 25, 'townships judged by a floor learned elsewhere do not show the fall': 22, '95% interval is wider than 20 feet': 15}
 15% | 20% | 5000 | 60 acres | 34 | 0.85 | 4 | 100% | {}
 15% | 20% | 5000 | 125 acres | 50 | 0.54 | 7 | 100% | {}
-15% | 20% | 5000 | 250 acres | 72 | 0.10 | 19 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 9}
+15% | 20% | 5000 | 250 acres | 72 | 0.10 | 19 | 0% | {'share able over thick aquifer is below 0.20': 25, '95% interval is wider than 20 feet': 9, 'townships judged by a floor learned elsewhere do not show the fall': 14}
 30% | 0% | 2000 | 60 acres | 34 | 0.96 | 5 | 100% | {}
 30% | 0% | 2000 | 125 acres | 50 | 0.70 | 8 | 100% | {}
 30% | 0% | 2000 | 250 acres | 72 | 0.24 | 15 | 76% | {'95% interval is wider than 20 feet': 6}

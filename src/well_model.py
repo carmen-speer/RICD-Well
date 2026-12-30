@@ -251,7 +251,8 @@ def flag_summary(draw_flag, computable):
                 p_low=low,p_high=high,missing_fraction=1-n/K,
                 sensitive=(low<.5)&(high>=.5))
 
-def project(R,book,dproj,mode="tracker"):
+def project(R,book,dproj,mode="tracker",window=0):
+    """window: first projected step that counts as a hit. 0 in the headline; 1 in the forward test, whose first step is the bridge year."""
     active=book["active"].copy(); unknown=book["unknown"].copy()
     cap=book["cap"].copy(); debt=book["debt"].copy(); res=book["residual"].copy()
     margin=R[...,-1].copy()
@@ -289,7 +290,7 @@ def project(R,book,dproj,mode="tracker"):
             active&=~ended
             dist=np.where(active&computable,margin if mode=="credit" else raw,np.nan)
         projected[...,j]=dist
-        hit|=np.isfinite(dist)&(dist<=0)
+        if j>=window: hit|=np.isfinite(dist)&(dist<=0)
     summary=flag_summary(reached|hit,computable)
     return dict(**summary,draw_flag=np.where(computable,(reached|hit).astype(float),np.nan),
                 reached=np.where(computable,reached.astype(float),np.nan),
@@ -301,7 +302,7 @@ def per_site(floor,ndim):
     """A single floor as it is, or one floor for each site shaped to fit arrays of ndim axes."""
     return floor if np.ndim(floor)==0 else np.asarray(floor,float).reshape((-1,)+(1,)*(ndim-1))
 
-def trend(h,linear=False,floor=FLOOR,steps=5):
+def trend(h,linear=False,floor=FLOOR,steps=5,window=0):
     v=np.asarray(h,float)[...,-5:]
     valid=np.isfinite(v)
     with np.errstate(divide="ignore",invalid="ignore"):
@@ -312,7 +313,7 @@ def trend(h,linear=False,floor=FLOOR,steps=5):
     ok=np.isfinite(v[...,-1])&np.isfinite(slope)
     if not linear: ok &= np.all(~valid|(v>0),axis=-1)
     ok &= np.isfinite(floor)&(np.asarray(floor)>0)          # no floor, no forecast
-    f=(v[...,-1]<=floor)|np.any(future<=per_site(floor,future.ndim),axis=-1)
+    f=(v[...,-1]<=floor)|np.any((future<=per_site(floor,future.ndim))[...,window:],axis=-1)
     return dict(flag=np.where(ok,f.astype(float),np.nan),projected=future)
 
 def changing(q,lo=.8,hi=1.25):
@@ -431,9 +432,10 @@ def flex_readings(q,limits,unsure):
         readings.append(((k,a,st),L,lawful,doubt&~(np.nansum(q[:,s:],1)>6*L)))
     return doubt,readings
 
-def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None,steps=5):
+def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None,steps=5,window=0):
     """S (B,K), E (B,K) constant or (B,K,T) varying; h,q already truncated.
-    steps: years projected, five in the headline and six in the forward test, whose last known January lies a year further back."""
+    steps: years projected, five in the headline and six in the forward test, whose last known January lies a year further back.
+    window: first projected step that counts; the forward test starts at 1, so that a dip expected in the bridge year alone warns of nothing."""
     if steps!=5 and limits is not None: raise NotImplementedError("limits are projected over five years only")
     h=np.asarray(h,float); q=np.asarray(q,float); S=np.asarray(S,float); E=np.asarray(E,float)
     B,T=q.shape; K=S.shape[1]
@@ -444,7 +446,7 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None,steps=5):
     if E.shape!=W.shape: raise ValueError("renewal shape mismatch")
     book=ledger(R,W,E)
     wp,ep,dp,logok,slide=predictions(W,E,steps)
-    main=project(R,book,dp)
+    main=project(R,book,dp,window=window)
     main.update(book=book,slide=slide,log_projection=logok,
                 median_coverage=med(book["coverage"][...,-1],axis=1),
                 median_running=med(book["running_mean"][...,-1],axis=1),
@@ -454,8 +456,8 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None,steps=5):
                 p_coverage=np.divide((book["coverage"][...,-1]>1).sum(1),
                     np.isfinite(book["coverage"][...,-1]).sum(1),
                     out=np.full(B,np.nan),where=np.isfinite(book["coverage"][...,-1]).sum(1)>0))
-    result=dict(tracker=main,R7=trend(h,False,floor,steps),R7L=trend(h,True,floor,steps),
-                margin=project(R,book,dp,"margin"),credit=project(R,book,dp,"credit"))
+    result=dict(tracker=main,R7=trend(h,False,floor,steps,window),R7L=trend(h,True,floor,steps,window),
+                margin=project(R,book,dp,"margin",window),credit=project(R,book,dp,"credit",window))
     if limits is not None:
         h9,label=h9_projection(q,wp,ep,dp,logok,limits,base=base)
         result["H9"]=project(R,book,h9); result["H9"]["label"]=label

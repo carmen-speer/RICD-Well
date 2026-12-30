@@ -1,6 +1,6 @@
 # RICD-Well: annex for the reciprocal comparison group
 
-Draft 2, December 30, 2026. Replaces draft 1. New: need, wells that leave the record, the last look, and reading rules. Not registered. It fixes the rules of the group before any outcome is read, and it never changes the headline. Where it is more exact than the design's section 5, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 3, December 30, 2026. Replaces draft 2. New: every lost pair is counted, whatever their number, and squares are counted where pairs are. Not registered. It fixes the rules of the group before any outcome is read, and it never changes the headline. Where it is more exact than the design's section 5, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -22,17 +22,19 @@ Some blocks pump while their own level and their neighbours' levels hold steady.
 
 - **Like with like (directed December 29).** Pairs are formed only between blocks of the same use group: the same kind of use and, for irrigation, the same group of need, fixed from the first years on record (ruled December 29, `well_annex_groups_by_need.md`) and known by the look. Whether the area watered is on record is still to be confirmed.
 - **Pairs (ruled December 29).** At one look and in one climate division, each healthy well in a healthy group is paired with each healthy well in a mixed group whose own slope lies within 0.05 feet a year of its own.
-- **Later course.** The median slope of the Januaries from the year after the look to the ninth after it, at least five known, with slopes over the calendar years between them. If the ninth is not yet final when the protocol is registered, the look uses those that are, and this is stated. In the trials the look of 2018 had eight. The January of the look is left out, so that one reading's error cannot enter both sides.
+- **Later course.** The median slope of the Januaries from the year after the look to the ninth after it, at least five known, with slopes over the calendar years between them. The last January that each look may read is written down at registration. If the ninth is not final by then, the look uses those that are, and this is stated. In the trials the look of 2018 had eight. The January of the look is left out, so that one reading's error cannot enter both sides.
 - **Statistic.** The share of pairs in which the well of the healthy group had the higher later slope, a tie counting one half, over all looks.
 - **Interval.** Whole squares by the protocol's section 4.6, with a site's whole history kept together and pairs rebuilt in each resample.
-- **Least evidence.** 20 distinct wells on each side among the pairs actually compared, three looks holding such pairs, and 20 occupied squares in every grid. Below that the group is described and never tested.
+- **Least evidence.** 20 distinct wells on each side among the pairs actually compared, three looks holding such pairs, and 20 squares in every grid that hold a well of such a pair. Below that the group is described and never tested.
 - **Repeated looks** give more pairs, not more places or separate stretches of time. The interval keeps a well's whole history in one square, and the verdict speaks for these five dates. Shown beside it: each look given equal weight, each look left out in turn, and each climate division left out in turn.
-- **Wells that leave the record (technical).** They are counted by side and look. If more than one pair in ten is lost, support also needs the interval to stay above 0.5 with every lost pair counted against the prediction. On invented aquifers without any link, with one pair in five lost in the way that most favours the prediction, survivors alone gave false support in 7 to 12% of worlds, and this rule in none. With 6% lost it was at most 2% either way (`data/simulation/protocol_trials/reciprocal_ties_and_losses.txt`).
+- **Wells that leave the record (technical).** They are counted by side and look. Pairs are formed, and weighted, before any later year is read. Support needs the interval to stay above 0.5 with every lost pair counted against the prediction, however few they are (changed December 30; draft 2 asked it only above one pair in ten). If the wells still on record alone reach that line, the result is *supported among wells still on record*, and speaks for no others. Example with made-up figures: of 1,000 pairs, 500 favour each side, and 80 of the unfavourable ones vanish. The 920 left show 54%, with an interval above one half, and there is no effect. On invented aquifers without any link, with one pair in five lost in the way that most favours the prediction, survivors alone gave false support in 7 to 12% of worlds, and this rule in none. With 6% lost it was at most 2% either way. The price is power: with 6% of pairs lost at random and a true effect, the strict rule supported it in 28% of worlds and the wells still on record alone in 65% (`data/simulation/protocol_trials/reciprocal_ties_and_losses.txt`).
 
 | **Verdict** | **When** |
 |---|---|
-| Supported | The least evidence is met and the lower end of the interval is above 0.5 |
+| Supported | The least evidence is met, and the lower end of the interval is above 0.5 with every lost pair counted against the prediction |
+| Supported among wells still on record | The same is true only without the lost pairs |
 | Not yet known | Anything else |
+| Described | The least evidence is not met |
 
 **Why no verdict of failure.** The prediction says *sometimes*. Where 3 wells in 10 sank for reasons of their own, regional trouble was real and the test still saw it in only 15% of trials, and in 1 to 8% where most decline had other causes. A share clearly below one half is reported as opposite to the prediction, with this caution: where neighbours were unrelated, luck shared in the early years alone produced it in up to 50% of trials.
 

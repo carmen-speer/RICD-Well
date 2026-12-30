@@ -35,3 +35,20 @@ blocks of each kind | share rebounding, unheld and held | share lost | lost at r
 160 | 50%, 10% | 5% | 100%, 100% | 100%, 100%
 160 | 50%, 10% | 10% | 100%, 97% | 100%, 100%
 160 | 50%, 10% | 20% | 100%, 40% | 100%, 100%
+size | blocks of each kind | share rebounding | share lost | wrongly rules out 10 points: survivors, against the prediction, for it (the rule) | lost: held that last and unheld that rebound
+80 | 30%, 10% | 0% | 0%, 0%, 0%
+80 | 30%, 10% | 10% | 8%, 45%, 0%
+80 | 30%, 10% | 20% | 53%, 99%, 0%
+160 | 30%, 10% | 0% | 0%, 0%, 0%
+160 | 30%, 10% | 10% | 5%, 66%, 0%
+160 | 30%, 10% | 20% | 80%, 100%, 0%
+400 | 30%, 10% | 0% | 0%, 0%, 0%
+400 | 30%, 10% | 10% | 7%, 96%, 0%
+400 | 30%, 10% | 20% | 100%, 100%, 0%
+the same where no difference exists (10%, 10%), lost at random
+160 | 10%, 10% | 0% | 60%, 60%, 60%
+160 | 10%, 10% | 5% | 66%, 94%, 26%
+400 | 10%, 10% | 0% | 94%, 94%, 94%
+400 | 10%, 10% | 5% | 95%, 100%, 48%
+1000 | 10%, 10% | 0% | 100%, 100%, 100%
+1000 | 10%, 10% | 5% | 100%, 100%, 71%

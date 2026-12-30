@@ -1,6 +1,6 @@
 # RICD-Well: annex for tight and loose limits (H7)
 
-Draft 2, December 30, 2026. Replaces draft 1. New: the names, a check that pumping ends up pressed against the limit, the reason and the limitations of the line, and verdicts that cannot overlap. Not registered. It fixes the rules of H7 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 3, December 30, 2026. Replaces draft 2. New: places whose limit or use is not known, and a limitation of the check. Not registered. It fixes the rules of H7 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -12,13 +12,14 @@ Whether a limit really holds anyone back cannot be seen directly. H7 therefore a
 
 - **Tight limit:** the block's limit is at or below 110% of its recent use, the mean of the five calendar years before the order.
 - **Loose limit:** the limit is above that.
-- **The check.** The result may be called *compatible with limits doing the restraining* only if more than half of the tight-limit places end up using between 90 and 110% of their limit, on average over the five years from the order. The share above 110% is shown beside it. If not, only this is reported: pumping fell more under tight limits.
+- **Neither:** a place whose limit or recent use is not known, or is zero, is sorted as neither and counted. A limit for several years is compared by its yearly share.
+- **The check.** The result may be called *compatible with limits doing the restraining* only if more than half of the tight-limit places end up using between 90 and 110% of their limit, on average over the five years from the order. The share above 110% is shown beside it. A tight-limit place whose later use is not known counts as not pressed, and the share among the known ones is shown as well. If not, only this is reported: pumping fell more under tight limits.
 
 **Reason.** A limit close to past use does not show that it held anyone back. So places are called tight-limit or loose-limit, and the claim that limits did the restraining also requires pumping to end up pressed against them.
 
 **Why an upper end as well.** A place that pumps far more than its limit is not held by it. Example with made-up figures: the limit is 100, a farm used to pump 180, and a pest cuts it to 130. That is above 90% of the limit, and the limit held nothing back.
 
-**Limitations.** Nobody can observe what a farmer would have pumped without the limit. Use close to a limit is a strong clue and not proof, because some farmers want just what the limit allows. Areas also chose their own orders, so the result may not hold elsewhere.
+**Limitations.** Nobody can observe what a farmer would have pumped without the limit. Use close to a limit is a strong clue and not proof, because some farmers want just what the limit allows. A change from outside can also land on the limit by itself: if new sprinklers bring use from 120 to 100 where the limit happens to be 100, the check is passed and the limit did nothing. Dated programmes and price changes that struck tight-limit places alone are therefore listed beside the result. Areas also chose their own orders, so the result may not hold elsewhere.
 
 **Two examples with made-up figures.** With recent use of 100 and a limit of 105, a farmer who wants 100 is under a tight limit and gives up nothing. With recent use of 100 and a limit of 115, a farmer who wanted 140 is under a loose limit and gives up 25.
 
@@ -33,7 +34,7 @@ Whether a limit really holds anyone back cannot be seen directly. H7 therefore a
 - **The control.** The same blocks and the same limits, as if the order had come ten years earlier, sorted again by the five years before that date. A block that happens to pump much one year is likelier to be sorted as tight, and tends to fall back by itself. The control removes that. It needs pumping from 15 years before the order.
 - **The gap, three ways (as designed):** pumping, renewal, and their difference, with a second run that holds renewal at its value before the order. The verdict rests on pumping with renewal held.
 - **Counted only** where the block stood above the floor at the start, so that running dry is not read as restraint. Blocks that later reach the floor, stop pumping altogether or leave the record are listed by kind, with a second run without them (technical). A block with no pumping in a period has no logarithm and is listed, never given a small stand-in figure.
-- **Least evidence:** 20 tight-limit and 20 loose-limit blocks in one area, at the order and at the control date.
+- **Least evidence:** 20 tight-limit and 20 loose-limit blocks in one area, at the order and at the control date, counted after every exclusion.
 
 | **95% interval of the difference** | **Verdict** |
 |---|---|

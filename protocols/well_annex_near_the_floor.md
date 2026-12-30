@@ -1,6 +1,6 @@
 # RICD-Well: annex for bending near the floor (H5)
 
-Draft 2, December 30, 2026. Replaces draft 1. New: the use a cut is held against, and comparison within groups of need. Not registered. It fixes the rules of H5 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 3, December 30, 2026. Replaces draft 2. New: support must hold whichever use a cut is held against, and resamples that lack one side. Not registered. It fixes the rules of H5 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -28,14 +28,23 @@ Is the official response weaker where the threat is greatest?
 | Wells near the floor had weakened | 2% | 100% | 2% | 2% |
 | Small farms answered less, and lie near the floor | 100% | 100% | 100% | 2% |
 
-- **Interval:** whole squares, by the protocol's section 4.6, with blocks answered by one order in one unit.
+- **Support must hold whichever use is read (technical, December 30).** The larger use decides. Support also needs the whole interval below zero with early use alone and with recent use alone, on the same blocks. If they disagree the result is *not yet known: depends on the use a cut is held against*. The reason is a world like this one, with made-up figures. Farms near the floor always used 100. Farms far from it used 200 and by their own choice now use 100. The same cut to 150 is made everywhere. Against the larger use it is loose near the floor and tight far from it, although the managers did the same.
+
+| **Invented world, 300 blocks** | **The larger, within groups of need** | **With the rule above** |
+|---|---|---|
+| Farms far from the floor had shrunk by choice, and unused water was taken back everywhere (support is false) | 100% | 2% |
+| Managers truly answer less near the floor, five kinds of world | 100% | 100% |
+| The same, where small farms lie near the floor | 69% | 66% |
+
+- **Interval:** whole squares, by the protocol's section 4.6, with blocks answered by one order in one unit. A resample in which a cell lacks one side has no value and is counted; above 2.5% of such resamples there is no interval.
 - **Least evidence:** 40 blocks in each group and 20 occupied squares. A body without 10 of each is left out and named.
 
 | **Verdict** | **When** |
 |---|---|
-| Supported | The whole interval is below zero: the response is weaker near the floor |
+| Supported | The whole interval is below zero under each of the three uses: the response is weaker near the floor |
 | Counts against | The whole interval is above zero. It is never explained away by reclassifying the regime |
 | Not yet known | Anything else |
+| Described | The least evidence is not met, or there is no interval |
 
 The table below is from the first trials, with the same rule for every block.
 

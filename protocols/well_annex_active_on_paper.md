@@ -1,6 +1,6 @@
 # RICD-Well: annex for rights active on paper through sustained low use (H4)
 
-Draft 2, December 30, 2026. Replaces draft 1. New: the name, a second count by water right, an earlier level that is fixed once, places where pumping came back, and an interval made for few squares. Not registered. It fixes the rules of H4 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical**.
+Draft 3, December 30, 2026. Replaces draft 2. New: an interval for unequal squares, rights whose status is unknown, and what the two counts can and cannot show. Not registered. It fixes the rules of H4 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical**.
 
 # 1. The question and the prediction
 
@@ -12,7 +12,7 @@ Where pumping has stayed very low for years, does the official record still list
 
 # 2. The two counts (ruled December 30)
 
-Low use is not the same as an ended operation. A farm that switches to a crop needing 15% of the water falls below a quarter although it is running and its right is properly active. That error pushes the share toward the prediction, so a second count is added in which it cannot occur.
+Low use is not the same as an ended operation. A farm that switches to a crop needing 15% of the water falls below a quarter although it is running and its right is properly active. That error pushes the share toward the prediction, so a second count is added in which a farm still using some water cannot occur.
 
 1. **Places with sustained low use.** The block's reported pumping stays below one quarter of its own earlier level for five years in a row (ruled December 29). Below one half for five years is shown beside it and decides nothing.
 2. **Single rights without use.** An individual water right that pumped before and then reported zero for five years in a row.
@@ -30,10 +30,11 @@ Low use is not the same as an ended operation. A farm that switches to a crop ne
 
 - **Earlier level of a place:** the mean of its five highest known years before the run began, from at least ten. It is fixed at the start of the run and does not move with later years. Read again each year, it would follow the falling use down: with early years of 100, 100, 100, 1 and 1 it is 60.4, and a year of 14 would raise the mark.
 - **Which run counts:** the first.
-- **Missing reports** are never read as no use. Five years in a row means five reported years.
+- **Missing reports** are never read as no use. Five years in a row means five reported years. A figure below zero is no report.
 - **Left out and counted apart:** rights retired, rested or enrolled under a dated conservation programme; shares moved to another point of diversion; rights in a flex account.
 - **When the status is read (ruled December 29).** Five years after the five years are complete. Read at once, every right would still be active, even where officials act promptly. Nothing later is read. If only today's status can be had, cases with other delays are described and never put into the test.
 - **A place is still active** if at least half of the rights active when the run began are still listed as active. Example: of six rights, three still listed make it active.
+- **A status that is not known** is neither active nor ended. A place counts only if the answer is the same whichever way its unknown rights are read. Example: of six rights, two active, two ended and two unknown can come out either way, so the place is left out and counted. The share with all such places read as ended, and as active, is shown beside the result.
 - **Pumping that comes back** in the second five years, a quarter or more at a place or any use of a single right, is a group of its own, reported by number. It says nothing about whether officials close a right that is no longer used. Cases whose later use is not fully reported are a second such group.
 - **Two groups by law (ruled December 29).** The verdict comes from places where the law lets non-use count. Where it is excused automatically, as in areas closed to new rights (K.S.A. 82a-718(e)), rights stay active whatever officials do and the test cannot fail. Those are described apart, as a record so built that it cannot show collapse.
 
@@ -45,6 +46,8 @@ Low use is not the same as an ended operation. A farm that switches to a crop ne
 | A quarter to a half | Medium entropy |
 | Below a quarter | The low-entropy baseline |
 
+The least evidence is judged first, for each count. If either lacks it, the whole is described, and the other count is reported by itself.
+
 | **Verdict** | **When** |
 |---|---|
 | Supported | Both intervals lie wholly above one half |
@@ -53,9 +56,11 @@ Low use is not the same as an ended operation. A farm that switches to a crop ne
 | Described | Either count lacks the least evidence |
 
 - **Naming a band (technical).** For each count, a band is named only if the whole 95% interval lies inside it. Otherwise every band it touches is named: 0.20 to 0.70 touches all three.
-- **The interval (technical).** Resampling whole squares gives an interval of no width when every case agrees, and held the true share in only 76 to 92% of trials with ten squares. In its place stands the exact interval for a share, taken for the number of independent cases that the scatter between squares shows, and widened for the few squares. If every case agrees, each square counts as one case. It held the truth in 94 to 100% of trials with 10 to 80 squares (`data/simulation/protocol_trials/share_intervals.txt`; `share_interval` in `src/secondary_rules.py`). It is taken on the four grids of the protocol's section 4.6, and the widest ends count.
+- **The interval (technical).** Resampling whole squares gives an interval of no width when every case agrees, and held the true share in only 76 to 92% of trials with ten squares. In its place stands the interval for a share, taken for a number of independent cases and widened for the few squares. That number is what the scatter between squares shows, and never more than the sizes of the squares allow: n² / Σn², with n the cases of each square (changed December 30). Example: one square with 100 cases and 19 squares with one each are worth 1.4 cases, however little they scatter. Without that ceiling the large square pulls the share to itself, and a true share of one half was called a majority in 47% of made-up worlds; now in none. The interval is approximate. An exact search over 5,404 uneven worlds with a true share of one half found a false majority in at most 3.0% of draws, where 2.5% was intended (`data/simulation/protocol_trials/unequal_units.txt`). It held the truth in 98 to 100% of trials with 10 to 80 squares (`data/simulation/protocol_trials/share_intervals.txt`; `share_interval` in `src/secondary_rules.py`). It is taken on the four grids of the protocol's section 4.6, and the widest ends count.
+- **Its price.** Fewer verdicts. With 40 squares of about two cases, a true share of 70% is called a majority in 53 to 57% of trials, and one of 80% in 94%. A bound that holds under any assumption was tried as well; it finds the first in 17%.
 - **One decision for many places.** Places or rights whose status was settled by the same decision count as one unit, wherever they lie.
 - **Least evidence:** for each count, 20 cases in 20 units on every grid, as in the protocol. Draft 1 asked for 10 squares.
+- **What the counts show.** They measure whether rights stay listed after years of very low use, and after years of reported zero use. Neither proves that an operation has ended. Example with made-up figures: a farm that lawfully holds a spare right for a dry year reports zero for ten years, and its right is properly active. Where dated records tell reserve use, lawful rest or a confirmed ending apart, the shares are also shown for confirmed endings alone, without a verdict.
 - **One reading among several.** The regime is read from all registered hypotheses together by the interpretation key. No single share classifies a management body, and the wording is "compatible with".
 
 # 5. Trials on invented places
@@ -65,13 +70,13 @@ Three hundred blocks of six rights, 120 worlds in each row (`data/simulation/pro
 | **Behind the low use** | **Officials end an unused right** | **Supported by places alone** | **Supported by both counts** | **Counts against** |
 |---|---|---|---|---|
 | Farms that stopped or failed | Never | 100% | 100% | 0% |
-| The same | 1 in 10 a year | 100% | 63% | 0% |
-| The same | 1 in 4 a year | 1% | 0% | 100% |
+| The same | 1 in 10 a year | 100% | 2% | 0% |
+| The same | 1 in 4 a year | 0% | 0% | 100% |
 | Mostly farms that changed crops | Never | 100% | 100% | 0% |
-| The same | 1 in 4 a year | 100% | 0% | 100% |
+| The same | 1 in 4 a year | 100% | 0% | 94% |
 | The same | 1 in 2 a year | 100% | 0% | 100% |
 
-The last two rows are the reason for the ruling: officials acted, and the first count alone would have said they had not. With 120 blocks, about 1 world in 4 of the crop rows falls short of the least evidence.
+In the second row 59% of the single rights are still active, too close to one half for a verdict with this many squares. The last two rows are the reason for the ruling: officials acted, and the first count alone would have said they had not. With 120 blocks, about 1 world in 4 of the crop rows falls short of the least evidence.
 
 Why a quarter, and five years:
 

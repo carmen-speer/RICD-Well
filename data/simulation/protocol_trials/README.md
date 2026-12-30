@@ -19,19 +19,21 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `reciprocal_group_definitions.txt` | What makes a group healthy? | Three quarters of the neighbours healthy |
 | `reciprocal_repeated_looks.txt`, `reciprocal_main_cause.txt` | One look, or five? | Five looks see far more of a true effect |
 | `operation_ended_rule.txt` | When has a block's operation ended? | Below a quarter for five years; two years marks every rested block |
-| `still_active_timing.txt`, `still_active_bands.txt` | When are the rights read, and how many blocks does a band need? | Five years later; about 80 blocks for high or low, about 300 for medium |
+| `still_active_timing.txt`, `still_active_bands.txt` | When are the rights read, and how many blocks does a band need? | Five years later; about 80 blocks for high or low, about 300 for medium, with an earlier interval. The present one is wider and needs somewhat more |
 | `limit_response_signal.txt` | What is a clear loss, and which cut binds? | A quarter of the height and 5 feet; a limit at or below 110% of use |
 | `near_floor_response.txt` | Which use is a limit measured against? | Use before the loss began; recent use made real limits near the floor look loose |
 | `orders_by_area.txt`, `binding_inside_area.txt`, `binding_control_in_time.txt` | How can a binding limit be told from any order? | Inside one area, less the same comparison ten years earlier |
 | `limits_and_lasting_cuts_verdict.txt` | Does the limit improve the forecast? | Judged against a version that distrusts every cut; false support 1 to 6%, against 24 to 84% under the earlier rule. `limits_and_lasting_cuts_worlds.py` makes its input first |
 | `need_groups.txt` | What does one standard for every well cost? | It misjudges 13% of small and 20% of large wells; groups by need, 4 and 10% |
 | `need_group_floor_support.txt` | Does each group's floor pass the design's gates? | Up to 180 acres, always; above 180 acres, never where 15% of wells were drilled for so large a need, and in 8 to 96% of sets where 30% were |
-| `share_intervals.txt` | Which interval suits a share from few squares? | An exact interval for the number of independent cases; it held the truth in 94 to 100% of trials, against 76 to 95% for resampled squares |
+| `share_intervals.txt` | Which interval suits a share from few squares? | One for the number of independent cases, capped by the sizes of the squares; it held the truth in 98 to 100% of trials, against 76 to 95% for resampled squares |
+| `unequal_units.txt` | And when one square holds most of the cases? | The cap keeps a true half from being called a majority: 47% of worlds without it, none with it, and at most 3.0% in an exact search over 5,404 uneven worlds |
+| `floor_selection.txt` | Can a floor confirm itself? | It could: 7% of sets with four thin townships passed where the ground limits nobody. Judged by townships that had no part in choosing it, none does |
 | `low_use_two_counts.txt` | Does H4 tell unused rights from farms that changed crops? | With both counts, false support falls from 100% to 0% where officials act |
 | `tight_limits_pressed.txt` | Does the 90% check keep a passing shock from looking like restraint? | Mostly; the upper end at 110% of the limit closes the rest, and is now the rule |
 | `forward_events.txt` | How many events does the forward test need? | At five, the lead swings by 15 points where the true one is 4; at twenty, by 8 |
-| `use_before_a_cut.txt` | Which use is a lowered limit held against in H2 and H5? | The larger of early use and use just before the signal, within groups of need |
-| `rebound_lost_blocks.txt` | What if blocks leave the record after a cut (H9)? | Counted against the prediction, false support stays at or below 5% |
+| `use_before_a_cut.txt` | Which use is a lowered limit held against in H2 and H5? | The larger of early use and use just before the signal, within groups of need, and a verdict only if no other yardstick contradicts it |
+| `rebound_lost_blocks.txt` | What if blocks leave the record after a cut (H9)? | Counted against the prediction, false support stays at or below 5%; counted for it, a true difference is never ruled out |
 | `reciprocal_ties_and_losses.txt` | Do ties, need and lost wells change the reciprocal test? | No false support without a link between neighbours, once lost pairs are counted against the prediction |
 | `need_mixed_sizes.txt` | Do three groups of need suit farms of every size, and can the choice of pump pass for ground? | 7% judged wrongly, against 6% with an exact standard; a floor now needs a body of weak wells below it |
 

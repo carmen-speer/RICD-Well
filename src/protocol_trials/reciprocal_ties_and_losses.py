@@ -1,5 +1,6 @@
 """Reciprocal group with ties as one half, the least evidence, equal need, and wells that leave the record. Invented aquifers.
 survivors: pairs of wells still in view. worst: a pair with a lost well counts against the prediction.
+Squares are counted only where they hold a well of a pair actually compared (fourth review).
 Run: python src/protocol_trials/reciprocal_ties_and_losses.py"""
 from multiprocessing import Pool; import numpy as np, reciprocal_groups_model as r, reciprocal_main_cause as c, drought_tests_model as m
 LOOKS=(8,13,18,23,28)          # January 1998 to 2018; the made-up record ends in January 2026, so the last look has eight later years
@@ -15,7 +16,7 @@ def one(a):
     for keep in (seen,np.ones(len(i),bool)):
         lo=[]; fewest=99
         for q in range(4):
-            s=m.squares(w['xy'],q); K=s.max()+1; fewest=min(fewest,len(np.unique(s))); M=g.multinomial(K,np.full(K,1/K),300); key=s[i[keep]]*K+s[j[keep]]; Z=np.bincount(key,x[keep]*seen[keep],K*K).reshape(K,K); D=np.bincount(key,minlength=K*K).reshape(K,K); d=((M@D)*M).sum(1); lo.append(np.quantile(np.where(d>0,((M@Z)*M).sum(1)/np.where(d>0,d,1),0),.025))
+            s=m.squares(w['xy'],q); K=s.max()+1; fewest=min(fewest,len(np.unique(np.r_[s[i[seen]],s[j[seen]]]))); M=g.multinomial(K,np.full(K,1/K),300); key=s[i[keep]]*K+s[j[keep]]; Z=np.bincount(key,x[keep]*seen[keep],K*K).reshape(K,K); D=np.bincount(key,minlength=K*K).reshape(K,K); d=((M@D)*M).sum(1); lo.append(np.quantile(np.where(d>0,((M@Z)*M).sum(1)/np.where(d>0,d,1),0),.025))
         out+=[(x*seen)[keep].mean(),min(lo)>.5 and enough and fewest>=20]
     return a[:3],out+[1-seen.mean(),len(np.unique(i))]
 if __name__=='__main__':

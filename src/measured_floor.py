@@ -1,6 +1,6 @@
 """The measured floor H*, from drillers' reports, for each group of need. Pooled results only.
 
-Design draft 26, ruling 2, and well_annex_groups_by_need.md. Sites are grouped by the acres a
+Design draft 27, ruling 2, and well_annex_groups_by_need.md. Sites are grouped by the acres a
 well serves in its first years; each group has its own standard, at the same rate for each acre,
 and its own floor, found on the same drillers' wells. A well is able if its reported yield
 reaches the standard.
@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse, csv, hashlib, io, json, re, zipfile
 from pathlib import Path
 import numpy as np
+from secondary_rules import share_interval
 
 FULL_CIRCLE=590.          # gallons a minute: 0.25 inch a day on 125 acres
 FULL_ACRES=125.
@@ -31,11 +32,13 @@ RESAMPLES=2000; SEED=20261227
 BAND=20; SMALLEST_CELL=20
 LEAST_PLATEAU=.20; WIDEST_INTERVAL=20.
 LEAST_TOWNS=30; NEAR_FEET=15.; LEAST_NEAR=20; LEAST_NEAR_TOWNS=10     # support: townships in all, and wells and townships near the floor
+ROUNDS=10                 # each township is judged by a floor learned from the other nine tenths
 JOIN_FEET=1.              # layers of a log meet if they lie within a foot of each other
 MOST_WITHOUT_VALUE=.025   # above this share of resamples without a value, no 95% interval is named
 LARGE_CASING=12.          # inches
 ROCK=re.compile(r"\b(shale|bed ?rock|red ?beds?|chalk|lime ?stone|silt ?stone|soapstone|dakota|niobrara|pierre|permian|kiowa|graneros|carlile|greenhorn|cheyenne)\b",re.I)
 LOOSE=re.compile(r"\b(sand|gravel|clay|silt|soil|loam|caliche|boulders?)\b",re.I)
+DIRECTIONS=(('N','S','NORTH','SOUTH'),('E','W','EAST','WEST'))
 csv.field_size_limit(10**9)
 
 def number(x):
@@ -119,19 +122,20 @@ def near(lon,lat,nlon,nlat,miles):
     return out
 
 def town_name(r):
-    """The township of a report, or None unless its four parts are all there."""
+    """The township of a report, or None unless its four parts are all there and real: whole numbers, and directions that exist."""
     part=[(r[k] or "").strip().upper() for k in ("TOWNSHIP","TWN_DIR","RANGE","RANGE_DIR")]
-    n,m=number(part[0]),number(part[2])
-    return f"{n:g}|{part[1][:1]}|{m:g}|{part[3][:1]}" if n>0 and m>0 and part[1] and part[3] else None
+    n,m=number(part[0]),number(part[2]); whole=lambda x:x>0 and x==round(x)
+    return f"{n:g}|{part[1][0]}|{m:g}|{part[3][0]}" if whole(n) and whole(m) and part[1] in DIRECTIONS[0] and part[3] in DIRECTIONS[1] else None
 
 def read_wells(wells,logs):
     """Irrigation wells with a level, a yield and a date before the first prediction year.
 
     STATUS names the kind of work a report describes. Reports of plugging are kept apart under `plugged`:
     the headline rests on wells constructed or reconstructed, and a run with the others is shown beside it.
-    A well number with two reports that disagree is left out, and so is a report without its township."""
+    A well number with two reports that disagree, in the date of completion as in the rest, is left out, and so
+    is a report without its township or its place."""
     keep={}; clash=set(); count=dict(irrigation=0,with_level_and_yield=0,completed_in_time=0,plugging_reports_with_figures=0,
-        same_number_different_reports=0,without_a_township=0,rock_unclear_or_not_reached=0,full_thickness_known=0)
+        same_number_different_reports=0,without_a_township=0,without_a_place=0,rock_unclear_or_not_reached=0,full_thickness_known=0)
     for r in rows(wells):
         if not (r["WELL_USE"] or "").strip().upper().startswith("IRRIG"): continue
         plugged=(r["STATUS"] or "").strip().upper().startswith(("PLUG","3")); count["irrigation"]+=not plugged
@@ -141,12 +145,14 @@ def read_wells(wells,logs):
         y=year(r["COMPLE_DATE"])
         if y is None or y>=FIRST_PREDICTION_YEAR: continue
         count["completed_in_time"]+=not plugged; count["plugging_reports_with_figures"]+=plugged
-        i=(r["WELL_ID"] or "").strip(); new=(level,gpm,number(r["CASING_DIAM_1"]),number(r["NAD83_LONGITUDE"]),number(r["NAD83_LATITUDE"]),town_name(r),plugged)
+        i=(r["WELL_ID"] or "").strip(); new=(level,gpm,number(r["CASING_DIAM_1"]),number(r["NAD83_LONGITUDE"]),number(r["NAD83_LATITUDE"]),town_name(r),plugged,(r["COMPLE_DATE"] or "").strip())
         if not i or (i in keep and repr(keep[i])!=repr(new)): clash.add(i)
         keep[i]=new
     count["same_number_different_reports"]=len(clash)
     for i in clash: keep.pop(i,None)
     lost=[i for i,v in keep.items() if v[5] is None]; count["without_a_township"]=len(lost)
+    for i in lost: del keep[i]
+    lost=[i for i,v in keep.items() if not (np.isfinite(v[3:5]).all() and abs(v[3])<=180 and abs(v[4])<=90)]; count["without_a_place"]=len(lost)
     for i in lost: del keep[i]
     layers={}; loose={}
     for r in rows(logs):
@@ -157,7 +163,7 @@ def read_wells(wells,logs):
                 rock=bool(ROCK.search(text)); layers.setdefault(i,[]).append((t,b,rock))
                 if rock and LOOSE.search(text): loose.setdefault(i,[]).append(b)
     out=[]
-    for i,(level,gpm,casing,lon,lat,town,plugged) in keep.items():
+    for i,(level,gpm,casing,lon,lat,town,plugged,_) in keep.items():
         top=rock_top(layers.get(i,[])); thick=top-level
         if not np.isfinite(top): count["rock_unclear_or_not_reached"]+=not plugged
         if thick>0: out.append((thick,gpm,casing,lon,lat,town,plugged,any(b>top for b in loose.get(i,[]))))
@@ -217,27 +223,43 @@ def floor(T,able,weight,line=1/2):
     p=rising(s,n); reach=np.flatnonzero(p>=line*P-1e-12)
     return float(levels[reach[0]]),float(P),bool(p[0]<line*P-1e-12)
 
+def the_fall(T,able,at,line=1/2,seed=(0,)):
+    """Is the fall real? Every township is judged by a floor learned from the townships of the other rounds.
+
+    A floor chosen on the same wells picks out whatever happened to be weak, and then confirms itself. Here
+    the wells below the floor, and those of the quarter with the greatest thickness, are named by the other
+    rounds. Shown if the highest plausible share able below lies under the line taken from the lowest
+    plausible plateau, and the wells below come from enough townships: four townships with small pumps
+    are four chances, however many wells they hold. Returns (shown, wells below, townships below)."""
+    names=int(at.max())+1; part=(np.random.default_rng([SEED,*seed,1]).permutation(names)%ROUNDS)[at]; one=np.ones(len(T))
+    under=np.zeros(len(T),bool); thick=under.copy()
+    for f in range(ROUNDS):
+        out=part==f; rest=~out
+        if not out.any() or not rest.any(): continue
+        under[out]=T[out]<floor(T[rest],able[rest],one[rest],line)[0]; thick[out]=T[out]>=np.quantile(T[rest],.75)
+    towns=len(np.unique(at[under])); shown=False
+    if under.sum()>=LEAST_NEAR and towns>=LEAST_NEAR_TOWNS and thick.any():
+        shown=bool(share_interval(able[under],at[under])[2]<line*share_interval(able[thick],at[thick])[1])
+    return shown,int(under.sum()),towns
+
 def fit(d,gpm,resamples=RESAMPLES,line=1/2):
+    if len(d["T"])<LEAST_NEAR: return dict(standard_gpm=round(gpm,1),floor_feet=None,interval_feet=None,wells=len(d["T"]),supported=False,reasons_not_supported=["too few wells"])
     able=(d["gpm"]>=gpm).astype(float); one=np.ones(len(able))
     H,P,falls=floor(d["T"],able,one,line)
     towns,at=np.unique(d["town"].astype(str),return_inverse=True)
     r=np.random.default_rng([SEED,int(gpm),round(line*1000)]); draws=[]
     for k in r.multinomial(len(towns),np.full(len(towns),1/len(towns)),size=resamples): draws.append(floor(d["T"],able,k[at].astype(float),line)[0])
     lo,hi=np.percentile(draws,[2.5,97.5])
-    # The fall must be shown by a body of wells, not by the few thinnest: among those below the floor, the
-    # share able lies under the line, with its 95% interval from the same whole townships.
-    under=d["T"]<H; w=np.random.default_rng([SEED,int(gpm),round(line*1000),1]).multinomial(len(towns),np.full(len(towns),1/len(towns)),size=resamples)
-    a,b=np.bincount(at,under*able,len(towns)),np.bincount(at,under,len(towns))
-    with np.errstate(invalid="ignore",divide="ignore"): low=(w@a)/(w@b)
-    shown=under.sum()>=LEAST_NEAR and np.isfinite(low).mean()>=1-MOST_WITHOUT_VALUE and np.nanpercentile(low,97.5)<line*P
+    shown,below,below_towns=the_fall(d["T"],able,at,line,(int(gpm),round(line*1000)))
     near=np.abs(d["T"]-H)<=NEAR_FEET; near_towns=len(np.unique(at[near]))
     stops=[w for w,bad in ((f"wells from fewer than {LEAST_TOWNS} townships",len(towns)<LEAST_TOWNS),
                            (f"fewer than {LEAST_NEAR} wells in {LEAST_NEAR_TOWNS} townships near the floor",near.sum()<LEAST_NEAR or near_towns<LEAST_NEAR_TOWNS),
-                           ("share able over thick aquifer is below 0.20",P<LEAST_PLATEAU),("share able never falls below the line",not falls),("the wells below the floor are too few to show the fall",falls and not shown),
+                           ("share able over thick aquifer is below 0.20",P<LEAST_PLATEAU),("share able never falls below the line",not falls),("townships judged by a floor learned elsewhere do not show the fall",falls and not shown),
                            ("95% interval is wider than 20 feet",hi-lo>WIDEST_INTERVAL)) if bad]
     # Whole feet: the exact floor is one well's thickness, and no single figure is shown.
     return dict(standard_gpm=round(gpm,1),floor_feet=round(H),interval_feet=[round(lo),round(hi)],share_able_over_thick_aquifer=round(P,3),
-                wells=len(able),able=int(able.sum()),townships=len(towns),wells_near_the_floor=int(near.sum()),townships_near_the_floor=near_towns,supported=not stops,reasons_not_supported=stops)
+                wells=len(able),able=int(able.sum()),townships=len(towns),wells_near_the_floor=int(near.sum()),townships_near_the_floor=near_towns,
+                wells_below_by_other_rounds=below,townships_below_by_other_rounds=below_towns,supported=not stops,reasons_not_supported=stops)
 
 def scoring_floors(d,resamples=RESAMPLES):
     """Exact floors for the scoring script, in memory only: the figure of each group, or None if not supported."""
@@ -257,11 +279,12 @@ def calculated_floor(d,resamples=RESAMPLES):
     (ruled December 29). Each resample of townships gives both floors, and so one calculated floor."""
     able=[(d["gpm"]>=standard(a)).astype(float) for a in list(GROUPS.values())[:2]]
     value=lambda w:scaled_floor(*(floor(d["T"],x,w)[0] for x in able)); towns,at=np.unique(d["town"].astype(str),return_inverse=True)
+    unable=[g for g,a in list(GROUPS.items())[:2] if not fit(d,standard(a),resamples)["supported"]]
+    if unable: return dict(floor_feet=None,reason="no supported floor for the group "+" and ".join(unable))
     H=value(np.ones(len(at))); r=np.random.default_rng([SEED,250]); draws=np.array([value(k[at].astype(float)) for k in r.multinomial(len(towns),np.full(len(towns),1/len(towns)),size=resamples)])
     if not np.isfinite(H): return dict(floor_feet=None,reason="the floor for 60 acres is not below that for 125")
     lost=float(np.isnan(draws).mean()); lo,hi=np.nanpercentile(draws,[2.5,97.5]) if lost<1 else (np.nan,np.nan); named=lost<=MOST_WITHOUT_VALUE
-    # Sampling error alone, on the curve assumed; how far the true floor may lie from that curve is not in it.
-    return dict(floor_feet=round(H),interval_feet=[round(lo),round(hi)] if named else None,resamples_without_a_value=round(lost,3))
+    return dict(what_the_interval_covers="the chance in the sample alone, on the curve assumed; not how far the true floor may lie from that curve",floor_feet=round(H),interval_feet=[round(lo),round(hi)] if named else None,resamples_without_a_value=round(lost,3))
 
 def bands(d,gpm):
     out=[]
@@ -289,7 +312,9 @@ def analyse(wells,logs,boundary,network,resamples=RESAMPLES):
     beside={}
     for name,x in (("with plugging reports",every),("without rock named together with loose material",{k:v[~d["mixed"]] for k,v in d.items()})):
         beside[name]=dict(wells=len(x["T"]),floors={g:fit(x,standard(a),resamples) for g,a in GROUPS.items()} if len(x["T"])>=200 else None)
-    return dict(beside_the_result=beside,headline=HEADLINE,floors=floors,groups_without_a_supported_floor=[g for g,f in floors.items() if not f["supported"]],calculated_for_the_largest_group=calculated_floor(d,resamples),first_prediction_year=FIRST_PREDICTION_YEAR,network_miles=NETWORK_MILES,
+    # What the field STATUS means is not settled. If the reading decides which groups have a floor, the choice returns.
+    other=beside["with plugging reports"]["floors"]; changed=[g for g in GROUPS if other and other[g]["supported"]!=floors[g]["supported"]]
+    return dict(reading_of_status_decides_for=changed,beside_the_result=beside,headline=HEADLINE,floors=floors,groups_without_a_supported_floor=[g for g,f in floors.items() if not f["supported"]],calculated_for_the_largest_group=calculated_floor(d,resamples),first_prediction_year=FIRST_PREDICTION_YEAR,network_miles=NETWORK_MILES,
         counts=count,results=results,bands={g:bands(d,standard(a)) for g,a in GROUPS.items()},
         files={Path(f).name:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in (wells,logs,boundary,network)})
 

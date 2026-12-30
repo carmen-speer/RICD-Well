@@ -117,7 +117,9 @@ def reach(logs):
     names,t=np.unique(town,return_inverse=True); g=np.random.default_rng([SEED,1]); part=(g.permutation(len(names))%ROUNDS)[t]
     E=np.full((len(LOG_STEPS),n),np.nan); near=E.copy(); fifth=E.copy(); base=np.empty(n)
     for f in range(ROUNDS):
-        te,tr=np.flatnonzero(part==f),np.flatnonzero(part!=f); base[te]=(v[te]-v[tr].mean())**2
+        te,tr=np.flatnonzero(part==f),np.flatnonzero(part!=f)
+        if len(tr)<LOGS_USED: base[te]=np.nan; continue          # nothing to learn from: no answer in this round
+        base[te]=(v[te]-v[tr].mean())**2
         for block in np.array_split(te,max(1,len(te)//500)):
             d=distances(xy[block],xy[tr])
             for a,h in enumerate(LOG_STEPS):
@@ -128,17 +130,19 @@ def reach(logs):
     ok=np.isfinite(E); enough=[o.sum()>=LEAST_TESTS and len(np.unique(t[o]))>=LEAST_TEST_TOWNS for o in ok]; m=next((a for a,e in enumerate(enough) if not e),len(enough))
     size=np.array([base[o].mean() if o.any() else np.nan for o in ok[:m]]); flat=m==0 or not (size>1e-12*v.mean()**2).all()
     if flat: return dict(logs=int(n),townships=len(names),distance_miles=None,evaluable=False,neighbours_help=None,reason="too few tests" if m==0 else "the logs do not differ",mean_specific_yield=r3(v.mean()),spread_of_logs=r3(v.std()))
-    ratio=np.array([E[a][ok[a]].mean() for a in range(m)])/size; smooth=rising(ratio,np.ones(m)); good=np.flatnonzero(smooth<1); at=int(good[-1]) if len(good) else None; D=float(LOG_STEPS[at]) if len(good) else None
-    return dict(rule="protocol 4.4, draft 8: logs nearer than each distance are hidden",logs=int(n),townships=len(names),distance_miles=D,evaluable=True,farthest_distance_with_enough_tests=float(LOG_STEPS[m-1]),
+    ratio=np.array([E[a][ok[a]].mean() for a in range(m)])/size; smooth=rising(ratio,np.ones(m)); heavy=rising(ratio,np.array([base[o].sum() for o in ok[:m]])); good=np.flatnonzero(smooth<1); at=int(good[-1]) if len(good) else None; D=float(LOG_STEPS[at]) if len(good) else None
+    return dict(rule="protocol 4.4, draft 9: logs nearer than each distance are hidden",logs=int(n),townships=len(names),distance_miles=D,evaluable=True,farthest_distance_with_enough_tests=float(LOG_STEPS[m-1]),
         neighbours_help=D is not None,spread_of_logs=r3(v.std()),mean_specific_yield=r3(v.mean()),error_at_the_distance_chosen=None if at is None else r3(np.sqrt(E[at][ok[at]].mean())),error_with_no_log_hidden=r3(np.sqrt(E[0][ok[0]].mean())),error_of_regional_mean=r3(np.sqrt(base.mean())),
         ratio_of_mean_squared_errors={str(float(h)):[r3(a),r3(b)] for h,a,b in zip(LOG_STEPS,ratio,smooth)},
+        tests_and_townships={str(float(h)):[int(ok[a].sum()),len(np.unique(t[ok[a]]))] for a,h in enumerate(LOG_STEPS[:m])},
+        distance_if_weighted_by_error=float(LOG_STEPS[np.flatnonzero(heavy<1)[-1]]) if (heavy<1).any() else None,       # shown beside it, decides nothing
         true_distance_of_first_and_fifth_log={str(float(h)):[r3(np.median(near[a][ok[a]])),r3(np.median(fifth[a][ok[a]]))] for a,h in enumerate(LOG_STEPS[:m])})
 
 def site_yield(xy,logs,D):
     """Specific yield at each site: the mean of the nearest five logs if the nearest lies within D, or else the regional mean.
     Places are approximate, so a log within half a mile counts as the site's own whatever D is; only if no distance helps are none used."""
     ok=np.isfinite(logs["s"]); L,v=logs["xy"][ok],logs["s"][ok]; out=np.full(len(xy),v.mean()); own=np.zeros(len(xy),bool)
-    if D is not None:
+    if D is not None and len(v)>=LOGS_USED:          # the rule was tried with five logs, never with fewer
         d=distances(xy,L); i=np.argsort(d,1)[:,:LOGS_USED]; own=np.take_along_axis(d,i,1)[:,0]<=max(D,OWN_LOG); out[own]=v[i].mean(1)[own]
     return out,own
 
