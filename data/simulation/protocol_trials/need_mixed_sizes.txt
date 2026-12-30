@@ -1,0 +1,9 @@
+farms of every size | wrong: one standard, by group, a floor for the exact size | by group: up to 90, 90-180, above 180 | within 10% of a limit: by group, one standard | lost sites found | share near a limit | wrongly lost less wrongly standing, by group
+size and ground unrelated    [ 0.101  0.073  0.063  0.054  0.072  0.103  0.088  0.091  0.907  0.112
+ -0.025 -0.013 -0.001]
+large farms on better ground [ 0.075  0.071  0.064  0.073  0.06   0.109  0.084  0.068  0.918  0.113
+ -0.066 -0.004  0.082]
+pumps and ground | floor found | true floor | supported
+pump size unrelated to thickness | 15 | none | 0%
+larger pumps over thicker aquifer, mild | 16 | none | 5%
+the same, strong | 81 | none | 22%

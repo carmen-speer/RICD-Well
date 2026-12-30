@@ -144,7 +144,7 @@ def theil(x, minimum=3):
     good=np.isfinite(x).sum(axis=-1)>=minimum
     return np.where(good,slope,np.nan),np.where(good,intercept+slope*(n-1),np.nan)
 
-def predictions(q,e):
+def predictions(q,e,steps=5):
     """Projected W, E and D for (B,K,T) arrays (design draft 12, section 4.2).
     Work and renewal are each held at their mean over the last five years, using years
     where both are known (at least three). The slide is still reported, never projected.
@@ -157,7 +157,7 @@ def predictions(q,e):
     both=np.isfinite(W)&np.isfinite(E); n=both.sum(-1); ok=n>=3
     def held(x):
         m=np.divide(np.where(both,x,0).sum(-1),n,out=np.full(n.shape,np.nan),where=ok)
-        return np.repeat(m[...,None],5,axis=-1)
+        return np.repeat(m[...,None],steps,axis=-1)
     wp,ep=held(W),held(E)
     return wp,ep,wp-ep,ok,sw-se
 
@@ -270,7 +270,7 @@ def project(R,book,dproj,mode="tracker"):
                      np.sum(np.where(np.isfinite(dproj),abs(dproj),0),axis=-1))
     scale=np.maximum(scale,1e-15)
     checks=undefined=0
-    for j in range(5):
+    for j in range(dproj.shape[-1]):
         d=dproj[...,j]
         if mode=="margin":
             margin=margin-d
@@ -301,16 +301,17 @@ def per_site(floor,ndim):
     """A single floor as it is, or one floor for each site shaped to fit arrays of ndim axes."""
     return floor if np.ndim(floor)==0 else np.asarray(floor,float).reshape((-1,)+(1,)*(ndim-1))
 
-def trend(h,linear=False,floor=FLOOR):
+def trend(h,linear=False,floor=FLOOR,steps=5):
     v=np.asarray(h,float)[...,-5:]
     valid=np.isfinite(v)
     with np.errstate(divide="ignore",invalid="ignore"):
         x=v if linear else np.where(v>0,np.log(v),np.nan)
     slope,level=theil(x)
-    future=level[...,None]+slope[...,None]*np.arange(1,6)
+    future=level[...,None]+slope[...,None]*np.arange(1,steps+1)
     if not linear: future=np.exp(future)
     ok=np.isfinite(v[...,-1])&np.isfinite(slope)
     if not linear: ok &= np.all(~valid|(v>0),axis=-1)
+    ok &= np.isfinite(floor)&(np.asarray(floor)>0)          # no floor, no forecast
     f=(v[...,-1]<=floor)|np.any(future<=per_site(floor,future.ndim),axis=-1)
     return dict(flag=np.where(ok,f.astype(float),np.nan),projected=future)
 
@@ -430,8 +431,10 @@ def flex_readings(q,limits,unsure):
         readings.append(((k,a,st),L,lawful,doubt&~(np.nansum(q[:,s:],1)>6*L)))
     return doubt,readings
 
-def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None):
-    """S (B,K), E (B,K) constant or (B,K,T) varying; h,q already truncated."""
+def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None,steps=5):
+    """S (B,K), E (B,K) constant or (B,K,T) varying; h,q already truncated.
+    steps: years projected, five in the headline and six in the forward test, whose last known January lies a year further back."""
+    if steps!=5 and limits is not None: raise NotImplementedError("limits are projected over five years only")
     h=np.asarray(h,float); q=np.asarray(q,float); S=np.asarray(S,float); E=np.asarray(E,float)
     B,T=q.shape; K=S.shape[1]
     if h.shape!=(B,T+1) or S.shape[0]!=B: raise ValueError("cutoff shape mismatch")
@@ -440,7 +443,7 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None):
     if E.ndim==2: E=np.broadcast_to(E[:,:,None],W.shape)
     if E.shape!=W.shape: raise ValueError("renewal shape mismatch")
     book=ledger(R,W,E)
-    wp,ep,dp,logok,slide=predictions(W,E)
+    wp,ep,dp,logok,slide=predictions(W,E,steps)
     main=project(R,book,dp)
     main.update(book=book,slide=slide,log_projection=logok,
                 median_coverage=med(book["coverage"][...,-1],axis=1),
@@ -451,7 +454,7 @@ def tracker(h,q,S,E,limits=None,floor=FLOOR,base=None,unsure=None):
                 p_coverage=np.divide((book["coverage"][...,-1]>1).sum(1),
                     np.isfinite(book["coverage"][...,-1]).sum(1),
                     out=np.full(B,np.nan),where=np.isfinite(book["coverage"][...,-1]).sum(1)>0))
-    result=dict(tracker=main,R7=trend(h,False,floor),R7L=trend(h,True,floor),
+    result=dict(tracker=main,R7=trend(h,False,floor,steps),R7L=trend(h,True,floor,steps),
                 margin=project(R,book,dp,"margin"),credit=project(R,book,dp,"credit"))
     if limits is not None:
         h9,label=h9_projection(q,wp,ep,dp,logok,limits,base=base)
@@ -513,6 +516,16 @@ def risk_set(h,q,floor=FLOOR):
         eligible[:,t]=above&~collapsed
         previous=here
     return eligible
+
+def forward_outcomes(h,last,floor=FLOOR):
+    """The forward test: collapses dated to the second to sixth January after the last one known (2029 to 2033 after 2027),
+    each confirmed by the January that follows, the last by the seventh (2034). A collapse dated to the first
+    (2028) happened before the new limits: it is marked apart and is neither a hit nor a quiet case.
+    Returns (1, 0 or nan; True where the site collapsed in the bridge year)."""
+    fl=per_site(floor,2); a=h[:,last+1:last+7]; b=h[:,last+2:last+8]
+    if b.shape[1]!=6: raise ValueError("confirmation window missing")
+    both=(a<=fl)&(b<=fl); clear=(a>fl)|(b>fl); early=both[:,0]
+    y=np.where(both[:,1:].any(1),1.,np.where(clear[:,1:].all(1),0.,np.nan)); return np.where(early|~clear[:,0]&~both[:,0],np.nan,y),early
 
 def outcomes(h,t,floor=FLOOR):
     # Each candidate pair: positive if both known below; disproved if either above.

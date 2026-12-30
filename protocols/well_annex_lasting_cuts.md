@@ -1,6 +1,6 @@
 # RICD-Well: annex for divergence and lasting cuts (H9)
 
-Draft 1, December 29, 2026. Not registered. It fixes the rules of H9 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 2, December 30, 2026. Replaces draft 1. New: blocks lost from view, verdicts that cannot overlap, tied forecasts, and the least evidence of the second question. Not registered. It fixes the rules of H9 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The questions (ruled December 29)
 
@@ -13,12 +13,20 @@ The definitions of a changing site, a paper cut, a bound cut, an unbound cut, fl
 
 # 2. Do unheld cuts rebound more often?
 
-- **Cases:** every unbound and every bound cut, at the first forecast year at which the block qualifies, so that one cut counts once.
-- **Rebound (technical):** mean reported pumping in the third to fifth years after the cutoff, corrected for rainfall by the block's own earlier response, is at least halfway back from the recent to the earlier level.
-- **Counted only** where the block stays above the floor, since a well that has run dry cannot rebound. Blocks that reach it are shown apart.
+- **Cases:** every unbound and every bound cut, at the first forecast year at which the block qualifies. Each site counts once, by its first cut (technical).
+- **Rebound (technical):** mean reported pumping in the third to fifth years after the cutoff, corrected for rainfall by the block's own response in the reported years before the cut, at least eight of them, is at least halfway back from the recent to the earlier level.
+- **Blocks lost from view (technical).** A block that reaches the floor, stops pumping or lacks reports in those years cannot show whether it would have rebounded. Such blocks are listed by kind. Support is judged with every one of them counted against the prediction: a lost unheld cut as lasting, a lost held cut as rebounding. The survivors alone are shown beside it.
+- **Why.** If the held cuts that would have rebounded are the ones that run dry, survivors alone show a difference where there is none. On invented blocks with one in five lost that way, survivors alone gave false support in 40 to 90% of worlds, and this rule in at most 4%. Its price is power: with one block in ten lost at random, a true difference of 40 points is still found in 87% of worlds with 80 cuts of each kind, and one of 20 points in 12% (`data/simulation/protocol_trials/rebound_lost_blocks.txt`).
 - **Statistic:** the share of unbound cuts that rebound less that of bound cuts, within groups of need, with the interval from whole squares.
 - **Least evidence:** 20 cuts of each kind in 20 occupied squares.
-- **Supported:** the lower end of the interval is above zero. **Counts against:** the interval excludes a difference of 10 percentage points or more. **Not yet known:** anything else.
+
+| **95% interval of the difference** | **Verdict** |
+|---|---|
+| Wholly above zero with lost blocks counted against, and 10 points not excluded | Supported |
+| The same, and a difference of 10 points or more excluded | Supported in direction; 10 points or more excluded |
+| Reaches zero among the survivors, and 10 points or more excluded | Counts against a difference of 10 points or more; direction not shown |
+| Anything else | Not yet known |
+
 
 | **Share rebounding: unheld, held** | **20 of each** | **40** | **80** | **160** |
 |---|---|---|---|---|
@@ -30,9 +38,12 @@ The definitions of a changing site, a paper cut, a bound cut, an unbound cut, fl
 # 3. Does the limit improve the forecast?
 
 - **Against the dummy,** a version that distrusts every cut without reading the official account.
-- **Statistic:** the chance that a block that collapses is ranked above one that does not, H9 less the dummy, on identical block-years. Being more cautious earns nothing by this measure.
+- **Statistic:** the chance that a block that collapses is ranked above one that does not, H9 less the dummy, on identical block-years. Being more cautious earns nothing by this measure. A tie counts one half.
+- **The score that is ranked (technical):** the median, over the draws, of the lowest projected margin above the site's floor, taken with the same draws for both. No other score replaces it.
+- **A hidden flex account** that gives the same yes-or-no warning under every reading can still give different margins. Such cases are left out here and counted.
 - **Supported:** the lower end of the interval is above zero. **Not yet known:** anything else. No verdict of failure is given, because the trials show that a real but moderate gain is often missed.
-- **Least evidence:** ten collapses among changing sites.
+- **Least evidence:** ten sites that collapse among changing sites, and 20 occupied squares in every grid. Whole site histories are kept together.
+- **What a gain means.** Limits can also mark risky ground. A gain shows that the limit carries information beyond the water record, and is no proof that divergence is the cause.
 - **Shown beside it:** the scores of R7, R7L, the tracker, H9 and the dummy.
 
 | **Unheld cuts that rebound** | **300 forecasts** | **1,000** | **3,000** |
@@ -42,7 +53,7 @@ The definitions of a changing site, a paper cut, a bound cut, an unbound cut, fl
 | Half | 22% | 41% | 79% |
 | All | 46% | 86% | 100% |
 
-These trials resample forecasts singly, so with real, clustered blocks the figures will be somewhat lower. They are run again with the registered code before stage 3.
+The trials were run again on December 30 with ties counted one half, and no figure changed. They resample forecasts singly, so with real, clustered blocks the figures will be somewhat lower. They are run again with the registered code before stage 3.
 
 # 4. Reading the two together
 

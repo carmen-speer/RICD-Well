@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse, csv, json
 from pathlib import Path
 import numpy as np
-from measured_floor import ROCK, inside, number, read_boundary, rock_top, rows, year
+from measured_floor import ROCK, inside, number, once, read_boundary, rock_top, rows, town_name, year
 
 HOME=Path(__file__).resolve().parents[1]; LEAST_COVER=.80; LEAST_SOAKED=10.; FEET=3.280839895
 COLUMNS=("log","longitude","latitude","town","year","specific_yield","rock_elevation","map_elevation")
@@ -36,17 +36,27 @@ def soaked_yield(layers,level,bottom):
     """Specific yield averaged from the water level to the bottom, and the share of that depth with a value."""
     deep=bottom-level
     if not deep>=LEAST_SOAKED: return np.nan,0.
+    clean=once([(t,b,(k,s)) for t,b,k,s in layers],level,bottom)
+    if clean is None: return np.nan,0.                      # the log contradicts itself
     known=total=0.
-    for t,b,k,s in layers: d=max(0.,min(b,bottom)-max(t,level)); known+=d*k; total+=d*s
+    for t,b,(k,s) in clean: known+=(b-t)*k; total+=(b-t)*s
     return (total/known if known>=LEAST_COVER*deep else np.nan),known/deep
 
 def convert(wells,logs,interpreted,boundary,out):
     out=Path(out).resolve()
     if out==HOME or HOME in out.parents: raise SystemExit("the table holds single wells and may not be written inside the repository")
-    keep={}; n=dict(reports=0,with_place_and_year=0)
+    keep={}; clash=set(); n=dict(reports=0,with_place_and_year=0,same_number_different_reports=0,without_a_township=0)
     for r in rows(wells):
         n["reports"]+=1; lon,lat,y=number(r["NAD83_LONGITUDE"]),number(r["NAD83_LATITUDE"]),year(r["COMPLE_DATE"])
-        if np.isfinite([lon,lat]).all() and y: keep[r["WELL_ID"].strip()]=[lon,lat,"|".join((r[k] or "").strip() for k in ("TOWNSHIP","TWN_DIR","RANGE","RANGE_DIR")),y,number(r["STATIC_DEPTH"])]
+        if np.isfinite([lon,lat]).all() and y:
+            i=r["WELL_ID"].strip(); new=[lon,lat,town_name(r),y,number(r["STATIC_DEPTH"])]
+            if i in keep and repr(keep[i])!=repr(new): clash.add(i)
+            keep[i]=new
+    # Two reports that disagree under one number are left out, and so are logs without a township.
+    n["same_number_different_reports"]=len(clash)
+    for i in clash: del keep[i]
+    lost=[i for i,v in keep.items() if v[2] is None]; n["without_a_township"]=len(lost)
+    for i in lost: del keep[i]
     n["with_place_and_year"]=len(keep); ids=list(keep); hit=inside(np.array([keep[i][0] for i in ids]),np.array([keep[i][1] for i in ids]),read_boundary(boundary)) if ids else []
     keep={i:keep[i] for i,h in zip(ids,hit) if h}; n["inside_the_aquifer"]=len(keep)
     drill={}

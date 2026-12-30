@@ -1,10 +1,11 @@
 """H9's verdict at realistic counts, from the invented aquifers of the full simulation (three kinds of cut)."""
 import sys,os; sys.path.insert(0,__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..'))
 import numpy as np, well_divergence as D
+from scipy.stats import rankdata
 from multiprocessing import Pool
 R=30
 def sort_(y,s):
-    r=s.argsort().argsort()+1.; a=y==1; n1,n0=a.sum(),(~a).sum(); return (r[a].sum()-n1*(n1+1)/2)/(n1*n0)   # chance a collapse ranks lower
+    r=rankdata(s); a=y==1; n1,n0=a.sum(),(~a).sum(); return (r[a].sum()-n1*(n1+1)/2)/(n1*n0)   # chance a collapse ranks higher, ties one half
 if __name__=='__main__':
     data={a:[None]*R for a in D.ARMS}
     with Pool(2) as p:

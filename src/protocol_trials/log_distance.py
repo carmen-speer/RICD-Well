@@ -39,7 +39,7 @@ def ratio(xy,v,g):
     for r in range(10):
         te=np.where(f==r)[0]; tr=np.where(f!=r)[0]; base[te]=(v[te]-v[tr].mean())**2; d=D[np.ix_(te,tr)]
         for a,h in enumerate(H):
-            q=np.where(d<h,np.inf,d); i=np.argpartition(q,5,1)[:,:5]; E[a,te]=(v[te]-v[tr][i].mean(1))**2
+            q=np.where(d<h,np.inf,d); i=np.argpartition(q,5,1)[:,:5]; assert np.isfinite(np.take_along_axis(q,i,1)).all(),'a hidden log was used'; E[a,te]=(v[te]-v[tr][i].mean(1))**2
     return E.mean(1)/base.mean()
 def limit(R):
     s=rising(R,np.ones(len(R))); ok=np.flatnonzero(s<1); return H[ok[-1]] if len(ok) else -1.   # -1: not even the nearest logs help

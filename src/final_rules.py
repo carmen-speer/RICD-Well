@@ -28,6 +28,12 @@ def needs(arm,rep,B):
     """The group of each invented site, drawn apart from everything else about it."""
     return np.random.default_rng([SEED,6,ARMS.index(arm),rep]).choice(3,B,p=SHARES)
 
+def floors_of(need):
+    """The floor of each site's group. An unknown need (-1) stops the run: as an index it would pick the last, largest group."""
+    need=np.asarray(need)
+    if not np.isin(need,range(len(ACRES))).all(): raise ValueError("a site without a known group of need")
+    return FLOORS[need]
+
 def rights(world,g,n,swing,dry=0.):
     """Reported use of n rights in each block, adding up to the block's record."""
     Q=world["final_Q"] if world["arm"]=="A13_final" else world["Q_obs"]
@@ -88,7 +94,7 @@ def score(tp,p,fp,n): return tp/p-fp/n
 # ---------------------------------------------------------------- F1
 def limit_case(a):
     name,swing,arm,rep=a; n,kind=KINDS[name]; code=[list(KINDS).index(name),SWINGS.index(swing),ARMS.index(arm),rep]
-    F=FLOORS[needs(arm,rep,BLOCKS)]; w=generate(arm,CENTRAL,rep,floors=F); g=np.random.default_rng([SEED,1,*code])
+    F=floors_of(needs(arm,rep,BLOCKS)); w=generate(arm,CENTRAL,rep,floors=F); g=np.random.default_rng([SEED,1,*code])
     q=rights(w,g,n,swing,.10 if kind=="dry" else 0.); h=w["h_obs"]; total=q.sum(1)
     gone=pattern(w,g,q.shape,kind,.02); raw,full,_=fill(np.where(gone,np.nan,q))
     # The masking check: hide reports in the same pattern and compare block totals.
@@ -122,7 +128,7 @@ def limit(repeats,workers):
 
 # ---------------------------------------------------------------- F2 and F3
 def world_case(a):
-    arm,rep=a; i=ARMS.index(arm); need=needs(arm,rep,BLOCKS); F=FLOORS[need]; w=generate(arm,CENTRAL,rep,floors=F); g=np.random.default_rng([SEED,4,i,rep]); B=len(w["S"])
+    arm,rep=a; i=ARMS.index(arm); need=needs(arm,rep,BLOCKS); F=floors_of(need); w=generate(arm,CENTRAL,rep,floors=F); g=np.random.default_rng([SEED,4,i,rep]); B=len(w["S"])
     q=rights(w,g,12,.25); total=q.sum(1); h=w["h_obs"]
     A=forecasts(w,h,total,total,(2,i,rep),TIMES,500,floors=F)
     gone=pattern(w,g,q.shape,"mixed",.01); hh=np.where(g.random(h.shape)<.02,np.nan,h)
@@ -157,7 +163,7 @@ def envelope(g,xy,counts,side,resamples):
 def by_need(C,hit,need):
     """The same score for each group of need, and for all sites outside the largest group."""
     out={}
-    for name,m in [(f"{a} acres",need==i) for i,a in enumerate(ACRES)]+[("without the largest group",need!=LARGEST)]:
+    for name,m in [(f"{a} acres",need==i) for i,a in enumerate(ACRES)]+[("without the largest group",(need>=0)&(need!=LARGEST))]:
         c=C[m].sum(0); j=J(c); out[name]=dict(sites=int(m.sum()),forecasts=int(c[0,1]+c[0,3]),sites_that_collapse=int(hit[m].sum()),
             tracker=round(float(j[0]),4),R7=round(float(j[1]),4),R7L=round(float(j[2]),4))
     return out
@@ -185,7 +191,7 @@ def join(folder,sets,resamples):
     plans={}
     for kind,part in (("final","all"),("complete","all"),("final","without the largest group")):
         mine=[n for n in names if n.endswith(kind)]
-        C,hit,mv,need=(np.concatenate([per[n][k] for n in mine]) for k in range(4)); keep=(need!=LARGEST)|(part=="all")
+        C,hit,mv,need=(np.concatenate([per[n][k] for n in mine]) for k in range(4)); keep=(need>=0)&((need!=LARGEST)|(part=="all"))
         groups=len(C)//8; g=np.random.default_rng([SEED,5]); sites=125*8; power=[]
         # Thinning leaves each collapsing site's record whole, so the target lead is that of the pooled sites.
         for D in (40,80,160,320):

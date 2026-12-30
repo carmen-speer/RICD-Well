@@ -86,8 +86,8 @@ def need_by_hand():
     n=np.nan
     acres=[[125,100,60,60,60,60],[n,n,80,85,200,n],[0,0,60,n,125,250],[n]*6,[0,0,0,0,0,125],[60,n,n,n,n,250],[250,240,230,125,60,60]]
     wells=[[1]*6]*6+[[2]*6]
-    np.testing.assert_array_equal(F.first_need(acres,wells),[125,200,125,n,n,60,125])
-    assert F.need_group([60,90,90.5,180,181,n,0]).tolist()==[0,0,1,1,2,-1,-1]
+    need,fixed=F.first_need(acres,wells); np.testing.assert_array_equal(need,[125,200,125,n,n,60,125]); assert fixed.tolist()==[2,4,4,-1,-1,4,2]
+    assert F.need_group([60,90,90.5,180,181,n,0,np.inf]).tolist()==[0,0,1,1,2,-1,-1,-1]
     np.testing.assert_allclose([F.standard(a) for a in F.GROUPS.values()],[283.2,590,1180])
 
 def floors_recovered():
@@ -125,7 +125,7 @@ def errors():
     yield "floors handed to the wrong sites",(R,"tracker",lambda *a,floor=30.:track(*a,floor=np.roll(floor,1) if np.ndim(floor) else floor)),other_route
     yield "wells failing at one common level",(R,"generate",lambda a,s,r,floors=30.:gen(a,s,r)),failing_wells
     yield "largest group left in",(R,"by_need",lambda C,h,n:by(C,h,np.minimum(n,1))),joined
-    yield "need read again in later years",(F,"first_need",lambda a,w=1.:np.array([x[np.isfinite(x)][-1] if np.isfinite(x).any() else np.nan for x in np.asarray(a,float)/np.asarray(w,float)])),need_by_hand
+    yield "need read again in later years",(F,"first_need",lambda a,w=1.:(np.array([x[np.isfinite(x)][-1] if np.isfinite(x).any() else np.nan for x in np.asarray(a,float)/np.asarray(w,float)]),first(a,w)[1])),need_by_hand
     yield "wells of a block not counted",(F,"first_need",lambda a,w=1.:first(a)),need_by_hand
     yield "calculated floor growing in step with the acres",(F,"scaled_floor",lambda s,m:2*m),calculated
     yield "one standard for every group",(F,"standard",lambda a:590.+0*np.asarray(a)),floors_recovered

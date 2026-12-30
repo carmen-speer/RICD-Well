@@ -1,4 +1,4 @@
-# Trials of the protocol's rules, December 27 to 29, 2026
+# Trials of the protocol's rules, December 27 to 30, 2026
 
 Made-up wells only. Each trial was run to choose between two ways of writing a rule in the registration protocol. Scripts: `src/protocol_trials/`.
 
@@ -26,5 +26,13 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `limits_and_lasting_cuts_verdict.txt` | Does the limit improve the forecast? | Judged against a version that distrusts every cut; false support 1 to 6%, against 24 to 84% under the earlier rule. `limits_and_lasting_cuts_worlds.py` makes its input first |
 | `need_groups.txt` | What does one standard for every well cost? | It misjudges 13% of small and 20% of large wells; groups by need, 4 and 10% |
 | `need_group_floor_support.txt` | Does each group's floor pass the design's gates? | Up to 180 acres, always; above 180 acres, never where 15% of wells were drilled for so large a need, and in 8 to 96% of sets where 30% were |
+| `share_intervals.txt` | Which interval suits a share from few squares? | An exact interval for the number of independent cases; it held the truth in 94 to 100% of trials, against 76 to 95% for resampled squares |
+| `low_use_two_counts.txt` | Does H4 tell unused rights from farms that changed crops? | With both counts, false support falls from 100% to 0% where officials act |
+| `tight_limits_pressed.txt` | Does the 90% check keep a passing shock from looking like restraint? | Mostly; the upper end at 110% of the limit closes the rest, and is now the rule |
+| `forward_events.txt` | How many events does the forward test need? | At five, the lead swings by 15 points where the true one is 4; at twenty, by 8 |
+| `use_before_a_cut.txt` | Which use is a lowered limit held against in H2 and H5? | The larger of early use and use just before the signal, within groups of need |
+| `rebound_lost_blocks.txt` | What if blocks leave the record after a cut (H9)? | Counted against the prediction, false support stays at or below 5% |
+| `reciprocal_ties_and_losses.txt` | Do ties, need and lost wells change the reciprocal test? | No false support without a link between neighbours, once lost pairs are counted against the prediction |
+| `need_mixed_sizes.txt` | Do three groups of need suit farms of every size, and can the choice of pump pass for ground? | 7% judged wrongly, against 6% with an exact standard; a floor now needs a body of weak wells below it |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.

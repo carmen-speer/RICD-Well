@@ -1,0 +1,14 @@
+H2, 100 blocks | true share answered | use that grew, faded | read as answered: early, recent, larger | says high entropy (share without an answer above half): early, recent, larger
+  | 0.15 | 0%, 0% | 0.17, 0.17, 0.17 | 100%, 100%, 100%
+  | 0.15 | 50%, 0% | 0.11, 0.18, 0.18 | 100%, 100%, 100%
+  | 0.15 | 0%, 50% | 0.17, 0.11, 0.17 | 100%, 100%, 100%
+  | 0.15 | 40%, 40% | 0.12, 0.12, 0.16 | 100%, 100%, 100%
+  | 0.70 | 0%, 0% | 0.71, 0.71, 0.71 | 0%, 0%, 0%
+  | 0.70 | 50%, 0% | 0.49, 0.71, 0.71 | 2%, 0%, 0%
+  | 0.70 | 0%, 50% | 0.71, 0.47, 0.71 | 0%, 4%, 0%
+  | 0.71 | 40%, 40% | 0.53, 0.53, 0.66 | 1%, 1%, 0%
+H5, 300 blocks, managers answer alike near the floor and above it | world | says weaker near the floor: early, recent, larger; larger within groups of need
+  | alike in everything | 2%, 3%, 3%, 3%
+  | use near the floor grew first | 98%, 2%, 2%, 2%
+  | use near the floor faded | 2%, 100%, 2%, 2%
+  | small farms answered less, and lie near the floor | 100%, 100%, 100%, 2%

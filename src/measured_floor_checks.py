@@ -33,7 +33,7 @@ def main():
     print("PASS the two stops for a missing fall and a weak plateau")
     assert F.rock_top([(0,50,False),(50,60,True),(60,90,False),(90,95,True),(95,100,True)])==90 and np.isnan(F.rock_top([(0,50,True),(50,60,False)])) and np.isnan(F.rock_top([]))
     ring=[np.array([[0,0],[4,0],[4,4],[0,4.]]),np.array([[1,1],[2,1],[2,2],[1,2.]])]
-    assert F.inside(np.array([.5,1.5,5]),np.array([.5,1.5,1]),ring).tolist()==[True,False,False]
+    assert F.inside(np.array([.5,1.5,5]),np.array([.5,1.5,1]),[ring]).tolist()==[True,False,False]
     assert F.near(np.array([-100.,-100,-100]),np.array([38.,38+.4/69,38+.6/69]),[-100.],[38.],.5).tolist()==[True,True,False]
     assert [F.year(x) for x in ("04-MAR-1987","1997/12/31","05/01/78","","bad")]==[1987,1997,1978,None,None]
     print("PASS rock top, boundary with a hole, distance and dates")
@@ -44,7 +44,7 @@ def main():
         l=csv.writer(L); l.writerow(["WELL_ID","TOP","BOTTOM","LOG"])
         for i in range(900):
             lon,lat=r.uniform(-101,-100),r.uniform(37,38)
-            w.writerow([i,"ZZNAME","IRRIGATION","PLUGGED" if i<10 else "CONSTRUCTED","01-JAN-1999" if 10<=i<30 else "01-JAN-1980",77.123,d["gpm"][i]+.7771,d["casing"][i],lon if i>=60 else -90,lat,i%60,"S",30,"W"])
+            w.writerow([i,"ZZNAME","IRRIGATION","PLUGGED" if i<10 else "CONSTRUCTED","01-JAN-1999" if 10<=i<30 else "01-JAN-1980",77.123,d["gpm"][i]+.7771,d["casing"][i],lon if i>=60 else -90,lat,1+i%60,"S",30,"W"])
             l.writerow([i,0,77.123+d["T"][i],"sand"]); l.writerow([i,77.123+d["T"][i],999,"blue shale" if not 30<=i<60 else "sand"])
         for name,s in (("w",W),("l",L)):
             with zipfile.ZipFile(t/f"{name}.zip","w") as z: z.writestr(name+".txt",s.getvalue())

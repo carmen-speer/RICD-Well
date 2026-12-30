@@ -1,7 +1,8 @@
 import numpy as np
+from scipy.stats import rankdata
 z=np.load('h9.npz'); A=('A3','A4','A5'); data={a:np.concatenate([z[f'{a}_{r}'] for r in range(30)],1) for a in A}
 def so(y,s):
-    r=s.argsort().argsort()+1.; a=y==1; n1,n0=a.sum(),(~a).sum(); return (r[a].sum()-n1*(n1+1)/2)/(n1*n0)
+    r=rankdata(s); a=y==1; n1,n0=a.sum(),(~a).sum(); return (r[a].sum()-n1*(n1+1)/2)/(n1*n0)
 J=lambda y,f:f[y==1].mean()-f[y==0].mean()
 print('rebound share, forecasts | design rule | and sorts better than dummy | interval against dummy above 0 | collapses')
 for sh in (0,.1,.25,.5,1.):

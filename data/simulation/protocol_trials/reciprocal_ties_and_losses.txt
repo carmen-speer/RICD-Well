@@ -1,0 +1,16 @@
+world | wells lost, how | pairs lost | healthy wells in healthy groups | survivors: share, supported | worst: share, supported
+regional trouble is main cause | 0% at random | 0% | 680 | 0.59, 68% | 0.59, 72%
+regional trouble is main cause | 3% at random | 6% | 678 | 0.59, 65% | 0.55, 28%
+regional trouble is main cause | 10% at random | 19% | 676 | 0.58, 53% | 0.47, 0%
+regional trouble is main cause | 3% by how they behave | 5% | 675 | 0.60, 92% | 0.57, 53%
+regional trouble is main cause | 10% by how they behave | 17% | 675 | 0.64, 100% | 0.53, 8%
+same, neighbours unlinked | 0% at random | 0% | 631 | 0.48, 0% | 0.48, 0%
+same, neighbours unlinked | 3% at random | 6% | 629 | 0.48, 0% | 0.45, 0%
+same, neighbours unlinked | 10% at random | 19% | 629 | 0.48, 0% | 0.39, 0%
+same, neighbours unlinked | 3% by how they behave | 6% | 626 | 0.50, 0% | 0.47, 0%
+same, neighbours unlinked | 10% by how they behave | 19% | 631 | 0.53, 7% | 0.43, 0%
+no link, places alike | 0% at random | 0% | 288 | 0.49, 0% | 0.49, 0%
+no link, places alike | 3% at random | 6% | 280 | 0.50, 2% | 0.47, 0%
+no link, places alike | 10% at random | 19% | 283 | 0.49, 2% | 0.40, 0%
+no link, places alike | 3% by how they behave | 6% | 285 | 0.51, 2% | 0.48, 0%
+no link, places alike | 10% by how they behave | 19% | 281 | 0.54, 12% | 0.44, 0%

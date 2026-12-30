@@ -1,6 +1,6 @@
 # RICD-Well: annex for the response of legal limits (H2)
 
-Draft 1, December 29, 2026. Not registered. It fixes the rules of H2 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 2, December 30, 2026. Replaces draft 1. New: the use a cut is held against, the dates of the signal, an interval made for few squares, and the word *tight* for the kind of limit. Not registered. It fixes the rules of H2 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -11,18 +11,22 @@ When a block has clearly lost water, does its legal limit respond?
 # 2. The signal (technical)
 
 - **Reference:** the median of the block's first three known Januaries from 1990 on.
-- **Signal:** the first January at which the running median of three Januaries has fallen by at least one quarter of the reference height above the floor, and by at least 5 feet.
+- **Signal:** the first January at which the median of three Januaries in a row, all known, has fallen by at least one quarter of the reference height above the floor, and by at least 5 feet.
 - **Only blocks above the floor at the reference** can give a signal.
+- **A missing January** delays the signal and is never filled in.
+- **Known by then.** The need, the floor and both figures of use in section 3 must rest on years before the signal. Blocks where one is missing are counted and left out.
 - **On invented blocks** it marked about 1% of those that later held steady.
 
 # 3. The response
 
-- **Window:** ten years from the signal, two of the five-year terms that the newer control areas run on. Only blocks with the full ten years on record are read, whether or not they responded sooner, because counting early responses alone would favour them.
-- **A response is a cut that binds (ruled December 29).** The limit is lowered, and the new limit is at or below 110% of the block's reference use.
-- **Reference use (technical):** the mean of the block's first five known years of pumping. The limit is never compared with recent use, because a weakening well pumps less by itself, and a real limit would then look loose. In the trials for H5 that error alone produced a false difference in 89 to 100% of worlds.
+- **Window:** ten years from the signal, two of the five-year terms that the newer control areas run on. Only blocks whose limits are known for the full ten years are read, whether or not they responded sooner, because counting early responses alone would favour them.
+- **A response is a cut that binds (ruled December 29).** The limit is lowered, and the new limit is a tight one: at or below 110% of the use it is held against. *Tight* describes where the limit lies and does not prove that it held anyone back (H7's annex, section 2).
+- **The use it is held against (technical, changed December 30).** The larger of two means: the block's first five known years of pumping, and the five calendar years before the signal, at least three of them known.
+- **Why the larger.** A weakening well pumps less by itself, so recent use alone makes a real limit look loose. Where farms had grown, early use alone does the same. Example: early use of 100, use of 150 before the signal, and a limit cut to 135. The cut takes a tenth of what was being pumped, and against 100 it would have been missed. Both errors hide a real answer by officials, and the larger figure avoids both.
+- **On invented blocks** where officials answered at 70% of the blocks, early use alone found 49% if half the farms had grown, recent use alone 47% if half the wells had weakened, and the larger of the two 71% both times (`data/simulation/protocol_trials/use_before_a_cut.txt`).
 - **A limit per year** for a total over several years is the total divided by its years. Flex accounts follow the design's rules for H9.
-- **Shown beside it:** blocks whose limit was lowered without binding, a changed record without a changed limit on pumping. In trials a cosmetic cut of 10 to 20% passed the binding rule in 10% of cases.
-- **Counted apart:** blocks already bound before the signal, blocks whose limit is unknown, and rights retired or rested.
+- **Shown beside it:** blocks whose limit was lowered and stayed loose, and the size of every cut against each of the two uses. A limit lowered and still loose is a changed record without a changed limit on pumping. In trials a cosmetic cut of 10 to 20% passed the binding rule in 10% of cases.
+- **Counted apart:** blocks already under a tight limit before the signal, blocks whose limit is unknown, and rights retired or rested.
 
 # 4. What the share means (ruled December 29)
 
@@ -34,8 +38,10 @@ The statistic is the share of signalled blocks with **no** binding response.
 | A quarter to a half | Medium entropy |
 | Below a quarter | The low-entropy baseline |
 
-- **When a band is named (technical).** Only if the whole 95% interval lies inside it, from whole squares by the protocol's section 4.6. An interval across a line names every band it touches. An interval wholly below one half counts against the prediction.
-- **Least evidence:** 20 signalled blocks in 10 squares. The number of separate decisions behind the responses is always reported, since one order can answer for many blocks.
+- **When a band is named (technical).** Only if the whole 95% interval lies inside it. An interval across a line names every band it touches. An interval wholly below one half counts against the prediction, and one that reaches one half does neither.
+- **The interval (technical)** is that of H4's annex, section 4, made for few squares. Blocks answered by the same order count as one unit, since one order can answer for many blocks.
+- **Least evidence:** 20 signalled blocks in 20 units on every grid. Below that the share is described. The number of separate decisions is always reported.
+- **Across groups of need** the share is that of all signalled blocks, and each group is shown beside it.
 - **Each management body is also read by itself,** without a verdict where it falls short of the least evidence.
 - **Limit of the reading.** Type A and Type C can both leave limits fixed, so H2 does not tell them apart. The interpretation key of December 18 names parts of the High Plains among its candidates for Type A. The prediction registered for Well on December 24 is Type C, and it stands.
 

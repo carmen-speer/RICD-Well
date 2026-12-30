@@ -1,6 +1,6 @@
 # RICD-Well: annex for the reciprocal comparison group
 
-Draft 1, December 29, 2026. Not registered. It fixes the rules of the group before any outcome is read, and it never changes the headline. Where it is more exact than the design's section 5, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 2, December 30, 2026. Replaces draft 1. New: need, wells that leave the record, the last look, and reading rules. Not registered. It fixes the rules of the group before any outcome is read, and it never changes the headline. Where it is more exact than the design's section 5, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -20,12 +20,14 @@ Some blocks pump while their own level and their neighbours' levels hold steady.
 
 # 3. The test
 
-- **Like with like (directed December 29).** Pairs are formed only between blocks of the same use group: the same kind of use and, for irrigation, a similar area watered in the first years on record. The groups wait on the ruling for the main test and on a check of the use fields. The trials below do not include them yet.
+- **Like with like (directed December 29).** Pairs are formed only between blocks of the same use group: the same kind of use and, for irrigation, the same group of need, fixed from the first years on record (ruled December 29, `well_annex_groups_by_need.md`) and known by the look. Whether the area watered is on record is still to be confirmed.
 - **Pairs (ruled December 29).** At one look and in one climate division, each healthy well in a healthy group is paired with each healthy well in a mixed group whose own slope lies within 0.05 feet a year of its own.
-- **Later course.** The median slope of the Januaries from the year after the look to the ninth after it, at least five known. The January of the look is left out, so that one reading's error cannot enter both sides.
+- **Later course.** The median slope of the Januaries from the year after the look to the ninth after it, at least five known, with slopes over the calendar years between them. If the ninth is not yet final when the protocol is registered, the look uses those that are, and this is stated. In the trials the look of 2018 had eight. The January of the look is left out, so that one reading's error cannot enter both sides.
 - **Statistic.** The share of pairs in which the well of the healthy group had the higher later slope, a tie counting one half, over all looks.
 - **Interval.** Whole squares by the protocol's section 4.6, with a site's whole history kept together and pairs rebuilt in each resample.
-- **Least evidence.** 20 distinct wells on each side, three looks holding both, and 20 occupied squares in every grid. Below that the group is described and never tested.
+- **Least evidence.** 20 distinct wells on each side among the pairs actually compared, three looks holding such pairs, and 20 occupied squares in every grid. Below that the group is described and never tested.
+- **Repeated looks** give more pairs, not more places or separate stretches of time. The interval keeps a well's whole history in one square, and the verdict speaks for these five dates. Shown beside it: each look given equal weight, each look left out in turn, and each climate division left out in turn.
+- **Wells that leave the record (technical).** They are counted by side and look. If more than one pair in ten is lost, support also needs the interval to stay above 0.5 with every lost pair counted against the prediction. On invented aquifers without any link, with one pair in five lost in the way that most favours the prediction, survivors alone gave false support in 7 to 12% of worlds, and this rule in none. With 6% lost it was at most 2% either way (`data/simulation/protocol_trials/reciprocal_ties_and_losses.txt`).
 
 | **Verdict** | **When** |
 |---|---|
@@ -42,7 +44,7 @@ Three explanations fit a supported result: regional trouble that has not yet arr
 
 # 5. Other readings of the group
 
-- **The tracker's false alarms** among members, over forecasts whose outcome is known to be quiet, beside those of the mixed group and of R7L at the same forecasts. A forecast at the time of a look also reads the years that classified the well, so forecasts of the first five years after a look are shown apart.
+- **The tracker's false alarms** among members, over forecasts whose outcome is known to be quiet, beside those of the mixed group and of R7L at the same forecasts. A forecast at the time of a look also reads the years that classified the well, so forecasts are listed by their year relative to the look, and those of the first five years after it are shown apart.
 - **The three layers.** Where limits are known, the gap between limit and use, and whether the limit lies at or below the scientific advice, beside the mixed group. These wait on the records of H2 and H3.
 - **How much is pumped,** by thirds of the network's depth of pumping. A well that barely pumps is steady for that reason alone.
 
@@ -59,5 +61,7 @@ A thousand sites under the real rainfall of the five divisions; 100 worlds in ea
 | The same trouble, with no link between neighbours | 0% | 0% |
 | No link, neighbouring places alike | 0% | 0% |
 | No link, neighbouring places very alike | 11% | 12% |
+
+Run again on December 30 for a thousand sites with ties at one half, the least evidence applied and pairs formed within groups of need: 68 to 72% support where regional trouble was the main cause, and none in the two worlds without a link.
 
 With 600 sites the first two rows are 44% and 66% at five looks. Records are complete in these trials and every site pumps. They are run again with the registered code before stage 3.

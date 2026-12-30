@@ -31,26 +31,26 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 29, 2026):** every hypothesis now has its rules, written before any outcome is read. The registration protocol is in its seventh draft, after two technical reviews and a full simulation ([`protocols/well_registration_protocol_draft_7.md`](protocols/well_registration_protocol_draft_7.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 30, 2026):** every hypothesis has its rules, written before any outcome is read. The registration protocol is in its eighth draft, after three technical reviews and a full simulation ([`protocols/well_registration_protocol_draft_8.md`](protocols/well_registration_protocol_draft_8.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
-- **Design:** the 25th draft, with the reason for every choice ([`protocols/well_design_draft_25.md`](protocols/well_design_draft_25.md)).
+- **Design:** the 26th draft, with the reason for every choice ([`protocols/well_design_draft_26.md`](protocols/well_design_draft_26.md)).
 - **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
-- **Settings from measurement:** the scripts that turn real measurements into the test's settings are written, and they find the true answers on made-up files ([`src/calibration.py`](src/calibration.py)).
+- **Settings from measurement:** the scripts that turn real measurements into the test's settings are written, and they find the true answers on made-up files ([`src/calibration.py`](src/calibration.py)). Each correction from the third review has a check that fails when the old error is put back ([`src/floor_repairs_checks.py`](src/floor_repairs_checks.py), [`src/secondary_rules_checks.py`](src/secondary_rules_checks.py)).
 - **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth its well needs to do its full job. For the usual Kansas well, that job is to water a full circle of about 125 acres. The script that measures this depth from drillers' reports, for each group of need, is built and tested on made-up wells ([`src/measured_floor.py`](src/measured_floor.py)).
-- **Wells judged by their own job:** wells are grouped by how much water they need, fixed from their first years on record, so a well that waters 60 acres is judged by 60 acres and one that waters 125 by 125. On made-up wells, this cut the errors for small wells from 13% to 4% and for large ones from 20% to 10% ([`protocols/well_annex_groups_by_need.md`](protocols/well_annex_groups_by_need.md)).
+- **Wells judged by their own job:** wells are grouped by how much water they need, fixed from their first years on record, so a well that waters 60 acres is judged by 60 acres and one that waters 125 by 125. On made-up farms of three sizes, this cut the errors for small wells from 13% to 4% and for large ones from 20% to 10%. On farms of every size it cut the errors overall from 10% to 7% ([`protocols/well_annex_groups_by_need.md`](protocols/well_annex_groups_by_need.md)).
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
 - **Drought survival:** the rules for asking what separates the wells that survive a drought are in their third draft, tried on made-up wells where the hypothesis is true and where it is false ([`protocols/well_annex_drought_survival.md`](protocols/well_annex_drought_survival.md)).
-- **The other hypotheses:** each asks a question by rules of its own. All but the last two were tried on made-up wells first, and three were rewritten because the first wording could have supported a false idea:
+- **The other hypotheses:** each asks a question by rules of its own. All but the description of scientific advice were tried on made-up wells first, in worlds where the idea is true and worlds where it is false, and sharpened wherever a false idea could have slipped through:
   - do healthy wells among healthy neighbours stay healthy longer than healthy wells in mixed company? ([rules](protocols/well_annex_reciprocal_group.md))
   - does the legal limit respond when a site loses water ([rules](protocols/well_annex_limit_response.md)), and does the response weaken near the floor ([rules](protocols/well_annex_near_the_floor.md))?
-  - do rights stay active on paper after pumping has ended? ([rules](protocols/well_annex_active_on_paper.md))
-  - do limits hold where they bind ([rules](protocols/well_annex_binding_limits.md)), and does a limit tell a lasting cut from a passing one ([rules](protocols/well_annex_lasting_cuts.md))?
+  - do rights stay active on paper through years of very low use? Places and single rights are counted apart. ([rules](protocols/well_annex_active_on_paper.md))
+  - does pumping fall more under tight limits than under loose ones, and end up near them ([rules](protocols/well_annex_binding_limits.md)), and does a limit tell a lasting cut from a passing one ([rules](protocols/well_annex_lasting_cuts.md))?
   - how do legal limits compare with the scientific advice? This one is described, from the few dated editions there are. ([rules](protocols/well_annex_advice_and_limits.md))
-  - do forecasts frozen before the new limits of 2028 come true by 2033? ([rules](protocols/well_annex_forward_test.md))
+  - do forecasts frozen before the new limits of 2028 come true by 2033, in the areas with new limits and across the whole Kansas aquifer? ([rules](protocols/well_annex_forward_test.md))
 
-**What runs next:** the rules of the other hypotheses are reviewed; the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
+**What runs next:** the corrected rules are reviewed once more; the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 
@@ -86,6 +86,6 @@ The theory has its own repository: [Recursive Information-Container Dynamics](ht
 | `data/rainfall/` | The rainfall record and the droughts found in it |
 | `data/drillers_reports/` | The layout and fingerprints of the state's drillers' files, without any measurement |
 | `data/specific_yield_by_material.csv` | How much water each kind of ground releases, with its source |
-| `src/` | The simulation code, the floor scripts, the drought script, their checks, the first trials and the trials of each rule |
+| `src/` | The simulation code, the floor scripts, the rules of the other hypotheses as code, the drought script, their checks, the first trials and the trials of each rule |
 | `exposure_record.md` | Who has seen what, before registration |
 | `CLAUDE.md` | The blindness rules every AI session follows |

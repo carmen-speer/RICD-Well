@@ -1,0 +1,7 @@
+separate events | collapses | tracker no better: scores above both, by chance; and by 10 points or more | tracker truly 4 points ahead: scores above both; scores below one of them | spread of the lead over the stronger rival (points)
+3 | 7 | 29%; 12% | 39%; 57% | 19
+5 | 12 | 32%; 12% | 40%; 57% | 15
+10 | 24 | 34%; 9% | 46%; 53% | 11
+20 | 47 | 35%; 5% | 49%; 50% | 8
+40 | 95 | 33%; 2% | 59%; 41% | 6
+80 | 190 | 34%; 0% | 69%; 31% | 4
