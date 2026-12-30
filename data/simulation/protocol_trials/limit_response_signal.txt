@@ -1,0 +1,7 @@
+python src/protocol_trials/limit_response_signal.py
+signal | share of blocks, by 2016 (ten years left), later back to the start, share of blocks steady later
+quarter lost               [0.503 0.406 0.003 0.025]
+quarter lost and 5 feet    [0.499 0.4   0.    0.014]
+10 feet lost               [0.653 0.57  0.    0.005]
+cosmetic: limit cut 10 to 20%, use untouched   any lowering 1.00  binding 0.10
+real: limit set 10 to 30% below use            any lowering 1.00  binding 1.00

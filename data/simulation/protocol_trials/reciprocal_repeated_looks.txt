@@ -1,0 +1,18 @@
+python src/protocol_trials/reciprocal_repeated_looks.py
+world, N | one look: wells, share, yes, opposite | five looks: wells, share, yes, opposite
+trouble spreads, slow       600    80.13    0.54    0.04    0.00  104.25    0.54    0.06    0.00
+trouble spreads, slow      1000   130.66    0.55    0.07    0.00  174.39    0.55    0.08    0.00
+trouble spreads, fast       600    74.68    0.54    0.06    0.00  106.73    0.52    0.01    0.00
+trouble spreads, fast      1000   122.66    0.51    0.03    0.00  172.12    0.51    0.01    0.00
+fast trouble, unlinked      600    50.11    0.49    0.00    0.02   62.59    0.48    0.00    0.03
+fast trouble, unlinked     1000    86.88    0.50    0.02    0.02  107.40    0.49    0.01    0.01
+same trouble, unlinked      600    22.90    0.47    0.00    0.00   28.75    0.45    0.00    0.03
+same trouble, unlinked     1000    39.97    0.45    0.00    0.06   51.78    0.45    0.00    0.08
+water moves                 600   127.75    0.59    0.20    0.00  234.37    0.61    0.66    0.00
+water moves                1000   213.14    0.58    0.29    0.00  392.77    0.60    0.87    0.00
+neither, places alike       600   103.73    0.50    0.00    0.00  170.63    0.49    0.00    0.03
+neither, places alike      1000   186.20    0.50    0.00    0.02  298.34    0.49    0.00    0.03
+neither, very alike         600   136.33    0.54    0.08    0.00  213.19    0.52    0.06    0.01
+neither, very alike        1000   228.26    0.55    0.11    0.00  355.99    0.53    0.12    0.00
+neighbours unrelated        600    70.90    0.45    0.00    0.05  128.78    0.43    0.00    0.26
+neighbours unrelated       1000   123.84    0.44    0.00    0.16  222.91    0.43    0.00    0.50

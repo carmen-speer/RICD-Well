@@ -6,7 +6,7 @@
 
 Well is a tracker of collapse risk in groundwater, built on the theory Recursive Information-Container Dynamics (RICD). It starts with the High Plains aquifer in Kansas, where water levels are measured by tape every January and each water right's pumping is reported every year.
 
-Well carries RICD's main prediction test: can the theory's point of no return foresee, up to five years ahead, which parts of the aquifer will run too low to water a full field? Behind it lies a second question: what separates the wells that survive a drought from the wells that do not?
+Well carries RICD's main prediction test: can the theory's point of no return foresee, up to five years ahead, which parts of the aquifer will run too low for their wells to do their full job? Behind it lies a second question: what separates the wells that survive a drought from the wells that do not?
 
 ## Results so far
 
@@ -30,18 +30,26 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 29, 2026):** the design and the simulation are done, and the registration protocol, which fixes every rule before any outcome is read, is in its fifth draft after two technical reviews and a last simulation ([`protocols/well_registration_protocol_draft_5.md`](protocols/well_registration_protocol_draft_5.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 29, 2026):** every hypothesis now has its rules, written before any outcome is read. The registration protocol is in its sixth draft, after two technical reviews and a full simulation ([`protocols/well_registration_protocol_draft_6.md`](protocols/well_registration_protocol_draft_6.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
-- **Design:** the 23rd draft, with the reason for every choice ([`protocols/well_design_draft_23.md`](protocols/well_design_draft_23.md)).
+- **Design:** the 24th draft, with the reason for every choice ([`protocols/well_design_draft_24.md`](protocols/well_design_draft_24.md)).
 - **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
 - **Settings from measurement:** the scripts that turn real measurements into the test's settings are written, and they find the true answers on made-up files ([`src/calibration.py`](src/calibration.py)).
-- **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth a well needs to water a full circle of crops. The script that measures that depth from drillers' reports is built and tested on made-up wells.
+- **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth its well needs to do its full job. For the usual Kansas well, that job is to water a full circle of about 125 acres. The script that measures the depth for a full circle from drillers' reports is built and tested on made-up wells.
+- **Wells judged by their own job:** wells are grouped by how much water they need, fixed from their first years on record, so a well that waters 60 acres is judged by 60 acres and one that waters 125 by 125. On made-up wells, this cut the errors for small wells from 13% to 4% and for large ones from 20% to 10% ([`protocols/well_annex_groups_by_need.md`](protocols/well_annex_groups_by_need.md)).
 - **How much evidence is needed:** about 80 collapses from at least 20 separate events, across about 1,000 sites. That gives at least an 80% chance of scoring above the stronger rival, with the tracker's lead set cautiously below the one the simulation found, and about a 1 in 6 chance that the lead also clears its margin of error ([specification](protocols/well_simulation_specification_v0_6.md)).
 - **The records:** the network has 1,386 wells, and 1,128 of them have ten or more winters in a row.
 - **Droughts:** found from rainfall alone, by a rule fixed before any figure was read ([`data/rainfall/`](data/rainfall/)).
 - **Drought survival:** the rules for asking what separates the wells that survive a drought are in their third draft, tried on made-up wells where the hypothesis is true and where it is false ([`protocols/well_annex_drought_survival.md`](protocols/well_annex_drought_survival.md)).
+- **The other hypotheses:** each asks a question by rules of its own. All but the last two were tried on made-up wells first, and three were rewritten because the first wording could have supported a false idea:
+  - do healthy wells among healthy neighbours stay healthy longer than healthy wells in mixed company? ([rules](protocols/well_annex_reciprocal_group.md))
+  - does the legal limit respond when a site loses water ([rules](protocols/well_annex_limit_response.md)), and does the response weaken near the floor ([rules](protocols/well_annex_near_the_floor.md))?
+  - do rights stay active on paper after pumping has ended? ([rules](protocols/well_annex_active_on_paper.md))
+  - do limits hold where they bind ([rules](protocols/well_annex_binding_limits.md)), and does a limit tell a lasting cut from a passing one ([rules](protocols/well_annex_lasting_cuts.md))?
+  - how do legal limits compare with the scientific advice? This one is described, from the few dated editions there are. ([rules](protocols/well_annex_advice_and_limits.md))
+  - do forecasts frozen before the new limits of 2028 come true by 2033? ([rules](protocols/well_annex_forward_test.md))
 
-**What runs next:** the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
+**What runs next:** the simulation is run once more with wells grouped by need; the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 
@@ -55,7 +63,7 @@ Well is that same tool, used on an aquifer:
 - **What it actually does** is the water pumped and the level measured each January.
 - **What its messengers report** is the advice of state scientists, the positions of local groundwater boards and the pumpers' own conservation plans.
 
-**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that resource debt has used up the water above the floor, the level below which a well can no longer water a full circle of crops.
+**Resource debt** builds when more water is pumped than flows back in. **The point of no return** comes when that resource debt has used up the water above the floor, the level below which a well can no longer do its full job.
 
 **An anchor** is outside help that holds a system up while it recovers, such as a payment that lets a farmer rest a field through a drought. When an anchor holds a weakened system upright, the tracker's collapse reading shows as distress.
 
@@ -71,12 +79,12 @@ The theory has its own repository: [Recursive Information-Container Dynamics](ht
 
 | Folder or file | What it holds |
 |---|---|
-| `protocols/` | The registration protocol, the design, the simulation specification and the code notes |
+| `protocols/` | The registration protocol, the design, the rules of each hypothesis (`well_annex_...`), the simulation specification and the code notes |
 | `reports/` | Results, in plain language |
-| `data/simulation/` | Output of the full simulation, the code checks and the first trials |
+| `data/simulation/` | Output of the full simulation, the code checks, the first trials and the trials of each rule |
 | `data/rainfall/` | The rainfall record and the droughts found in it |
 | `data/drillers_reports/` | The layout and fingerprints of the state's drillers' files, without any measurement |
 | `data/specific_yield_by_material.csv` | How much water each kind of ground releases, with its source |
-| `src/` | The simulation code, the floor scripts, the drought script, their checks and the first trials |
+| `src/` | The simulation code, the floor scripts, the drought script, their checks, the first trials and the trials of each rule |
 | `exposure_record.md` | Who has seen what, before registration |
 | `CLAUDE.md` | The blindness rules every AI session follows |

@@ -1,0 +1,48 @@
+# RICD-Well: annex for binding limits (H7)
+
+Draft 1, December 29, 2026. Not registered. It fixes the rules of H7 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+
+# 1. The question and the prediction
+
+**Prediction (ruled December 24).** The gap between pumping and renewal shrinks where a limit binds, and stays open where the limit exists only on paper.
+
+# 2. What "binding" and "only on paper" mean (ruled December 29)
+
+- **Binding:** the block's limit is at or below 110% of its recent use, the mean of the five known years before the order.
+- **Only on paper:** the limit is above that, so that nobody has to pump less.
+- **Why not by the order's wording.** Ordinary Kansas rights already carry yearly reports and penalties for pumping above the authorized quantity (K.S.A. 82a-732 and 82a-737), so enforcement terms do not separate a control area from ordinary ground. The terms of each order are still coded and shown. H7 no longer asks whether meters or penalties matter in themselves.
+
+# 3. The test
+
+- **Where:** inside each control area with a dated order, so that both kinds of block share the order, the reports, the penalties, the weather and the prices. The limits come from the public orders, and H7 does not wait for past authorized quantities.
+- **Like with like:** both kinds are compared within the same group of need.
+- **Change:** the logarithm of mean pumping over the five years from the order's start, less that of the five years before.
+- **Statistic:** the mean change of bound blocks less that of paper blocks, less the same difference in the control.
+- **The control.** The same blocks and the same limits, as if the order had come ten years earlier. A block that happens to pump much one year is likelier to be sorted as bound, and tends to fall back by itself. The control removes that. It needs pumping from 15 years before the order.
+- **The gap, three ways (as designed):** pumping, renewal, and their difference, with a second run that holds renewal at its value before the order. The verdict rests on pumping with renewal held.
+- **Counted only** where the block stood above the floor at the start, so that running dry is not read as restraint.
+- **Least evidence:** 20 bound and 20 paper blocks in one area.
+
+| **Verdict** | **When** |
+|---|---|
+| Supported | The upper end of the 95% interval is below zero |
+| Counts against | The interval excludes a fall of 10% or more |
+| Not yet known | Anything else |
+
+Areas are read one by one and then together, each area weighing the same. The interval resamples whole groups of neighbouring blocks. The verdict speaks for the areas read, and is never described as causal proof.
+
+# 4. Trials on invented areas
+
+Supported, in %. *Quiet* and *restless* are blocks whose pumping wanders little or much from year to year.
+
+| **Blocks in the area** | **Limits bind (quiet, restless)** | **The order changes nothing, or all blocks cut alike (quiet, restless)** |
+|---|---|---|
+| 20 | 79, 53 | 7, 7 |
+| 40 | 95, 74 | 7, 6 |
+| 100 | 100, 96 | 3, 4 |
+
+Without a control, a false yes came in 10 to 71% of trials. Comparing areas with an order against areas without one gave a yes in 66 to 100% of worlds in which any order worked, enforced or not, so it cannot answer the question. It is shown beside the test.
+
+# 5. Competing explanations
+
+Wet years, crop prices, and rules or subsidies that reward pumping. Areas chose their orders, so what holds there need not hold elsewhere.

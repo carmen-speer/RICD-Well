@@ -1,0 +1,11 @@
+python src/protocol_trials/near_floor_response.py
+blocks, world | measured against use at the end: diff, weaker, stronger | against use at the signal: diff, weaker, stronger
+100 no difference [-0.24  0.89  0.    0.01  0.03  0.05]
+100 weaker near the floor [-0.32  1.    0.   -0.19  0.6   0.  ]
+100 stronger near the floor [-0.15  0.51  0.    0.2   0.    0.53]
+300 no difference [-0.24  1.    0.   -0.    0.04  0.03]
+300 weaker near the floor [-0.33  1.    0.   -0.19  0.97  0.  ]
+300 stronger near the floor [-0.16  0.91  0.    0.19  0.    0.9 ]
+600 no difference [-0.24  1.    0.   -0.    0.03  0.03]
+600 weaker near the floor [-0.33  1.    0.   -0.2   1.    0.  ]
+600 stronger near the floor [-0.16  1.    0.    0.19  0.    1.  ]

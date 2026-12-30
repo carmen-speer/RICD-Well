@@ -1,4 +1,4 @@
-# Trials of the protocol's rules, December 27, 2026
+# Trials of the protocol's rules, December 27 to 29, 2026
 
 Made-up wells only. Each trial was run to choose between two ways of writing a rule in the registration protocol. Scripts: `src/protocol_trials/`.
 
@@ -14,5 +14,16 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `drought_later_falls.txt` | Can sites tipped by a drought be told from sites already on course? | Roughly: the share read as tipped runs 10 to 18 points too high, and single sites are often misread |
 | `log_distance.txt` | Which rule finds how far a neighbouring log still helps? | Hiding nearer logs and smoothing; the rule of draft 4 swung between 0 and 20 miles on the same ground |
 | `calibration_recovery.txt` | Do the calibration scripts find the truth on made-up aquifers? | The block radius in 23 of 24 trials; the distance over which wells move together within one band in all 24 |
+| `reciprocal_groups_model.txt` | Can healthy wells be compared with all other wells? | No: that said yes in 99% of worlds where neighbours had no effect; pairs of like wells did so in 0 to 2% |
+| `reciprocal_spreading_trouble.txt` | Can the records tell trouble that spreads from water that moves? | Only in part; the test's wording stays with "compatible" |
+| `reciprocal_group_definitions.txt` | What makes a group healthy? | Three quarters of the neighbours healthy |
+| `reciprocal_repeated_looks.txt`, `reciprocal_main_cause.txt` | One look, or five? | Five looks see far more of a true effect |
+| `operation_ended_rule.txt` | When has a block's operation ended? | Below a quarter for five years; two years marks every rested block |
+| `still_active_timing.txt`, `still_active_bands.txt` | When are the rights read, and how many blocks does a band need? | Five years later; about 80 blocks for high or low, about 300 for medium |
+| `limit_response_signal.txt` | What is a clear loss, and which cut binds? | A quarter of the height and 5 feet; a limit at or below 110% of use |
+| `near_floor_response.txt` | Which use is a limit measured against? | Use before the loss began; recent use made real limits near the floor look loose |
+| `orders_by_area.txt`, `binding_inside_area.txt`, `binding_control_in_time.txt` | How can a binding limit be told from any order? | Inside one area, less the same comparison ten years earlier |
+| `limits_and_lasting_cuts_verdict.txt` | Does the limit improve the forecast? | Judged against a version that distrusts every cut; false support 1 to 6%, against 24 to 84% under the earlier rule. `limits_and_lasting_cuts_worlds.py` makes its input first |
+| `need_groups.txt` | What does one standard for every well cost? | It misjudges 13% of small and 20% of large wells; groups by need, 4 and 10% |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.

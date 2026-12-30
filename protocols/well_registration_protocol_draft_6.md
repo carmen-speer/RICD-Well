@@ -1,0 +1,294 @@
+# RICD-Well: registration protocol
+
+Draft 6, December 29, 2026. Not yet registered. It fixes every rule of the test before any real outcome is read. It adopts the design (draft 24), the simulation specification (0.6) and the general C-CT computation specification (0.3) as they stand; where this protocol is more exact, it governs. No water level, pumping amount, legal quantity or yield was read in writing it.
+
+Each rule below carries one of two marks:
+
+- **Ruled:** settled as a choice about the theory, the building of the test or what a result can mean, in the design or on December 27.
+- **Technical:** proposed here, for settlement between the two technical reviewers.
+
+# 1. The question
+
+Using only what the rules of section 5 allow at each forecast year, does the point-of-no-return reading foresee the collapse of a stretch of the Kansas High Plains aquifer within five years, scoring above every registered comparator, a tie counting as failure? (Ruled.)
+
+# 2. Order of events
+
+The order is part of the registration. A stage opens only when the one before it is recorded in the repository.
+
+1. **Registration.** This protocol and the code that carries it out are committed, with a fingerprint (SHA-256) of each file. From here no rule changes. The registration includes a manifest that fixes every prior, the likelihood, the measurement error given to each accuracy code, the distribution of S over materials and descriptions, the number of draws (500 for each forecast, as in the simulation), the treatment of a failed fit, software versions and the random streams. Each procedure has its own stream, derived from the master seed and from the identifiers of site, right, year and rerun, so that no result depends on processing order. Every difference from the simulation is listed (section 13). The inputs and draws are archived with a fingerprint.
+2. **Calibration.** Scripts read real measurements and report pooled figures only: the floor and the contest between shared and individual floors, the block radius, the distance over which wells move together, the reach of a neighbouring log, the size of pumping corrections, the error of the bedrock surface. Each figure follows from a rule in section 4. Levels are read only up to January 1998, which is before the first outcome.
+3. **Go-ahead counts.** A script counts sites, collapses, separate events and the share of changing sites, and reports those totals alone. This is the first reading of any outcome. It is made without either predictor's flags.
+4. **Scoring.** Run once, by script, if the counts meet the requirement.
+
+**Why counts come after registration.** Counting collapses reads outcomes, if only as a total. A rule changed after the count could be suspected of having been changed because of it.
+
+**What can still stop or return the work, by rules fixed now:** the floor is not supported (design, ruling 2); the size of corrections cannot be estimated (4.5); the counts fall short (section 7). Each returns to a named choice, and none permits an adjustment of the scoring.
+
+# 3. Sites, years and data
+
+**Sites (technical).** A site is a January network well inside the published boundary of the High Plains aquifer, with a bedrock elevation, at least nine consecutive Januaries and pumping for the eight years between them, counted from data year 1990. A site may enter in any later year in which it first meets this.
+
+**Forecast years (technical).** The first is 1998 (ruled). The last is the year t for which January t + 6 is final and not provisional, since the sixth January confirms a collapse that begins at the fifth. With January 2026 as the last final reading, that is 2020, which makes 23 forecast years. Later years are not scored even where a collapse is already confirmed: counting early collapses from unfinished windows while leaving out the quiet ones would inflate the number of collapses.
+
+**Pumping in a block (technical).** Reported use is assigned to the block by the location of each point of diversion that applied to the right in that year. A right with several points and one reported amount is divided equally among them, and the share of block pumping that rests on this division is reported.
+
+**Missing pumping reports.** A right in force without a report for a year is missing, never zero. A reported zero is zero.
+
+**Filling in a missing report (ruled December 27).** The missing right is given its own mean over the five years before, from at least three of them, if the rights that did report hold at least 80% of the block's usual pumping. The year is labelled as filled in, and so is every reading that depends on it. It enters the fit of renewal, the resource debt and the projection. The share of missing reports is counted before scoring, and if it exceeds 2% of right-years the headline is reported as resting on incomplete records.
+
+**Why the fit as well (ruled December 27).** An earlier draft kept filled-in years out of the fit. One missing report then cost it the whole year. Where dry years lose more reports, inflow was read about 6% too high, and collapses were missed. On invented aquifers with gaps, the tracker's lead over the straight line was 0.014 under that rule and 0.025 under this one, against 0.032 with complete records.
+
+**Usual pumping (technical)** is the sum of each right's mean over the five calendar years before, from at least three of them, using only reports available at the cutoff. If a mean cannot be had or the sum is not positive, nothing is filled in. A filled-in report for the last year before a forecast is allowed by the same rule.
+
+**Why.** Once a year inside a resource debt episode is missing, the debt is unknown from then on, and every later forecast at that site is lost. On invented aquifers with 12 rights to a block, one missing report in 200 left 43% of forecasts if every report had to be present.
+
+Trials on invented aquifers, with no filling in, with a line of 95% and with the ruled line of 80%:
+
+| Reports missing | Januaries missing | Kept, none filled in | Kept, 95% line | Kept, 80% line | Tracker, 80% line | Straight line, same forecasts |
+|---|---|---|---|---|---|---|
+| 0.5% | 0% | 43% | 58% | 94% | 0.83 | 0.79 |
+| 2% | 2% | 11% | 19% | 74% | 0.83 | 0.81 |
+| 5% | 3% | 6% | 5% | 31% | 0.75 | 0.78 |
+
+**How this rule can still change.** Before any outcome is read, a script hides real reports at random, in clusters and in dry years, fills them in and compares. It shows the error that 95% of filled-in block totals stay within, as a share of usual pumping, for each of the three patterns. The largest decides, since the pattern of the real gaps is unknown. The limit for it is 38%, from trials on invented aquifers (`data/simulation/final_rules_v0_8_limit.json`). Up to that error, filling in raised the false-alarm rate by less than 1 in 100 and cost less than 2 more hits in 100 as the error grew, with 95% confidence, in all twenty kinds of trial. If the real figure exceeds the limit or cannot be computed, no year is filled in.
+
+Once outcomes have been read the rule stays, whatever the false alarms. Two things are reported beside the result: the whole test without filled-in years, and the false alarms at sites with and without them. A better rule suggested by those figures is tested on ground not yet read.
+
+**A missing January (technical).** A deficit is pumping less renewal and needs no level, but the capacity at a crossing does. A single January missing between two known ones is filled in by a straight line between them, for the ledger alone, if both were known at the cutoff. The same value is used for the capacity and for the unexplained change, so the identity holds exactly. Both years beside it stay out of the fit of renewal. The value never enters eligibility, the risk set, recovery, R5, a trend rival or an outcome, and a missing last January is never filled in. The estimate can move a reading: with a true level of 7 units above the floor, estimated as 10, and a resource debt of 9, the distance reads +1 in place of −2. The test without such years is reported beside the result.
+
+**After a gap (technical).** First entry, the fit of renewal, the resource debt and the risk set are judged separately. A later complete record or a physical recovery does not repair an unknown resource debt.
+
+**Versions.** One dated download of each source is fixed by its fingerprint at stage 2 and used throughout. Dated copies of the pumping data are used for the years they cover (ruled).
+
+**Permission.** Bulk use of the water-level database waits on the Geological Survey's answer about its copyright notice. No bulk file is read before then.
+
+# 4. Rules that turn the calibration into figures
+
+## 4.1 The floor (ruled)
+
+Design, ruling 2, with its three reasons for return and its switching rule. Each group of need has its own standard and its own floor (ruled December 29, `well_annex_groups_by_need.md`), and "the floor" below means that of the site's group. The code fixes the details: whole ties are kept together at the quarter with the greatest thickness, the floor is an observed thickness and never interpolated, and townships are dealt into ten rounds by a seeded order of their names. In each round the band of 15 feet is drawn around the floor learned from the other nine tenths. Both methods do badly, and the choice returns for ruling, if neither makes fewer errors in the band than calling every well there able or every well unable, whichever errs less. (Technical.)
+
+Small pumps lower the reported yield of wells whose ground is good. They add errors to both methods, though not necessarily equally,.
+
+## 4.2 Block radius (technical)
+
+- **Candidates:** 1, 1.5, 2, 3 and 4 miles.
+- **Measure:** how well a block's own pumping explains its own yearly change in level. For each candidate, each well and each year up to January 1998, the predicted change is the pumping term of the design's balance, −Q/(S·A), with S from the site's rock layers. Well means and the means of each climate division in each year are removed jointly from both the predicted and the observed changes. The same well-years are used for every candidate. The error is the mean squared difference.
+- **Choice:** the smallest radius whose error exceeds the lowest by no more than one standard error of their paired difference, from resampling squares 16 miles a side. The smallest is preferred because it overlaps least with its neighbours.
+- **If no candidate does better than predicting no difference,** two miles is kept, and this is reported.
+- **Order.** The radius is chosen with filled-in reports, and the check of section 3 is then run at that radius. If filling in is refused, the radius is chosen again from complete years alone.
+- **Why the coefficient is held at −1/S.** A fitted coefficient was tried beside it on made-up wells. With pumping that rises in dry years, the fitted version chose too large a block in 47 of 50 trials with a true radius of 1.5 miles and the ground's yield estimated 40% low or correctly, because a wider circle picks up regional weather. The fixed version chose the true radius in all 50. Its weak case is a site estimate 60% too high with a true radius of 3 miles (13 of 25 right). The fitted version is reported beside it.
+
+## 4.3 The distance over which wells move together (technical)
+
+- **Data:** yearly January changes at all wells with usable records, from January 1990 to January 1998. A pair needs five common years.
+- **Bands, in miles:** 0–2, 2–4, 4–6, 6–10, 10–15, 15–20, 20–30, 30–50, each including its lower edge.
+- **Measure:** the pooled correlation of yearly changes in each band, before and after subtracting the mean of all wells of the same year. The first shows movement shared at every distance, the second shows local movement. The variogram is reported beside them. The subtraction makes independent wells look very slightly opposed, by −1/(N − 1), which is negligible for hundreds of wells.
+- **Interval:** pairs are assigned to squares 25 miles a side by their midpoints, and whole squares are resampled. It is approximate, since pairs can share a well.
+- **The range:** the lower edge of the first band whose own upper 95% bound, and that of every later band, is below 0.10, on the correlations after the yearly mean is removed. An empty band does not qualify.
+- **If no such band exists,** the range is recorded as not established, and 50 miles is used for the computation.
+- **Tested on made-up wells.** Where correlation truly falls below 0.10 at 7 miles, this rule gave 6 to 10. An interval that merely includes zero, the rule of draft 1, gave 10 to 20, and 50 where the truth was 20.
+
+## 4.4 How far a neighbouring log may be (technical)
+
+- **Rule:** the distance is chosen by trying the actual procedure. Each log is predicted from the mean of the nearest five logs, in the design's order of sources, in ten rounds that leave out whole townships. For each candidate distance, every log nearer than that is hidden first, so the error is that of a site whose nearest log is that far away. It is divided by the error of the mean of the training logs, and the ratios are smoothed so that they never fall as the distance grows. The distance is the greatest at which the smoothed ratio is below one. A site uses its nearest five logs if the nearest lies within it. If no ratio is below one, the regional mean is used everywhere.
+- **Candidates:** 0, half-mile steps up to 6 miles, then one mile up to 20.
+- **Why this rule (December 29).** Draft 4 took the greatest distance up to which every candidate, starting from the nearest, did better than the mean. On made-up ground it was unstable: where logs helped to about 9 miles it gave 0 in some trials and 20 in others, because a few near tests could stop it at once, and near logs could carry far ones. The new rule gave 5 to 13 miles there, and its error was no larger than draft 4's at any distance tried (`data/simulation/protocol_trials/log_distance.txt`).
+- **Shown beside it:** 2γ(d) against σ², which is exact for one neighbour and not for an average of five.
+- **Stated error:** the error of the same procedure at the chosen distance. The uncertainty of the material values is drawn once for each material in each posterior draw and carried through the average, so that it is not counted twice.
+- **No log within the distance:** the regional mean is used, with the regional spread as its error, and the number of such sites is reported. It supplies a specific yield and no layers.
+- **Sites without a usable log (ruled December 27).** If individual floors lead, a site needs layers of its own or from a log within the distance above. Where neighbours' logs are used, the floor is worked out for each and averaged. A site with neither is left out, and the number is reported. Giving it the shared floor would use the method that had just proved less accurate, and mix two meanings of collapse. A second run with the shared floor at those sites is reported beside the result.
+- **Fixed layers.** S is averaged over the soaked interval at the site's first eligible January and keeps that value for the whole history, since the balance assumes one S.
+- **Caliche and cemented ground.** Johnson's summary table has no value for them. Values assigned in the California studies he quotes are 5 and 10% for caliche, and 5 to 18% for cemented sand and gravel. Their averages, 7.5% and 10.5%, are used with those ranges, and filling in from the known layers is a sensitivity run. They are values assigned elsewhere, not measured in Kansas.
+
+## 4.5 The size of pumping corrections, and the disturbed rerun
+
+- **Measure (technical).** The union of all right-years in the dated copies is taken, with each right's status, so that a late report is told apart from a right not in force. Each right-year is counted once, earliest copy against latest, by the age of the report. Recorded, pooled: how often a figure changed, the ratio r of late to early with its direction, and the transitions between an amount, a zero and a missing report.
+- **Fallback (ruled):** the frozen annual reports. If neither is possible, no headline rests on corrected years.
+- **Limit, stated with the result:** the copies cover recent years only, and the size of corrections before them is assumed to be the same.
+- **Rerun (technical form of a ruled safeguard).** Every right-year known only in its corrected form is disturbed once in each rerun, before blocks, filling in, fits, eligibility and scores are recomputed. The aim is to go back from the corrected figure to what was known at the time.
+  - **A changed amount** is divided by r², which doubles the correction on the logarithmic scale. Example: a figure corrected from 100 to 110 has r = 1.10, and 110 becomes 90.9. The measured share of unchanged figures (r = 1) is kept.
+  - **A change of state** is a move between an amount, a zero and a missing report. Two donors are drawn from rights in the dated copies whose later state is the same. If the first shows a change of state it is applied, and otherwise the second. A change found in 10% of reports then occurs in 19%, close to twice as often and never above certainty. Where a zero or a missing report becomes an amount, the donor's own earlier amount is used, scaled to the usual pumping of the two rights.
+  - **Donors give their whole history,** so that errors that persist in one right persist in the rerun. Where the copies are too few for that, years are drawn separately, and a second run uses one donor year for all years of a right.
+- **Condition for this check and the bedrock check.** In each of 500 reruns, the tracker's lead over R7 and over R7L is computed on the forecasts both can score. A lead that is undefined is set to −2 for a lower median and +2 for an upper one. The check is passed if both lower medians are above zero. It fires if either upper median is zero or less. Otherwise it is unevaluable. Leads over the other comparators are reported.
+
+## 4.6 Resampling units (technical)
+
+- **Squares.** The aquifer is divided into squares in one named projection, UTM zone 14 north (NAD 83), with its own origin, lower edges included. Every distance uses the same projection. Each site belongs to one square with its whole history. The side is twice the range of section 4.3 or four times the radius, whichever is greater, and never more than 36 miles.
+- **Why a limit.** An unbounded side could leave too few squares for any verdict: a range of 50 miles would give squares of 100. On made-up sites over 150 by 200 miles, squares of 24 to 36 miles did about as well as any size. If the limit applies, the interval is labelled as possibly too narrow.
+- **Resampling:** 10,000 resamples of whole squares, as many as are occupied, the same draws for every predictor, 95% percentile interval, generator PCG64, seed 20261218. A resample without a collapse or without a quiet case takes J = 0 for every predictor and is counted.
+- **Four grids.** The procedure is repeated with the grid shifted by half a side east, north and both. The interval used is the envelope: the lowest of the four lower ends and the highest of the four upper ends. On made-up sites it held the true lead in 90 to 97% of trials for squares of 24 to 36 miles, against 86 to 95% for one grid. It remains an approximate interval.
+- **Reported:** the squares occupied, those holding collapses, and the resamples without a collapse. With fewer than 20 occupied squares in any grid, the interval checks are unevaluable.
+
+# 5. What a forecast may know
+
+**Ruled.** The cutoff is December 31 of the forecast year. Pumping uses the dated copy where one exists and otherwise the corrected figure, under the label, the safeguard and the no-estimate rule of the design's section 4.6.
+
+**Bedrock (ruled December 27).** The design admits a forecast to the headline only if every input other than pumping is in the version available at the time, and it also fixes one dated version of the Geological Survey's bedrock surface for use throughout. Taken together, the two rules would have left no forecast in the headline. The fixed version is therefore allowed in the headline, under a label and a check.
+
+- **Label.** Thickness is computed from a bedrock surface of a stated later date. The result is never described as a forecast made only from what was known at the time.
+- **Why it is allowed.** The tracker, R7, R7L and the outcome all read the same thickness from it, so none has access to a revision the others lack. They may still respond to it differently, which the check measures. Corrected pumping is different, because only the tracker reads pumping.
+- **Check, binding.** The test is rerun 500 times with each site's bedrock disturbed at random and held at that value for all its years. What is drawn, with its sign, is the height of the rock in a log less its height on the map, and it is added to the map. If the log finds rock 2 feet higher than the map, the water is 2 feet thinner. If those logs helped to build the surface, the error is labelled as probably too small. Thickness, layers, forecasts, risk set, collapses and events are all recomputed, and so are specific yield and an individual floor, which depend on the layers. The shared floor, the learned coefficients, the radius and the other calibrated settings stay fixed. A site whose floor or specific yield can no longer be computed is unscored in that rerun and counted. The same disturbed bedrock goes to the tracker, to both rivals and to the outcome. The condition is that of section 4.5. The share of reruns in which the tracker leads is reported, with the number of collapses and events in each. (Technical form of the ruling.)
+- **Second run, reported beside it:** the disturbance shared by all sites of one square of the unshifted grid, since errors in a map are shared by neighbours. (Technical.)
+- **Rejected:** keeping the rule unchanged, which leaves no headline on past years; and using the bedrock known in each year, which makes a site's thickness jump when the map changes although no water moved.
+
+**Site locations and accuracy codes (ruled December 27).** The later version is allowed under the same label. They describe the well and hold nothing about its future. Where dated copies exist, the number of sites whose entry changed is reported.
+
+**What counts as known at the time (technical).** A dated copy of the pumping data is historical for a forecast only if it had been made by that forecast's cutoff. The latest such copy is used. A later copy that contains an earlier year does not count.
+
+**Drillers' logs (ruled December 27).** Specific yield is read from rock layers, and only the tracker uses it, so the exception for bedrock does not carry over. A forecast uses only logs of wells drilled before it. The Survey's later translation of drillers' words into materials is allowed under a label, because it sorts words that already existed and adds no fact from the future. Early forecasts therefore rest on fewer logs, and the number of sites that rely on neighbours or on the regional mean is reported for each year. A second run with every log, whatever its date, is reported beside the result and does not decide.
+
+**One floor for each site (technical).** Where individual floors lead, a site's floor is worked out once, from the layers available when it first becomes available, and is kept for every forecast, rival, outcome and event. Without this, a log drilled later could turn a January above the floor into one below it. A site enters only once its floor exists.
+
+**Strictly historical** is said only of a forecast for which every input was in the version available at its cutoff. Forecasts from dated pumping and from corrected pumping are reported apart, and both carry the labels of any later version they use.
+
+# 6. Collapses and separate events
+
+**Collapse (ruled).** Two consecutive Januaries at or below the floor, dated to the first. The risk set, first dip, recovery and dropped wells follow the design's section 4.8.
+
+**What counts as a separate event (ruled December 27): drought as trigger or as cause.** A drought can trigger a collapse without being its primary cause, because the weakness came first.
+
+- **Unit.** What is counted is a confirmed collapse, named by its site and first January. It counts once, however many forecasts warned of it. A second collapse after a confirmed recovery is another one. A collapse counts only if at least one scored forecast had it in its horizon.
+- **Drought collapse.** A drought's last year is its last dry year. A site's division comes from the published boundary file; on a line, the division with the lower number. A collapse belongs to a drought of its climate division if it is dated to a January from the one after the drought's first year to the one after its last. Rainfall gives twelve such droughts across the five divisions from 1998 on.
+- **Already on course.** A site was on course for the floor if a straight line through the five Januaries up to and including that of the drought's first year, by the median-slope method of R7L, reaches the floor within five years. At least three of the five are required, that of the drought's first year among them, and no later reading is used. Such a site is counted by its own decline.
+- **Not on course.** All other sites that collapsed in the same drought of the same division form one event. A site whose earlier course cannot be read joins them.
+- **Neighbours.** Sites counted by their own decline, and sites that collapsed outside any drought, form a second class, never joined to a drought's event. Within it they are joined when they lie within the range of section 4.3 and within two years of each other. Joining passes along a chain: if A joins B and B joins C, all three are one event, however far A lies from C. This is a cautious way of counting and no finding of a shared cause.
+- **Beside the ruled count:** the strictest count, which keeps every link of the ruled count and also joins all collapses of the same drought and division; and the largest, in which neighbours are not joined and only the sites of the drought rule are. The ruled count must meet the minimum of 20. This replaces the design's section 4.9, which asked it of the smallest number.
+- **Blind to the tracker.** The rule uses levels and rainfall only, never either predictor's flags.
+
+**Survivors.** The purpose of the drought analysis is to find what separates sites that survive a drought from sites that do not. Every scored site in a drought is therefore kept, survivors and collapses alike. For each drought, the hit rate, the false-alarm rate and J are reported for every forecast made in its division during the drought, including those for sites that then collapsed, and the tracker's lead is reported with each drought left out in turn. H8 tests the reasons: margin, earlier path and what weakened the site. Few droughts exist, so H8 stays exploratory in strength.
+
+# 7. Go-ahead (ruled)
+
+**What is counted.** To match the simulation, which lets a site collapse once:
+
+- distinct sites with a scored forecast;
+- distinct sites with at least one collapse that counts, by their first one;
+- the events that contain those first collapses;
+- the share of scored forecasts, not of sites, that are changing (design, section 4.10).
+
+Repeated collapses, the share of changing forecasts before collapses and in quiet cases, unknown and inactive forecasts, and the forecasts lost for each reason are reported beside them, all without any flag.
+
+**The requirement.** The counts must meet a combination in `data/simulation/well_site_count.json` at the run shares on both sides of the share found, or at the one share if it falls exactly on it, with at least 20 separate events. The run shares go from 5 to 50%, and nothing is read outside them. If forecasts of unknown status could move the share into another step, that step must be met too.
+
+For about 1,000 sites this means 40 to 80 collapses, depending on the share. Meeting it gives at least an 80% chance of scoring above the stronger rival under the assumptions of the simulation: a lead of 0.04 at changing and 0.02 at steady forecasts, and an equal share of changing forecasts before collapses and in quiet cases. The chance that the interval of the lead also lies wholly above zero is then only about 15 to 17%. This is stated whenever the result is discussed. A second simulation used the tracker's own forecasts under the final rules, with gaps in the records (`data/simulation/final_rules_v0_8.json`): at 1,000 sites the chance of scoring above both rivals was 86% with 80 collapses and 78% with 40, and the chance that both leads also clear their margin of error was 18% and 13%. This gate alone decides whether scoring goes ahead; the two older gates of the design are reported beside it.
+
+If the counts fall short, the finding is that Kansas cannot tell the forecasters apart. Texas is added or the test moves.
+
+# 8. The verdict
+
+**Scores.** Hit rate S, false-alarm rate F, and J = S − F, over scored site-years with a known outcome. Each comparator is scored against the tracker on the site-years where both can run.
+
+| **Check** | **Fires if** | **Standing** |
+|---|---|---|
+| Go-ahead | Read first, and never a failure: section 7 | Ruled |
+| R1 | The lower bound of J's 95% interval is 0 or below | Ruled |
+| R2 | S is below 0.50 | Ruled |
+| R3 | F is above 0.30 | Ruled |
+| R4, critical slowing down in pumping | Its J equals or beats the tracker's | Ruled |
+| R5, depletion among the other sites of the district | Its J equals or beats the tracker's | Ruled |
+| R6, where the official record is silent | The lower bound of J's interval there is 0 or below; unevaluable with fewer than ten collapses | Ruled |
+| R7, constant yearly percentage | Its J equals or beats the tracker's | Ruled, binding |
+| R7L, straight line | Its J equals or beats the tracker's | Ruled, binding |
+| Pumping safeguard | Section 4.5 | Ruled |
+| Bedrock check | Section 5 | Ruled |
+
+The verdict is read in this order:
+
+1. **Not enough evidence:** any part of the go-ahead of section 7 is not met or cannot be read. Nothing is scored. This is a finding about the records and no failure.
+2. **Fail:** any check that can be evaluated fires. The check is named.
+3. **Incomplete:** nothing fires, but a check could not be evaluated.
+4. **Pass:** every check was evaluated and none fired.
+
+**When a check cannot be evaluated (technical).** A comparison needs at least one collapse and one quiet case among the forecasts both can score. Without them it is neither a win nor a tie. The same holds for R1 to R3 on the tracker's own scored forecasts. R6 also needs ten distinct collapses.
+
+**R5's reference sites (technical).** The share of depleted sites in a district counts every other site with a floor and a current January, including those already below the floor. If only sites open to scoring were counted, all of them would stand above the floor, R5 could never flag, and the tracker would beat it by default. The regions are the five districts and the area outside them. Regions with fewer than three other sites are pooled by adding up their sites, so that one depleted site of two and none of two make one in four. R5 flags if the region's share is above that of all other reference sites. If fewer than three remain after pooling, it is unevaluable.
+
+**Wording (ruled for every tracker).** “Scored above” is used with the lead and its interval. “Outperformed” is used only if the interval lies wholly above zero. “Robust” is used only if the verdict survives every admissible outcome for wells that vanished.
+
+**Reported beside the verdict, without deciding it:** strictly historical and corrected years separately; the floor at one-third and two-thirds of P, less 10 and plus 10 feet, at 295 gallons a minute, and at the official 30 feet; shared and individual floors; the 1984 map of specific yield; R7b, the margin-only version and the windfall diagnostic; dry, wet and ordinary periods; changing and steady sites; years before 1990; flagged readings removed.
+
+# 9. The meta layer
+
+The headline does not read the meta layer. H2, H3 and H9 do.
+
+**Messengers (ruled December 27).**
+
+| **Messenger** | **Source** | **Standing** |
+|---|---|---|
+| Geological Survey, pumping that would hold levels steady | Dated reports, 2018 and 2023 | Read by district; built from the same records as the tracker, so never independent confirmation |
+| Geological Survey, usable-lifetime maps | Every dated edition that can be recovered. Posted: maps of data periods 1996–2000, 2000–2005 and 1996–2006 | Read by script. Publication dates to confirm before use, since an edition speaks only after it was published; the years 2000, 2005 and 2007 of the design may be data years |
+| The five groundwater management district boards | Dated management programmes, and board minutes where posted, read board by board | District 5: programmes of 1976, 1979, 1988, 2018 and 2025 posted. Districts 1 to 4: only the current one posted. Minutes: district 3 from 2012, district 2 from 2016, districts 1 and 4 from about 2023. The rest is a gap of kind 1, to be requested |
+| Voluntary conservation plans | Filed plans, since 2015 | Read plan by plan, where one exists |
+| Voices that put continued pumping first | Dated positions of organizations in public hearing records | One record found with its speakers sorted (Sheridan 6, 2012); it holds no organization opposed. The state's files could not be opened. Unmeasured for now, kind 1, to be requested |
+
+- **Dates.** An edition or programme speaks only for years after its publication, until the next one replaces it.
+- **At least two messengers that serve different values** must speak in the same area and year before a split can be reported. Where only one speaks, the reading is labelled partial.
+- **What is registered for each messenger is the value it serves,** read from dated commitments. Its alignment is stated only together with the regime it presupposes, and no regime is assumed.
+
+**Reading commitments from text (technical).** Two separate agents each read every document without seeing the other's reading, any outcome, or any flag. The unit is one dated commitment by one body for one area and proposal, so a document may hold several. Proposals are told apart from adopted measures. Each commitment receives one of five codes: a binding reduction is proposed or adopted; a numerical goal without a binding limit; voluntary measures alone; present use is defended or a reduction opposed; no commitment. The code rests on a quoted passage with its page. Disagreements are reported with their number and settled by a third reader. Private names are dropped.
+
+# 10. Secondary hypotheses
+
+H2 to H9 and the reciprocal comparison group stand as in the design's section 5. Each has its own data gate, and none can rescue or overturn the headline. H9's scope stays open until the Division of Water Resources says whether earlier authorized quantities can be had: at every site if they can, and otherwise only where dated public orders set the limits.
+
+The annexes are written: `well_annex_limit_response.md` (H2), `well_annex_advice_and_limits.md` (H3), `well_annex_active_on_paper.md` (H4), `well_annex_near_the_floor.md` (H5), `well_annex_forward_test.md` (H6), `well_annex_binding_limits.md` (H7), `well_annex_drought_survival.md` (H8), `well_annex_lasting_cuts.md` (H9) and `well_annex_reciprocal_group.md`. Each secondary test needs its own annex, which fixes its population, thresholds, estimators and what counts for and against it. An annex is frozen before stage 3. A hypothesis without one by then is not registered, and any later analysis of it is labelled exploratory.
+
+R6 is read from a dated list of official instruments with their areas and terms. A record that cannot be found is no evidence of silence, and such a site-year is left out of R6.
+
+The shares of resource debt by layer are shares of the deficits accrued. Repayments and the net resource debt are shown beside them, since assigning repayments to a layer would need a rule of its own.
+
+# 11. Blindness and departures
+
+- The rules of `CLAUDE.md` hold until scoring is complete. Every exposure is entered in `exposure_record.md`.
+- Scripts print pooled figures and counts. A cell with fewer than 20 wells is reported as a count alone.
+- Each script is tested on made-up files of the same layout before it reads a real one. A failure on a real file is repaired only for reading and format, with the change recorded.
+- A return named in section 2 may lead to a new, numbered registration as long as no outcome has been read. The earlier one is kept, with the reason.
+- Once stage 3 has begun, nothing changes in the headline. If a defect stops the computation, the result is suspended and the defect reported.
+
+# 12. To settle before registration
+
+| **Item** | **Standing** |
+|---|---|
+| A. Bedrock, site locations and accuracy codes in the headline | Ruled December 27 |
+| B. What counts as a separate event | Ruled December 27 |
+| C. Messengers and map editions | Ruled December 27; the search for the boards' older programmes and for hearing records is under way |
+| Rules marked technical | Reviewed December 27; corrected here after tests on made-up wells |
+| D. Filling in a missing pumping report | Ruled December 27 |
+| E. Drillers' logs made after the forecast | Ruled December 27 |
+| F. A site without a usable log, if individual floors lead | Ruled December 27 |
+| Projection window | The last five calendar years, at least three of them known, as the simulation code has it. Pumping and renewal must both be known in those years. This replaces the drifts of the general specification's section 6 |
+| The limit for the error of filled-in reports (section 3) | Set at 38% from trials, December 27 |
+| A simulation with the final rules | Done December 27 (specification 0.8); the tracker scored above both rivals, and the go-ahead table stands |
+| Second review (December 27) | Its points are worked in here |
+| J. Filled-in years in the fit of renewal | Ruled December 27 |
+| Annex for H8, drought survival | Draft 3, `well_annex_drought_survival.md`, after two reviews; all rulings made (December 27 and 29); its trials are run again with the registered code before stage 3 |
+| Annexes for H2 to H7, H9 and the reciprocal group | First drafts December 29, all rulings made; technical review to come; their trials are run again with the registered code before stage 3 |
+| Sites grouped by need, each group with its own standard and floor | Ruled December 29 (`well_annex_groups_by_need.md`). The area watered in the first years is still to be found in the records. The calibration script and the final simulation use one floor and must be extended and run again before registration |
+| H9's scope | Waits on the Division of Water Resources |
+| Use of the water-level database | Waits on the Geological Survey |
+| Kansas State handbook C560 (0.25 inch a day, 589 gallons a minute on 125 acres; 0.30 to 0.32 inch on sandy soils) | Confirmed on the page image, December 27 |
+| Nebraska guide G1851: its rates are net, before losses in the sprinkler, and draft 22 of the design now says so | Numbers still to be seen on the page |
+| Johnson's table of specific yields (Water-Supply Paper 1662-D, pages D1 and D70) | Confirmed on the page image, December 27: all ten materials match, and so do the 24 entries of our file taken directly from it |
+| Corrected sentences of the design | Done, design draft 22 |
+| Code for sections 4.2 to 4.5, the check of section 3 and the error of the bedrock map | Written and tested on made-up files, December 29 (`src/calibration.py`, `src/calibration_checks.py`) |
+| Converters from the agencies' files to the tables that code reads | To write once the files' layouts are known |
+| Code for the disturbed reruns of 4.5 and 5 and for section 4.6 | To write with the scoring script |
+| Section 4.4, a new rule for the distance of a neighbouring log | Technical, December 29; awaits the second reviewer |
+
+# 13. Differences from the simulation
+
+| **Matter** | **Simulation 0.6** | **This protocol** |
+|---|---|---|
+| Collapses at a site | One at most | May recur; the go-ahead counts the first |
+| Forecast years | 18 for every site | Up to 23, with later entry and re-entry |
+| Least record for the fit | 10 balances, with 8 tried separately | 8 consecutive balances at entry |
+| Floor | 30 feet, for illustration | Measured; shared or individual |
+| Missing records | Dropped | Filled in by section 3 |
+| Units resampled | Clusters joined by an event | Squares, four grids |
+| Resamples | 1,000 | 10,000 |
+| Specific yield | One estimate per site, error 0.25 | From dated logs, with the materials' own ranges |
+| Level error | Known and equal | By accuracy code |
+| Kept the same | 500 draws, a flat prior on inflow, the grid of 20 values for yearly variation, the five-year projection | |
+
+**A formula in simulation 0.6, section 4.2,** gives the overall advantage from changing sites alone. With a lead at steady sites it is p₊·ΔTPR(changing) + (1 − p₊)·ΔTPR(steady) − p₋·ΔFPR(changing) − (1 − p₋)·ΔFPR(steady). With 10% of forecasts changing, a lead of 0.04 there and 0.02 elsewhere, the overall lead is 0.022. The go-ahead table counts wins from drawn flags and does not use the formula.

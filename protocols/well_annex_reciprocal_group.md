@@ -1,0 +1,63 @@
+# RICD-Well: annex for the reciprocal comparison group
+
+Draft 1, December 29, 2026. Not registered. It fixes the rules of the group before any outcome is read, and it never changes the headline. Where it is more exact than the design's section 5, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+
+# 1. The question and the prediction
+
+Some blocks pump while their own level and their neighbours' levels hold steady. Does steadiness shared with neighbours last longer than steadiness beside neighbours that are falling?
+
+**Prediction, registered before any outcome (ruled December 29).** Healthy wells in healthy groups are more likely to stay healthy than healthy wells in groups that mix healthy and unhealthy ones. Wells of one area are touched by many of the same variables, whoever pumps them, so a falling neighbour is *sometimes* an early warning of regional trouble. At other times the harm belongs to that well alone.
+
+# 2. Who is in the group
+
+- **Looks.** Five: January of 1998, 2003, 2008, 2013 and 2018. Each look classifies from the eight years up to it and is judged only on the years after it. (Technical. It widens the design's single early window, because an early warning can come in any year.)
+- **Healthy.** The median slope of the nine Januaries up to the look, at least seven of them known, is no lower than −0.25 feet a year: a loss of at most 2 feet in eight years. A rising level is healthy.
+- **Pumping.** Reported pumping is above zero in every known year of the eight, at least six of them known. Only its presence is read.
+- **Neighbours.** Every other network well within 10 miles whose slope can be read, at least three of them. Sites with fewer are counted and left out.
+- **Healthy group:** at least three quarters of the neighbours are healthy. **Mixed group:** fewer than that.
+- **Never read for membership:** the tracker's coverage, resource debt or flags, the size of pumping, or any later year (ruled December 24).
+- **Label.** Members are described as *compatible with reciprocity over the years read*, since water could still be drawn from beyond the neighbours observed.
+
+# 3. The test
+
+- **Like with like (directed December 29).** Pairs are formed only between blocks of the same use group: the same kind of use and, for irrigation, a similar area watered in the first years on record. The groups wait on the ruling for the main test and on a check of the use fields. The trials below do not include them yet.
+- **Pairs (ruled December 29).** At one look and in one climate division, each healthy well in a healthy group is paired with each healthy well in a mixed group whose own slope lies within 0.05 feet a year of its own.
+- **Later course.** The median slope of the Januaries from the year after the look to the ninth after it, at least five known. The January of the look is left out, so that one reading's error cannot enter both sides.
+- **Statistic.** The share of pairs in which the well of the healthy group had the higher later slope, a tie counting one half, over all looks.
+- **Interval.** Whole squares by the protocol's section 4.6, with a site's whole history kept together and pairs rebuilt in each resample.
+- **Least evidence.** 20 distinct wells on each side, three looks holding both, and 20 occupied squares in every grid. Below that the group is described and never tested.
+
+| **Verdict** | **When** |
+|---|---|
+| Supported | The least evidence is met and the lower end of the interval is above 0.5 |
+| Not yet known | Anything else |
+
+**Why no verdict of failure.** The prediction says *sometimes*. Where 3 wells in 10 sank for reasons of their own, regional trouble was real and the test still saw it in only 15% of trials, and in 1 to 8% where most decline had other causes. A share clearly below one half is reported as opposite to the prediction, with this caution: where neighbours were unrelated, luck shared in the early years alone produced it in up to 50% of trials.
+
+**Why pairs, and not the other blocks (ruled December 29).** The design compared the group with all other blocks. Most of those were already falling, and a well that has held steady for eight years is likelier to stay steady than one already sinking. On invented aquifers in which neighbours had no effect, that comparison still supported the hypothesis in 99% of trials. It is shown beside the test and decides nothing.
+
+# 4. What support would mean
+
+Three explanations fit a supported result: regional trouble that has not yet arrived, water drawn away by the neighbours, and places that are simply alike. The test does not tell them apart, and the wording is "compatible with". Two readings are shown beside it, without a verdict: the same test among pairs whose own pumping changed alike (within 10%), and whether the gap between the two kinds of well widens with the years.
+
+# 5. Other readings of the group
+
+- **The tracker's false alarms** among members, over forecasts whose outcome is known to be quiet, beside those of the mixed group and of R7L at the same forecasts. A forecast at the time of a look also reads the years that classified the well, so forecasts of the first five years after a look are shown apart.
+- **The three layers.** Where limits are known, the gap between limit and use, and whether the limit lies at or below the scientific advice, beside the mixed group. These wait on the records of H2 and H3.
+- **How much is pumped,** by thirds of the network's depth of pumping. A well that barely pumps is steady for that reason alone.
+
+# 6. Trials on invented aquifers
+
+A thousand sites under the real rainfall of the five divisions; 100 worlds in each row.
+
+| **World** | **Supported, one look** | **Supported, five looks** |
+|---|---|---|
+| Regional trouble is the main cause of decline | 45% | 74% |
+| Water moves between neighbours | 29% | 87% |
+| Regional trouble, and 3 wells in 10 sink for their own reasons | 5% | 15% |
+| Trouble spreads, but most decline has other causes | 3 to 7% | 1 to 8% |
+| The same trouble, with no link between neighbours | 0% | 0% |
+| No link, neighbouring places alike | 0% | 0% |
+| No link, neighbouring places very alike | 11% | 12% |
+
+With 600 sites the first two rows are 44% and 66% at five looks. Records are complete in these trials and every site pumps. They are run again with the registered code before stage 3.

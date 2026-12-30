@@ -1,0 +1,8 @@
+python src/protocol_trials/reciprocal_main_cause.py
+world, N | one look: wells, share, yes, opposite | five looks: wells, share, yes, opposite
+regional trouble is main cause    600   247.78    0.64    0.26    0.00  427.55    0.59    0.44    0.00
+regional trouble is main cause   1000   551.29    0.64    0.45    0.00  763.44    0.58    0.74    0.00
+regional, plus 3 in 10 own        600   201.68    0.53    0.02    0.00  251.88    0.52    0.02    0.00
+regional, plus 3 in 10 own       1000   361.54    0.53    0.05    0.00  437.36    0.53    0.15    0.00
+same, neighbours unlinked         600   220.15    0.47    0.01    0.05  402.72    0.48    0.00    0.04
+same, neighbours unlinked        1000   520.35    0.47    0.00    0.03  738.08    0.48    0.00    0.08

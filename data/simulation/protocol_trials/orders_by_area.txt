@@ -1,0 +1,14 @@
+python src/protocol_trials/orders_by_area.py
+areas enforced, paper-only | worlds: shrinks against areas without order, shrinks more than paper-only
+yearly drift 0.03 1 0 0.99 nan | 0.99 nan | 0.06 nan
+yearly drift 0.03 2 0 1.00 nan | 1.00 nan | 0.04 nan
+yearly drift 0.03 4 0 1.00 nan | 1.00 nan | 0.03 nan
+yearly drift 0.03 3 1 1.00 0.95 | 1.00 0.02 | 0.04 0.02
+yearly drift 0.03 4 3 1.00 1.00 | 1.00 0.03 | 0.04 0.03
+yearly drift 0.03 8 8 1.00 1.00 | 1.00 0.01 | 0.04 0.01
+yearly drift 0.06 1 0 0.66 nan | 0.66 nan | 0.09 nan
+yearly drift 0.06 2 0 0.86 nan | 0.86 nan | 0.02 nan
+yearly drift 0.06 4 0 0.98 nan | 0.98 nan | 0.04 nan
+yearly drift 0.06 3 1 0.95 0.52 | 0.95 0.06 | 0.04 0.06
+yearly drift 0.06 4 3 0.98 0.81 | 0.98 0.03 | 0.02 0.03
+yearly drift 0.06 8 8 1.00 0.99 | 1.00 0.03 | 0.04 0.03

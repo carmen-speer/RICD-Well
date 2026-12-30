@@ -1,0 +1,9 @@
+python src/protocol_trials/need_groups.py
+rule | all sites wrong, 60, 125, 250 acres wrong | lost sites found
+one standard for all           [0.1  0.13 0.07 0.2  0.88]
+by need, all drillers wells    [0.07 0.04 0.07 0.1  0.92]
+by need, own drillers wells    [0.07 0.05 0.07 0.09 0.92]
+need re-read each year         [0.13 0.05 0.13 0.24 0.78]
+true typical floors 60,125,250: [34.6, 50.0, 70.7]
+floors, all wells    [34.7 50.  72.9] +- [1.3 2.2 6.8]
+floors, own wells    [34.7 49.7 71. ] +- [3.1 2.5 4.8]
