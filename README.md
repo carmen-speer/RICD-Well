@@ -21,6 +21,7 @@ Well carries RICD's main prediction test: can the theory's point of no return fo
 - **It led across very different aquifers.** It scored above the percentage trend in all 25 kinds and above the straight line in 23.
 - **It held up under harder conditions.** Pooled over all kinds, it led both rivals in each of 13 settings, including noisier levels, stronger swings in rainfall and poorer knowledge of the ground.
 - **It holds up when records have gaps.** With missing pumping reports, missing Januaries, late starts and few early drilling logs, on new invented aquifers, the tracker scored 0.84, the straight line 0.81 and the percentage trend 0.74.
+- **It leads for small, usual and large wells alike.** With each well judged by its own full job, on new aquifers with gaps in the records, the tracker scored 0.83, the straight line 0.81 and the percentage trend 0.73, and it led in all three groups of need ([results](data/simulation/final_rules_v0_9.json)).
 - **It led most where good luck hides a problem.** When extra water flowed in for a few years and then stopped, the tracker scored 0.84 and the straight line 0.68. A trend sees the level holding. The tracker also sees how much is being pumped.
 - **The straight line led in two kinds:** where inflow drops for good, and where a growing share of pumping goes unreported.
 
@@ -30,9 +31,9 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
 
 ## Where the project stands
 
-**Status (December 29, 2026):** every hypothesis now has its rules, written before any outcome is read. The registration protocol is in its sixth draft, after two technical reviews and a full simulation ([`protocols/well_registration_protocol_draft_6.md`](protocols/well_registration_protocol_draft_6.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
+**Status (December 29, 2026):** every hypothesis now has its rules, written before any outcome is read. The registration protocol is in its seventh draft, after two technical reviews and a full simulation ([`protocols/well_registration_protocol_draft_7.md`](protocols/well_registration_protocol_draft_7.md)). No water level, pumping amount or well yield has been seen by anyone deciding the design.
 
-- **Design:** the 24th draft, with the reason for every choice ([`protocols/well_design_draft_24.md`](protocols/well_design_draft_24.md)).
+- **Design:** the 25th draft, with the reason for every choice ([`protocols/well_design_draft_25.md`](protocols/well_design_draft_25.md)).
 - **Rules tested before use:** the ways of choosing the size of a site, of handling missing reports and of measuring error were tried on made-up wells first ([`data/simulation/protocol_trials/`](data/simulation/protocol_trials/)).
 - **Settings from measurement:** the scripts that turn real measurements into the test's settings are written, and they find the true answers on made-up files ([`src/calibration.py`](src/calibration.py)).
 - **What counts as collapse:** a site has collapsed when its water stays, two Januaries in a row, at or below the depth its well needs to do its full job. For the usual Kansas well, that job is to water a full circle of about 125 acres. The script that measures this depth from drillers' reports, for each group of need, is built and tested on made-up wells ([`src/measured_floor.py`](src/measured_floor.py)).
@@ -49,7 +50,7 @@ Output: [`data/simulation/`](data/simulation/). Earlier, smaller trials: [`repor
   - how do legal limits compare with the scientific advice? This one is described, from the few dated editions there are. ([rules](protocols/well_annex_advice_and_limits.md))
   - do forecasts frozen before the new limits of 2028 come true by 2033? ([rules](protocols/well_annex_forward_test.md))
 
-**What runs next:** the simulation is run once more with wells grouped by need ([specification](protocols/well_simulation_specification_v0_9.md)); the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
+**What runs next:** the rules of the other hypotheses are reviewed; the protocol is registered; then a script measures the floor and the other settings the rules call for; then the sites, collapses and separate events are counted; then the forecasts are scored, once.
 
 ## How Well relates to RICD
 

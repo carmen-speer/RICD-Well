@@ -100,7 +100,17 @@ def floors_recovered():
     m=np.mean(got,0); assert (np.abs(m-[34.6,50,70.7])<[2,2,4]).all(),m
     print("     mean floors",np.round(m,1),"true 34.6, 50, 70.7")
 
-CHECKS=(one_floor,group_alone,other_route,failing_wells,needs_drawn,joined,chain,need_by_hand,floors_recovered)
+def calculated():
+    """The largest group's floor reached from the two smaller ones: by hand, and on made-up wells (true 70.7 feet)."""
+    assert abs(F.scaled_floor(20,20*(125/60)**.5)-20*(250/60)**.5)<1e-9 and abs(F.scaled_floor(30,62.5)-125)<1e-9 and np.isnan(F.scaled_floor(50,40))
+    got=[]; held=[]
+    for s in range(30):
+        g=np.random.default_rng([s,6]); n=3000; T=g.uniform(15,180,n); acres=g.choice([60,125,250],n,p=[.2,.65,.15])
+        Y=np.minimum(590/50**2*np.exp(.35*g.standard_normal(n))*T**2,F.standard(acres)*np.exp(.15*g.standard_normal(n)+.15))
+        c=F.calculated_floor(dict(T=T,gpm=Y,town=g.integers(0,300,n).astype(str).astype(object)),60); got.append(c["floor_feet"]); held.append(c["interval_feet"][0]<=70.7<=c["interval_feet"][1])
+    print(f"     calculated floor {np.mean(got):.1f} feet, spread {np.std(got):.1f}; interval held the truth in {np.mean(held):.0%}"); assert abs(np.mean(got)-70.7)<4,np.mean(got)
+
+CHECKS=(one_floor,group_alone,other_route,failing_wells,needs_drawn,joined,chain,need_by_hand,floors_recovered,calculated)
 
 # ------------------------------------------------ known errors, one at a time
 def swap(where,name,new): return where,name,new
@@ -117,6 +127,7 @@ def errors():
     yield "largest group left in",(R,"by_need",lambda C,h,n:by(C,h,np.minimum(n,1))),joined
     yield "need read again in later years",(F,"first_need",lambda a,w=1.:np.array([x[np.isfinite(x)][-1] if np.isfinite(x).any() else np.nan for x in np.asarray(a,float)/np.asarray(w,float)])),need_by_hand
     yield "wells of a block not counted",(F,"first_need",lambda a,w=1.:first(a)),need_by_hand
+    yield "calculated floor growing in step with the acres",(F,"scaled_floor",lambda s,m:2*m),calculated
     yield "one standard for every group",(F,"standard",lambda a:590.+0*np.asarray(a)),floors_recovered
 
 def main():

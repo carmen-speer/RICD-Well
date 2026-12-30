@@ -45,4 +45,8 @@ All aquifers are new: repeats 300 onward, where earlier runs used 0 to 239. F1, 
 
 # 6. Code
 
-`src/final_rules.py` and `src/measured_floor.py`, Python 3 with numpy, on the functions of `src/well_model.py` and `src/well_worlds.py`. `src/need_groups_checks.py` holds nine checks and eleven known errors, each of which must be caught. The run starts only if they pass.
+`src/final_rules.py` and `src/measured_floor.py`, Python 3 with numpy, on the functions of `src/well_model.py` and `src/well_worlds.py`. `src/need_groups_checks.py` holds the checks and the known errors, each of which must be caught. The run starts only if they pass.
+
+# 7. Added after the run
+
+**Results and ruling (December 29).** The ruling was made before the results were read: sites above 180 acres are left out of the headline if their floor is not supported. Both sets reached 80% at 80 collapses (86% with the largest group, 83% without it), so the go-ahead table stands. The limit F1 came to 40%, and 38% stays.

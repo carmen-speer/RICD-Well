@@ -1,6 +1,6 @@
 """The measured floor H*, from drillers' reports, for each group of need. Pooled results only.
 
-Design draft 24, ruling 2, and well_annex_groups_by_need.md. Sites are grouped by the acres a
+Design draft 25, ruling 2, and well_annex_groups_by_need.md. Sites are grouped by the acres a
 well serves in its first years; each group has its own standard, at the same rate for each acre,
 and its own floor, found on the same drillers' wells. A well is able if its reported yield
 reaches the standard.
@@ -174,6 +174,21 @@ def fit(d,gpm,resamples=RESAMPLES,line=1/2):
     return dict(standard_gpm=round(gpm,1),floor_feet=round(H),interval_feet=[round(lo),round(hi)],share_able_over_thick_aquifer=round(P,3),
                 wells=len(able),able=int(able.sum()),townships=len(towns),supported=not stops,reasons_not_supported=stops)
 
+def scaled_floor(small,middle):
+    """The floor for 250 acres on the curve F = c * acres^b through the floors for 60 and 125."""
+    a,m,l=GROUPS.values()
+    if not 0<small<middle: return float("nan")
+    return middle*(l/m)**(np.log(middle/small)/np.log(m/a))
+
+def calculated_floor(d,resamples=RESAMPLES):
+    """For the run beside the main result when the largest group's own floor is not supported
+    (ruled December 29). Each resample of townships gives both floors, and so one calculated floor."""
+    able=[(d["gpm"]>=standard(a)).astype(float) for a in list(GROUPS.values())[:2]]
+    value=lambda w:scaled_floor(*(floor(d["T"],x,w)[0] for x in able)); towns,at=np.unique(d["town"].astype(str),return_inverse=True)
+    H=value(np.ones(len(at))); r=np.random.default_rng([SEED,250]); draws=np.array([value(k[at].astype(float)) for k in r.multinomial(len(towns),np.full(len(towns),1/len(towns)),size=resamples)])
+    if not np.isfinite(H): return dict(floor_feet=None,reason="the floor for 60 acres is not below that for 125")
+    lo,hi=np.nanpercentile(draws,[2.5,97.5]); return dict(floor_feet=round(H),interval_feet=[round(lo),round(hi)],resamples_without_a_value=round(float(np.isnan(draws).mean()),3))
+
 def bands(d,gpm):
     out=[]
     for a in range(0,int(d["T"].max())+1,BAND):
@@ -197,7 +212,7 @@ def analyse(wells,logs,boundary,network,resamples=RESAMPLES):
     results={group:{f"{name} job, {line} of the plateau":fit(d,share*standard(a),resamples,LINES[line])
              for name,share in (("full",1.),("half",.5)) for line in LINES} for group,a in GROUPS.items()}
     floors={g:dict(acres=GROUPS[g],**r[HEADLINE]) for g,r in results.items()}
-    return dict(headline=HEADLINE,floors=floors,groups_to_return_for_ruling=[g for g,f in floors.items() if not f["supported"]],first_prediction_year=FIRST_PREDICTION_YEAR,network_miles=NETWORK_MILES,
+    return dict(headline=HEADLINE,floors=floors,groups_without_a_supported_floor=[g for g,f in floors.items() if not f["supported"]],calculated_for_the_largest_group=calculated_floor(d,resamples),first_prediction_year=FIRST_PREDICTION_YEAR,network_miles=NETWORK_MILES,
         counts=count,results=results,bands={g:bands(d,standard(a)) for g,a in GROUPS.items()},
         files={Path(f).name:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in (wells,logs,boundary,network)})
 
