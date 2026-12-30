@@ -1,0 +1,10 @@
+world, 30 places | tracker, constant percentage, straight line, depletion nearby, memory of pumping | a rival fires | both leads clear their margin | sites that collapse, separate events
+balance | 0.838, 0.683, 0.800, 0.007, 0.005 | 0% | 33% | 72, 67
+unrelated | 0.651, 0.608, 0.695, 0.026, 0.007 | 93% | 0% | 64, 60
+world | what is disturbed | 8 reruns at each of 3 places: check of each place | median lead over the constant percentage, over the straight line
+balance | pumping | passed, fired, passed | +0.148, +0.015
+balance | bedrock | passed, passed, passed | +0.152, +0.027
+balance | bedrock by square | passed, passed, passed | +0.150, +0.020
+unrelated | pumping | fired, fired, fired | +0.039, -0.035
+unrelated | bedrock | fired, fired, fired | +0.040, -0.024
+unrelated | bedrock by square | fired, fired, fired | +0.044, -0.033

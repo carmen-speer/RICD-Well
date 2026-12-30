@@ -35,6 +35,7 @@ Made-up wells only. Each trial was run to choose between two ways of writing a r
 | `use_before_a_cut.txt` | Which use is a lowered limit held against in H2 and H5? | The larger of early use and use just before the signal, within groups of need, and a verdict only if no other yardstick contradicts it |
 | `rebound_lost_blocks.txt` | What if blocks leave the record after a cut (H9)? | Counted against the prediction, false support stays at or below 5%; counted for it, a true difference is never ruled out |
 | `reciprocal_ties_and_losses.txt` | Do ties, need and lost wells change the reciprocal test? | No false support without a link between neighbours, once lost pairs are counted against the prediction |
+| `scoring_whole_chain.txt` | Does the scoring script tell a true world from a false one, from rights and levels to the verdict? | Where the balance of pumping and inflow holds, no rival fires in any of 30 made-up places; where pumping says nothing about the water, one fires in 93%, and the tracker is never credited with a clear lead. Run with 200 sites and 8 reruns, far fewer than the real test |
 | `need_mixed_sizes.txt` | Do three groups of need suit farms of every size, and can the choice of pump pass for ground? | 7% judged wrongly, against 6% with an exact standard; a floor now needs a body of weak wells below it |
 
 `draft` is the rule of protocol draft 1, `revised` the alternative tried beside it.
