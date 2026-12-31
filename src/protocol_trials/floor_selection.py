@@ -1,6 +1,6 @@
 """Can a floor confirm itself? The fall below the floor, on made-up wells (fourth review).
 same wells: the rule of protocol draft 8, 20 wells below the floor whose share able, over whole townships drawn again, lies under the line.
-other rounds: the rule of draft 9 (the_fall in src/measured_floor.py), which every township's own floor is learned without.
+other rounds: the rule since draft 9 (the_fall in src/measured_floor.py), which every township's own floor is learned without.
 Run: python src/protocol_trials/floor_selection.py"""
 import sys; from pathlib import Path; sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import numpy as np, measured_floor as F
@@ -19,6 +19,9 @@ def world(g,n,towns,limits,rho,between,small=.4,bigger=0.):
 def two_kinds(g,thin,thick):
     """Townships of ten wells, thin or thick; pumps alike inside a township, large or small by the toss of a coin."""
     return dict(T=np.repeat([10.]*thin+[20.]*thick,10),gpm=np.repeat(np.where(g.random(thin+thick)<.5,800.,200.),10),town=np.repeat(np.arange(thin+thick),10).astype(str).astype(object))
+def uneven(g,few,wells):
+    """A few large townships on thin ground among many small ones; pumps alike inside a township, by the toss of a coin."""
+    n=np.r_[np.full(few,wells),np.full(12,3),np.full(40,6)]; T=np.r_[np.full(few+12,10.),np.full(40,20.)]; t=np.repeat(np.arange(len(n)),n); return dict(T=T[t],gpm=np.where(g.random(len(n))<.5,800.,200.)[t],town=t.astype(str).astype(object))
 def rate(make,sets):
     keep=F.the_fall; out=[]
     for rule in (same_wells,keep):
@@ -28,6 +31,7 @@ if __name__=="__main__":
     show=lambda name,r:print(name,"|",", ".join(f"{x:.1%}" for x in r),flush=True)
     print("world | floor called supported: same wells, other rounds")
     for a,b in ((4,26),(6,30),(10,40),(20,40)): show(f"no limit from the ground, {a} thin townships and {b} thick",rate(lambda g:two_kinds(g,a,b),400))
+    for a,b in ((2,30),(3,20),(3,80),(4,40)): show(f"no limit from the ground, {a} thin townships of {b} wells, 12 of 3, and 40 thick ones of 6",rate(lambda g:uneven(g,a,b),400))
     for limits in (False,True):
         for n,k in ((1000,60),(1000,200),(3000,300)):
             for rho in (.3,.9):

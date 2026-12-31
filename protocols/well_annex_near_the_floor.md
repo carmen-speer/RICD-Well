@@ -1,6 +1,6 @@
 # RICD-Well: annex for bending near the floor (H5)
 
-Draft 3, December 30, 2026. Replaces draft 2. New: support must hold whichever use a cut is held against, and resamples that lack one side. Not registered. It fixes the rules of H5 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
+Draft 4, December 30, 2026. Replaces draft 3. New, after the fifth technical review: the three readings are reported beside the verdict. Not registered. It fixes the rules of H5 before any outcome is read, and it never changes the headline. Where it is more exact than the design, it governs. Each rule is **ruled** or **technical** (for the second reviewer).
 
 # 1. The question and the prediction
 
@@ -28,7 +28,7 @@ Is the official response weaker where the threat is greatest?
 | Wells near the floor had weakened | 2% | 100% | 2% | 2% |
 | Small farms answered less, and lie near the floor | 100% | 100% | 100% | 2% |
 
-- **Support must hold whichever use is read (technical, December 30).** The larger use decides. Support also needs the whole interval below zero with early use alone and with recent use alone, on the same blocks. If they disagree the result is *not yet known: depends on the use a cut is held against*. The reason is a world like this one, with made-up figures. Farms near the floor always used 100. Farms far from it used 200 and by their own choice now use 100. The same cut to 150 is made everywhere. Against the larger use it is loose near the floor and tight far from it, although the managers did the same.
+- **Support must hold whichever use is read (technical, December 30).** The larger use decides, also where it counts against the prediction and the other two do not; the verdict is then marked as differing with the use a cut is held against, and all three intervals are reported with their numbers of blocks (draft 4). Support also needs the whole interval below zero with early use alone and with recent use alone, on the same blocks. If they disagree the result is *not yet known: depends on the use a cut is held against*. The reason is a world like this one, with made-up figures. Farms near the floor always used 100. Farms far from it used 200 and by their own choice now use 100. The same cut to 150 is made everywhere. Against the larger use it is loose near the floor and tight far from it, although the managers did the same.
 
 | **Invented world, 300 blocks** | **The larger, within groups of need** | **With the rule above** |
 |---|---|---|

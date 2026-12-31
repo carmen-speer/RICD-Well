@@ -1,11 +1,14 @@
 places of 1,000 sites, 3 reruns with each version of the first check, 30 draws
-world | places where the tracker led both rivals | mean lead over the straight line: corrected reports, true first reports, first check, doubled, second check | the tracker fails on the true first reports | fires: first check, second, either, doubled (beside) | first check agrees with the true first reports
-true, small corrections | 8 of 8 | +0.029, +0.026, +0.031, +0.031, +0.028 | 1 | 1, 1, 1, 0 | 8
-true, medium corrections | 10 of 10 | +0.032, +0.031, +0.025, +0.024, +0.030 | 0 | 0, 0, 0, 0 | 10
-true, large corrections | 12 of 12 | +0.031, +0.023, +0.021, -0.010, +0.030 | 0 | 2, 0, 2, 8 | 10
-true, huge corrections | 12 of 12 | +0.032, -0.021, -0.013, -0.045, +0.034 | 9 | 8, 0, 8, 9 | 7
-false, hint at the next three years | 7 of 8 | +0.037, -, +0.022, -, -0.124 | - | 1, 7, 7, - | -
-false, hint at the three years after | 7 of 8 | +0.064, -, +0.038, -, -0.054 | - | 1, 7, 7, - | -
-false, hint at the floor | 8 of 8 | +0.092, -, +0.090, -, -0.137 | - | 0, 8, 8, - | -
-false, faint hint at the floor | 11 of 12 | +0.036, -, +0.032, -, -0.100 | - | 0, 11, 11, - | -
-false, hint in zeros | 1 of 8 | +0.049, -, +0.001, -, -0.005 | - | 0, 1, 1, - | -
+world | places where the tracker led both rivals | mean lead over the straight line: corrected reports, true first reports, first check, doubled, second check, lean taken once | the tracker fails on the true first reports | fires: first check, second, either; beside: doubled, lean taken once | the two checks together against the true first reports, place by place: both fail, only a check, only the truth, neither
+true, small corrections | 8 of 8 | +0.030, +0.030, +0.030, +0.031, +0.030, +0.030 | 0 | 0, 0, 0; 0, 0 | 0, 0, 0, 8
+true, medium corrections | 10 of 10 | +0.031, +0.030, +0.030, +0.025, +0.029, +0.030 | 0 | 0, 0, 0; 0, 0 | 0, 0, 0, 10
+true, large corrections | 12 of 12 | +0.029, +0.034, +0.026, +0.025, +0.028, +0.029 | 0 | 0, 0, 0; 1, 0 | 0, 0, 0, 12
+true, huge corrections | 12 of 12 | +0.031, +0.024, +0.020, -0.001, +0.031, +0.031 | 1 | 1, 0, 1; 8, 0 | 0, 1, 1, 10
+true, slow to tell, a little | 8 of 8 | +0.027, +0.016, +0.025, -, +0.019, +0.026 | 2 | 0, 2, 2; -, 1 | 2, 0, 0, 6
+true, slow to tell, much | 7 of 8 | +0.028, +0.000, +0.017, -, +0.010, +0.021 | 3 | 1, 2, 3; -, 0 | 2, 1, 1, 3
+false, hint at the next three years | 7 of 8 | +0.040, -, +0.022, -, -0.115, -0.021 | - | 3, 7, 7; -, 4 | -
+false, hint at the three years after | 8 of 8 | +0.071, -, +0.051, -, -0.055, +0.019 | - | 0, 7, 7; -, 3 | -
+false, hint at the floor | 8 of 8 | +0.096, -, +0.095, -, -0.201, -0.030 | - | 0, 8, 8; -, 5 | -
+false, faint hint at the floor | 11 of 12 | +0.038, -, +0.038, -, -0.131, -0.037 | - | 0, 11, 11; -, 11 | -
+false, hint in zeros | 7 of 12 | +0.025, -, +0.017, -, -0.051, +0.010 | - | 1, 7, 7; -, 3 | -
+false, hint inside each third | 5 of 12 | +0.018, -, -0.018, -, -0.125, -0.052 | - | 4, 5, 5; -, 5 | -

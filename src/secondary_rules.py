@@ -16,17 +16,20 @@ def merge(square,order=None):
             u=np.unique(unit[order==o]); unit[np.isin(unit,u)]=u[0]
         if np.array_equal(old,unit): return np.unique(unit,return_inverse=True)[1].ravel()
 
-def share_interval(x,unit,level=.95):
-    """A share and its approximate interval, for few and unequal units. Never of zero width, even if every case agrees.
+TAIL=.0125
+def share_interval(x,unit,tail=TAIL):
+    """A share and its approximate 95% interval, for few and unequal units. Never of zero width, even if every case agrees.
 
     The cases are worth as many independent ones as the scatter between units shows, but never more than the
     sizes of the units allow, n^2 / sum(n_j^2). One unit with most of the cases pulls the share to itself, so
     the scatter then looks small and says nothing about how alike its cases are. The interval for a share is
-    taken for that number of cases, widened for the small number of units. It is exact only for equal units
-    whose cases all agree; elsewhere its cover was tried (src/protocol_trials/unequal_units.py)."""
+    taken for that number of cases, widened for the small number of units. Each end is drawn at 1.25% and not at
+    2.5%, since large units that differ from the small ones let a true half pass as a majority more often than
+    intended: at 2.5% in up to 4.8% of draws in the worst world found, at 1.25% in no more than 2.5%
+    (src/protocol_trials/unequal_units.py). It rests on units that are independent of one another."""
     x=np.asarray(x,float); unit=np.unique(unit,return_inverse=True)[1].ravel(); n=len(x); K=unit.max()+1 if n else 0
     if K<2: return (float(x.mean()) if n else np.nan),0.,1.
-    p=x.mean(); size=np.bincount(unit); most=independent_cases(size); a=(1-level)/2
+    p=x.mean(); size=np.bincount(unit); most=independent_cases(size); a=tail
     var=K/(K-1)*(np.bincount(unit,x-p)**2).sum()/n**2
     m=p*(1-p)/var*(student.ppf(1-a,n-1)/student.ppf(1-a,K-1))**2 if 0<p<1 and var>0 else most
     m=min(m,most)
@@ -155,6 +158,10 @@ def h5_verdict(larger,early,recent):
     if larger[1]<0: return "supported" if all(np.isfinite(x[1]) and x[1]<0 for x in (early,recent)) else "not yet known: depends on the use a cut is held against"
     return "counts against" if larger[0]>0 else "not yet known"
 
+def yardsticks(*answers):
+    """H2 and H5: said beside the verdict, which it never changes. answers: what each of the three uses gives by itself."""
+    return "the same whichever use a cut is held against" if len(set(answers))==1 else "differs with the use a cut is held against"
+
 TIGHT=1.10; PRESSED=(.90,1.10)
 def h7_groups(limit,before):
     """1 tight: the limit is at or below 110% of recent use. 0 loose: above it. nan: limit or use not known, or zero."""
@@ -165,7 +172,7 @@ def pressed(limit,after,tight):
     limit, both ends included, 0 if not, nan if its use is not known. A place far above its limit is not held by it.
     The claim needs more than half of them pressed with every unknown one counted as not."""
     after,limit,t=np.asarray(after,float),np.asarray(limit,float),np.asarray(tight,float)==1
-    known=np.isfinite(after)&(after>=0)&np.isfinite(limit)&(limit>0)
+    known=np.isfinite(after)&(after>=0)&np.isfinite(limit)&(limit>0); after,limit=(np.where(known,v,1.) for v in (after,limit))
     return np.where(known,(after>=PRESSED[0]*limit-1e-9)&(after<=PRESSED[1]*limit+1e-9),np.nan)[t]
 def share_pressed(p):
     """(share with unknown places counted as not pressed, share among the known, known, all)."""
@@ -186,6 +193,12 @@ def ranked_above(y,score):
     is worse. Blocks without a known outcome (1 or 0) or a score take no part."""
     y,score=np.asarray(y,float),np.asarray(score,float); k=np.isfinite(score)&((y==0)|(y==1)); y,score=y[k],score[k]
     r=rankdata(score); a=y==1; n1,n0=a.sum(),(~a).sum(); return (r[a].sum()-n1*(n1+1)/2)/(n1*n0) if n1 and n0 else np.nan
+
+def ranked_gain(y,first,second):
+    """How much better the first score ranks than the second, on the very same blocks: those with a known outcome and both
+    scores. Ranked each on its own blocks, two scores that agree wherever both exist would seem to differ.
+    Returns (gain, first, second, blocks)."""
+    y,a,b=(np.asarray(v,float) for v in (y,first,second)); k=np.isfinite(a)&np.isfinite(b)&((y==0)|(y==1)); p,q=ranked_above(y[k],a[k]),ranked_above(y[k],b[k]); return p-q,p,q,int(k.sum())
 
 def lost_against(unheld,held):
     """Both groups with every block lost from view counted against the prediction. The verdict of support rests on these.

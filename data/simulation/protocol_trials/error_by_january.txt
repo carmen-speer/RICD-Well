@@ -1,9 +1,9 @@
 world, 16 places | how the errors are read | tracker | lead over the constant percentage, over the straight line | places where it scored above both
-balance | one small error for all | 0.859 | +0.191, +0.014 | 14
-balance | the average for all | 0.867 | +0.199, +0.022 | 14
-balance | each January its own | 0.866 | +0.198, +0.021 | 15
-balance | each its own less one small error, tracker's score: +0.0072, standard error 0.0027
-unrelated | one small error for all | 0.656 | +0.029, -0.090 | 0
-unrelated | the average for all | 0.660 | +0.034, -0.086 | 2
-unrelated | each January its own | 0.662 | +0.036, -0.084 | 0
-unrelated | each its own less one small error, tracker's score: +0.0064, standard error 0.0039
+balance | one small error for all | 0.865 | +0.198, +0.021 | 15
+balance | the average for all | 0.872 | +0.206, +0.028 | 15
+balance | each January its own | 0.868 | +0.202, +0.025 | 15
+balance | each its own less one small error, tracker's score: +0.0037, standard error 0.0027
+unrelated | one small error for all | 0.673 | +0.047, -0.073 | 0
+unrelated | the average for all | 0.677 | +0.050, -0.069 | 1
+unrelated | each January its own | 0.676 | +0.050, -0.069 | 1
+unrelated | each its own less one small error, tracker's score: +0.0031, standard error 0.0037

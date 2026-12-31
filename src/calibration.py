@@ -20,7 +20,7 @@ FOLDER holds these tables (comma separated, first line the column names):
   reports.csv      right, year, state, acre_feet                        state: amount, zero, missing or none (not in force)
   points.csv       right, point, longitude, latitude, first_year, last_year     blank year: no limit
   logs.csv         log, longitude, latitude, town, year, specific_yield, rock_elevation, map_elevation
-  copies.csv       copy_year, right, year, state, acre_feet             dated copies of the reports, stacked
+  copies.csv       copy_year, right, year, state, acre_feet             dated copies of the reports, stacked; the download in use is the last of them
 Converters from the agencies' own files are separate, and are written once their layout is known.
 """
 from __future__ import annotations

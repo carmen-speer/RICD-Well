@@ -3,6 +3,10 @@ no limit from the ground, 4 thin townships and 26 thick | 7.0%, 0.0%
 no limit from the ground, 6 thin townships and 30 thick | 1.5%, 0.0%
 no limit from the ground, 10 thin townships and 40 thick | 0.0%, 0.0%
 no limit from the ground, 20 thin townships and 40 thick | 0.0%, 0.0%
+no limit from the ground, 2 thin townships of 30 wells, 12 of 3, and 40 thick ones of 6 | 0.5%, 0.0%
+no limit from the ground, 3 thin townships of 20 wells, 12 of 3, and 40 thick ones of 6 | 0.2%, 0.0%
+no limit from the ground, 3 thin townships of 80 wells, 12 of 3, and 40 thick ones of 6 | 0.5%, 0.0%
+no limit from the ground, 4 thin townships of 40 wells, 12 of 3, and 40 thick ones of 6 | 2.5%, 0.0%
 no limit from the ground, 1000 wells, 60 townships, pumps alike 0.3, thickness by township 50% | 0.0%, 0.0%
 no limit from the ground, 1000 wells, 60 townships, pumps alike 0.3, thickness by township 100% | 0.0%, 0.0%
 no limit from the ground, 1000 wells, 60 townships, pumps alike 0.9, thickness by township 50% | 0.0%, 0.0%

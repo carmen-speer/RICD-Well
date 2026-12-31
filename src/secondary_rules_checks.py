@@ -13,13 +13,21 @@ def rights_without_use():
     assert s.no_use([[5,0,0,0,0,0,0],[0,0,0,0,0,0,0],[5,0,0,n,0,0,0],[5,0,0,1,0,0,0]]).tolist()==[1,-1,-1,-1]
 def zero_width():
     """Twenty squares that all agree leave room for doubt; equal squares, one case each, give the exact interval."""
-    p,lo,hi=s.share_interval(np.ones(20),np.arange(20)); assert p==1 and hi==1 and abs(lo-.025**(1/20))<.01
+    p,lo,hi=s.share_interval(np.ones(20),np.arange(20)); assert p==1 and hi==1 and abs(lo-s.TAIL**(1/20))<.01
     p,lo,hi=s.share_interval(np.ones(200),np.r_[np.zeros(180,int),np.arange(1,21)]); assert lo<.2      # nine tenths of the cases in one square
     assert s.share_interval(np.ones(5),np.zeros(5,int))[1:]==(0.,1.)
 def one_large_unit():
     """The fourth review's world: a true share of one half, and one square with 100 of 119 cases. No false majority."""
     u=np.repeat(np.arange(20),[100]+[1]*19); z=np.random.default_rng(4522).integers(0,2,(400,20)); v=np.array([s.share_interval(x[u],u)[1:] for x in z]); assert (v[:,0]>.5).mean()<=.03 and (v[:,1]<.5).mean()<=.03
     x,k=np.repeat([1.,0],[32,8]),np.arange(40); assert s.share_interval(x,k)[1]>.6                                   # equal squares keep their power
+def large_units_unlike_the_rest():
+    """The fifth review's world: 34 units of 27 always yes, 30 of 16 always no, 3 of 466 by chance, so that exactly half are yes. All four outcomes, by their exact chances: a false majority in less than 2.5%, there and in the worst world our own search found."""
+    from math import comb
+    for M,L,A,a,B,b in ((3,466,34,27,30,16),(3,268,92,8,103,5),(2,1203,104,28,127,12)):
+        u=np.repeat(np.arange(A+B+M),[a]*A+[b]*B+[L]*M); p=((A*a+B*b+M*L)/2-A*a)/(M*L); false=sum(comb(M,k)*p**k*(1-p)**(M-k) for k in range(M+1) if s.share_interval(np.repeat([1.,0,1,0],[A*a,B*b,k*L,(M-k)*L]),u)[1]>.5); assert false<=.025,false
+def same_blocks_for_both():
+    """The review's three blocks: two scores that agree wherever both exist differ by nothing."""
+    assert s.ranked_gain([1,0,1],[3,2,n],[3,2,1])[0]==0 and s.ranked_gain([1,0,1,n],[3,2,1,5],[1,2,3,5])==(0.,.5,.5,3) and s.ranked_gain([1,0,0],[3,2,1],[1,2,3])[0]==1 and s.yardsticks("a","a","a")!=s.yardsticks("a","b","a")
 def one_order_one_unit():
     """Blocks answered by one order are one unit, wherever they lie."""
     assert len(np.unique(s.merge(np.arange(20),np.zeros(20,int))))==1 and len(np.unique(s.merge([0,0,1,2,3],[-1,5,5,-1,-1])))==3
@@ -73,7 +81,7 @@ def tight_and_pressed():
 def larger_use():
     """The review's world: 100 early, 150 before the signal, a limit cut to 135; and a weakened well, 100 early and 50 later, cut to 90."""
     assert (np.array([135,90])<=1.1*s.held_against(np.array([100.,100]),np.array([150.,50]))).all() and np.isnan(s.held_against(np.array([100.]),np.array([n])))[0]
-CHECKS=(one_large_unit,figures_that_cannot_be,danger_ranks_high,uses_must_agree,few_losses_still_count,larger_use,level_does_not_move,rights_without_use,zero_width,one_order_one_unit,bands_by_hand,both_counts,one_verdict_each,ties_half,lost_from_view,tight_and_pressed)
+CHECKS=(one_large_unit,large_units_unlike_the_rest,same_blocks_for_both,figures_that_cannot_be,danger_ranks_high,uses_must_agree,few_losses_still_count,larger_use,level_does_not_move,rights_without_use,zero_width,one_order_one_unit,bands_by_hand,both_counts,one_verdict_each,ties_half,lost_from_view,tight_and_pressed)
 def moving(Q,quarter=.25,run=5,known=10):
     f=np.full(len(Q),-1); l=np.full(len(Q),n)
     for i,q in enumerate(Q):
@@ -81,16 +89,17 @@ def moving(Q,quarter=.25,run=5,known=10):
         for a in range(known,len(q)-run+1):
             if all(low[a:a+run]): f[i],l[i]=a,np.sort(q[:a])[-5:].mean(); break
     return f,l
-def percentile(x,unit,level=.95):
+def percentile(x,unit,tail=None):
     x=np.asarray(x,float); k=np.unique(unit,return_inverse=True)[1]; K=k.max()+1; W=np.random.default_rng(1).multinomial(K,np.full(K,1/K),500); d=(W@np.bincount(k,x))/np.maximum(W@np.bincount(k),1); return x.mean(),*np.quantile(d,[.025,.975])
-def no_ceiling(x,unit,level=.95):
+def no_ceiling(x,unit,tail=s.TAIL):
     keep=s.independent_cases; s.independent_cases=lambda k:float(np.sum(k))
-    try: return S_interval(x,unit,level)
+    try: return S_interval(x,unit,tail)
     finally: s.independent_cases=keep
 def zero_for_nothing(*a,**k): d=S_difference(*a,**k); return (d[0],-.1,.1,0.)
 def one_mean(y,side,cell,*a,**k): return (y[side].mean()-y[~side].mean(),0,0,0)
 S_interval,S_difference=s.share_interval,s.difference
-def ERRORS(): return (("a large unit counted as many independent cases",("share_interval",no_ceiling),one_large_unit),("use below zero read as low use",("reported",lambda Q:np.asarray(Q,float)),figures_that_cannot_be),
+def ERRORS(): return (("each end of the share interval at 2.5%",("share_interval",lambda x,u:S_interval(x,u,.025)),large_units_unlike_the_rest),("each score ranked on its own blocks",("ranked_gain",lambda y,a,b:(s.ranked_above(y,a)-s.ranked_above(y,b),0,0,0)),same_blocks_for_both),
+    ("a large unit counted as many independent cases",("share_interval",no_ceiling),one_large_unit),("use below zero read as low use",("reported",lambda Q:np.asarray(Q,float)),figures_that_cannot_be),
     ("an unknown status read as ended",("still_listed",lambda a,o:((np.nan_to_num(a)*o).sum(1)/np.sum(o,1)>=.5,)*3),figures_that_cannot_be),("a high margin ranked as danger",("risk",lambda m:np.nanmedian(np.nanmin(m,-1),-1)),danger_ranks_high),
     ("H5 on the larger use alone",("h5_verdict",lambda a,b,c:"supported" if a[1]<0 else "counts against" if a[0]>0 else "not yet known"),uses_must_agree),("H2 on the larger use alone",("h2_verdict",lambda a,b,c:a),uses_must_agree),
     ("groups of need mixed in H5",("difference",one_mean),uses_must_agree),("a draw without one side read as zero",("difference",zero_for_nothing),uses_must_agree),("size of H9 judged with lost blocks counted against it",("lost_for",lambda u,h:s.lost_against(u,h)),one_verdict_each),

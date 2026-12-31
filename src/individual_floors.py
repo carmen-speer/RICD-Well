@@ -108,5 +108,9 @@ def contest(Z,gpm,town,standard=FULL_CIRCLE,resamples=RESAMPLES,source=None):
 
 def contests(Z,gpm,town,supported,resamples=RESAMPLES,source=None):
     """One contest for each group of need, on the same townships in the same rounds. Only a group that wins
-    its own contest switches; errors are never pooled across groups. `supported`: groups with a floor."""
+    its own contest switches; errors are never pooled across groups. `supported`: {group: its floor, or None}, or the
+    names of the groups with a floor. `source`: every well the shared floors rest on, without which there is no contest."""
+    if source is None: raise ValueError("the wells that the shared floors rest on are missing")
+    if isinstance(supported,dict): supported=[g for g,f in supported.items() if f is not None and np.isfinite(f) and f>0]
+    if not set(supported)<=set(GROUPS): raise ValueError("unknown group of need")
     return {g:contest(Z,gpm,town,standard(a),resamples,source) if g in supported else dict(evaluable=False,reason="the group has no supported floor",individual_floors_lead=False,both_do_badly=None) for g,a in GROUPS.items()}

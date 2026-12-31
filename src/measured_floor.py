@@ -211,18 +211,21 @@ def rising(share,weight):
             t=w[-2]+w[-1]; v[-2]=(v[-2]*w[-2]+v[-1]*w[-1])/t; w[-2]=t; n[-2]+=n[-1]; v.pop(); w.pop(); n.pop()
     return np.repeat(v,n)
 
+def thickest_quarter(T,weight):
+    """The thickness from which the quarter with the greatest thickness begins: an observed one, whole ties kept together."""
+    levels,at=np.unique(T,return_inverse=True); n=np.bincount(at,weight); above=np.cumsum(n[::-1])[::-1]; return levels[np.flatnonzero(above>=n.sum()/4)[-1]]
+
 def floor(T,able,weight,line=1/2):
     """H*, the plateau P, and whether p(T) starts below the line."""
     use=weight>0; T,able,weight=T[use],able[use],weight[use]
     order=np.argsort(T,kind="stable"); T,able,weight=T[order],able[order],weight[order]
     levels,at=np.unique(T,return_inverse=True)
     n=np.bincount(at,weight); s=np.bincount(at,weight*able)/n
-    # The quarter with the greatest thickness: whole ties are kept together.
-    above=np.cumsum(n[::-1])[::-1]; cut=levels[np.flatnonzero(above>=n.sum()/4)[-1]]
-    top=levels>=cut; P=(n*s)[top].sum()/n[top].sum()
+    top=levels>=thickest_quarter(T,weight); P=(n*s)[top].sum()/n[top].sum()
     p=rising(s,n); reach=np.flatnonzero(p>=line*P-1e-12)
     return float(levels[reach[0]]),float(P),bool(p[0]<line*P-1e-12)
 
+FALL_TAIL=.025
 def the_fall(T,able,at,line=1/2,seed=(0,)):
     """Is the fall real? Every township is judged by a floor learned from the townships of the other rounds.
 
@@ -230,16 +233,19 @@ def the_fall(T,able,at,line=1/2,seed=(0,)):
     the wells below the floor, and those of the quarter with the greatest thickness, are named by the other
     rounds. Shown if the highest plausible share able below lies under the line taken from the lowest
     plausible plateau, and the wells below come from enough townships: four townships with small pumps
-    are four chances, however many wells they hold. Returns (shown, wells below, townships below)."""
+    are four chances, however many wells they hold. Each end is drawn at 2.5%, wider than for the shares of H2 and H4
+    (1.25%): a false floor needs both shares to err at once, and none came up in any world tried, uneven townships
+    included, while the wider interval would lose true floors (src/protocol_trials/floor_selection.py).
+    Returns (shown, wells below, townships below)."""
     names=int(at.max())+1; part=(np.random.default_rng([SEED,*seed,1]).permutation(names)%ROUNDS)[at]; one=np.ones(len(T))
     under=np.zeros(len(T),bool); thick=under.copy()
     for f in range(ROUNDS):
         out=part==f; rest=~out
         if not out.any() or not rest.any(): continue
-        under[out]=T[out]<floor(T[rest],able[rest],one[rest],line)[0]; thick[out]=T[out]>=np.quantile(T[rest],.75)
+        under[out]=T[out]<floor(T[rest],able[rest],one[rest],line)[0]; thick[out]=T[out]>=thickest_quarter(T[rest],one[rest])
     towns=len(np.unique(at[under])); shown=False
     if under.sum()>=LEAST_NEAR and towns>=LEAST_NEAR_TOWNS and thick.any():
-        shown=bool(share_interval(able[under],at[under])[2]<line*share_interval(able[thick],at[thick])[1])
+        shown=bool(share_interval(able[under],at[under],FALL_TAIL)[2]<line*share_interval(able[thick],at[thick],FALL_TAIL)[1])
     return shown,int(under.sum()),towns
 
 def fit(d,gpm,resamples=RESAMPLES,line=1/2):

@@ -1,26 +1,27 @@
-units | true share | holds the truth: old, new, bounded | says more than half | width
-1 of 100 cases, 19 of one | 0.50 | 0.03 1.00 1.00 | 0.47 0.00 0.00 | 0.37 0.95 1.00
-2 of 30, 30 of one | 0.50 | 0.55 1.00 1.00 | 0.22 0.00 0.00 | 0.62 0.79 0.93
-10 of 10, 40 of one | 0.50 | 0.96 0.97 1.00 | 0.02 0.02 0.00 | 0.46 0.46 0.67
-1 of 20, 40 of one | 0.50 | 0.95 1.00 1.00 | 0.02 0.00 0.00 | 0.51 0.65 0.85
-4 of 20 a coin toss, 40 of two settled | 0.50 | 0.88 1.00 1.00 | 0.06 0.00 0.00 | 0.50 0.52 0.75
-3 of 15 likely, 55 of one unlikely | 0.50 | 0.99 0.99 1.00 | 0.00 0.00 0.00 | 0.51 0.55 0.78
-20 of about two, alike inside | 0.10 | 0.93 0.99 1.00 | 0.00 0.00 0.00 | 0.27 0.35 0.48
-20 of about two, alike inside | 0.25 | 0.94 0.99 1.00 | 0.00 0.00 0.00 | 0.39 0.46 0.63
-20 of about two, alike inside | 0.50 | 0.96 0.99 1.00 | 0.02 0.01 0.00 | 0.46 0.52 0.75
-20 of about two, alike inside | 0.70 | 0.96 0.99 1.00 | 0.35 0.20 0.03 | 0.42 0.48 0.67
-20 of about two, alike inside | 0.80 | 0.96 1.00 1.00 | 0.70 0.56 0.17 | 0.36 0.44 0.59
-20 of about two, alike inside | 0.90 | 0.95 1.00 1.00 | 0.94 0.92 0.61 | 0.27 0.36 0.49
-40 of about two, alike inside | 0.10 | 0.96 0.99 1.00 | 0.00 0.00 0.00 | 0.20 0.25 0.38
-40 of about two, alike inside | 0.25 | 0.96 0.99 1.00 | 0.00 0.00 0.00 | 0.28 0.33 0.51
-40 of about two, alike inside | 0.50 | 0.96 0.98 1.00 | 0.02 0.01 0.00 | 0.33 0.38 0.55
-40 of about two, alike inside | 0.70 | 0.97 0.99 1.00 | 0.70 0.57 0.17 | 0.30 0.35 0.53
-40 of about two, alike inside | 0.80 | 0.96 0.99 1.00 | 0.97 0.94 0.70 | 0.26 0.31 0.47
-40 of about two, alike inside | 0.90 | 0.94 0.99 1.00 | 1.00 1.00 0.99 | 0.19 0.24 0.37
-80 of about two, alike inside | 0.10 | 0.95 0.99 1.00 | 0.00 0.00 0.00 | 0.14 0.17 0.29
-80 of about two, alike inside | 0.25 | 0.95 0.99 1.00 | 0.00 0.00 0.00 | 0.20 0.24 0.39
-80 of about two, alike inside | 0.50 | 0.96 0.99 1.00 | 0.02 0.01 0.00 | 0.23 0.27 0.39
-80 of about two, alike inside | 0.70 | 0.96 0.99 1.00 | 0.93 0.88 0.56 | 0.21 0.25 0.39
-80 of about two, alike inside | 0.80 | 0.95 0.98 1.00 | 1.00 1.00 0.98 | 0.18 0.22 0.38
-80 of about two, alike inside | 0.90 | 0.94 0.99 1.00 | 1.00 1.00 1.00 | 0.14 0.17 0.30
-exact search over 5404 worlds with a true share of one half, 0.025 intended: worst chance of a false 'more than half' 0.030 (3 units of 100, 120 of one); above 0.025 in 0.15% of worlds
+units | true share | holds the truth: old, draft 9, now, bounded | says more than half | width
+1 of 100 cases, 19 of one | 0.50 | 0.03 1.00 1.00 1.00 | 0.47 0.00 0.00 0.00 | 0.37 0.95 0.97 1.00
+2 of 30, 30 of one | 0.50 | 0.55 1.00 1.00 1.00 | 0.22 0.00 0.00 0.00 | 0.62 0.79 0.84 0.93
+10 of 10, 40 of one | 0.50 | 0.96 0.97 0.99 1.00 | 0.02 0.02 0.01 0.00 | 0.46 0.46 0.52 0.67
+1 of 20, 40 of one | 0.50 | 0.95 1.00 1.00 1.00 | 0.02 0.00 0.00 0.00 | 0.51 0.65 0.70 0.85
+4 of 20 a coin toss, 40 of two settled | 0.50 | 0.88 1.00 1.00 1.00 | 0.06 0.00 0.00 0.00 | 0.50 0.52 0.58 0.75
+3 of 15 likely, 55 of one unlikely | 0.50 | 0.99 0.99 0.99 1.00 | 0.00 0.00 0.00 0.00 | 0.51 0.55 0.60 0.78
+20 of about two, alike inside | 0.10 | 0.93 0.99 1.00 1.00 | 0.00 0.00 0.00 0.00 | 0.27 0.35 0.39 0.48
+20 of about two, alike inside | 0.25 | 0.94 0.99 1.00 1.00 | 0.00 0.00 0.00 0.00 | 0.39 0.46 0.51 0.63
+20 of about two, alike inside | 0.50 | 0.96 0.99 1.00 1.00 | 0.02 0.01 0.00 0.00 | 0.46 0.52 0.57 0.75
+20 of about two, alike inside | 0.70 | 0.96 0.99 1.00 1.00 | 0.35 0.20 0.12 0.03 | 0.42 0.48 0.54 0.67
+20 of about two, alike inside | 0.80 | 0.96 1.00 1.00 1.00 | 0.70 0.56 0.42 0.17 | 0.36 0.44 0.48 0.59
+20 of about two, alike inside | 0.90 | 0.95 1.00 1.00 1.00 | 0.94 0.92 0.86 0.61 | 0.27 0.36 0.40 0.49
+40 of about two, alike inside | 0.10 | 0.96 0.99 1.00 1.00 | 0.00 0.00 0.00 0.00 | 0.20 0.25 0.28 0.38
+40 of about two, alike inside | 0.25 | 0.96 0.99 1.00 1.00 | 0.00 0.00 0.00 0.00 | 0.28 0.33 0.37 0.51
+40 of about two, alike inside | 0.50 | 0.96 0.98 0.99 1.00 | 0.02 0.01 0.00 0.00 | 0.33 0.38 0.42 0.55
+40 of about two, alike inside | 0.70 | 0.97 0.99 0.99 1.00 | 0.70 0.57 0.42 0.17 | 0.30 0.35 0.39 0.53
+40 of about two, alike inside | 0.80 | 0.96 0.99 1.00 1.00 | 0.97 0.94 0.90 0.70 | 0.26 0.31 0.35 0.47
+40 of about two, alike inside | 0.90 | 0.94 0.99 1.00 1.00 | 1.00 1.00 1.00 0.99 | 0.19 0.24 0.27 0.37
+80 of about two, alike inside | 0.10 | 0.95 0.99 1.00 1.00 | 0.00 0.00 0.00 0.00 | 0.14 0.17 0.19 0.29
+80 of about two, alike inside | 0.25 | 0.95 0.99 0.99 1.00 | 0.00 0.00 0.00 0.00 | 0.20 0.24 0.27 0.39
+80 of about two, alike inside | 0.50 | 0.96 0.99 1.00 1.00 | 0.02 0.01 0.00 0.00 | 0.23 0.27 0.30 0.39
+80 of about two, alike inside | 0.70 | 0.96 0.99 0.99 1.00 | 0.93 0.88 0.81 0.56 | 0.21 0.25 0.28 0.39
+80 of about two, alike inside | 0.80 | 0.95 0.98 0.99 1.00 | 1.00 1.00 1.00 0.98 | 0.18 0.22 0.25 0.38
+80 of about two, alike inside | 0.90 | 0.94 0.99 1.00 1.00 | 1.00 1.00 1.00 1.00 | 0.14 0.17 0.19 0.30
+worst world found with a true share of one half, each end at 2.50%: a false 'more than half' in 4.50% (3 units of 104 left to chance, 78 of 3 always yes, 72 of 2 never); the fifth review's world 4.05%; another met on the way 4.77%
+worst world found with a true share of one half, each end at 1.25%: a false 'more than half' in 2.22% (3 units of 271 left to chance, 82 of 8 always yes, 75 of 4 never); the fifth review's world 0.00%; another met on the way 0.00%

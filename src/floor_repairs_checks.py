@@ -109,12 +109,31 @@ def both_bad_and_groups():
         c=I.contest(Z,np.where(g.random(N)<.7,800.,100.),town,resamples=200); assert c["both_do_badly"] and not c["individual_floors_lead"]
     # Small wells answer to the ground alone, middle wells to thickness alone.
     k=np.array([0,.03,.15,.6,1.])/900; own=T*(Z@k)>=1; gpm=np.where(own,300.,100.); gpm=np.where((T>=100)&own,800.,gpm)
-    r=I.contests(Z,gpm,town,("up to 90 acres","90 to 180 acres"),200); a,b=r["up to 90 acres"],r["90 to 180 acres"]
+    every=dict(T=T,gpm=gpm,town=town); r=I.contests(Z,gpm,town,{"up to 90 acres":60.,"90 to 180 acres":100.,"above 180 acres":None},200,every); a,b=r["up to 90 acres"],r["90 to 180 acres"]
     assert a["individual_floors_lead"] and a["errors_shared"]!=b["errors_shared"] and r["above 180 acres"]["evaluable"] is False
     # The shared floor is learned from every well it rests on, not from the wells with layers alone.
     more=dict(T=np.r_[T,np.linspace(5,300,3000)],gpm=np.r_[gpm,np.where(np.linspace(5,300,3000)>=200,800.,100.)],town=np.r_[town,(np.arange(3000)%90).astype(str).astype(object)])
     alone,full=(I.contest(Z,gpm,town,590.,50,source=x) for x in (None,more)); assert full["shared_floor_feet"]>=150>alone["shared_floor_feet"]+20
     few=I.contest(Z[:60],gpm[:60],np.array(["1"]*30+["2"]*30,object),283.2,50); assert few["evaluable"] is False and not few["individual_floors_lead"]
+
+def quarter_begins_at_an_observed_thickness():
+    """The quarter with the greatest thickness begins at a thickness that was observed, whole ties kept together, for the floor and for its proof alike."""
+    one=np.ones; q=F.thickest_quarter; assert q(np.array([1.,2,3,4]),one(4))==4 and q(np.array([1.,2,4,4]),one(4))==4 and q(np.array([1.,1,1,1,9]),one(5))==1 and q(np.array([1.,2,3,4]),np.array([1.,1,1,0]))==3
+    # 3.5 feet lies above the interpolated quartile of 1 to 4, which is 3.25, and below the observed quarter, which begins at 4.
+    seen=[]; keep=F.thickest_quarter
+    def watch(T,w): seen.append(1); return keep(T,w)
+    F.thickest_quarter=watch
+    try: g=np.random.default_rng(2); F.the_fall(g.uniform(5,300,400),(g.random(400)<.5).astype(float),np.arange(400)%40)
+    finally: F.thickest_quarter=keep
+    assert len(seen)==2*F.ROUNDS          # once for each round's floor, once for its plateau
+
+def contest_needs_its_wells():
+    """A contest without the wells its shared floor rests on is refused, and a group named without a floor holds none."""
+    Z=np.full((60,5),10.); g=np.full(60,800.); t=np.arange(60).astype(str).astype(object)
+    try: I.contests(Z,g,t,{"up to 90 acres":60.},20)
+    except ValueError: pass
+    else: raise AssertionError("a contest without its wells was held")
+    r=I.contests(Z,g,t,{k:None for k in F.GROUPS},20,dict(T=Z.sum(1),gpm=g,town=t)); assert all(v.get("reason")=="the group has no supported floor" for v in r.values())
 
 def unknown_need_gets_no_floor():
     """Floors follow the site's number, and an unknown need gets none anywhere."""
@@ -178,7 +197,7 @@ def six_years_ahead():
     assert f(20,9,9,20,20,20,20)==(1,0) and np.isnan(f(20,20,20,20,20,9,n)[0]) and f(20,20,20,20,20,20,n)==(0,0)
     q=np.full((1,20),1.); H=np.linspace(110,30,21)[None]; a=[M.tracker(H,q,np.full((1,50),.15),np.full((1,50),.4),floor=fl,steps=k)["tracker"]["flag"][0] for fl,k in ((6.5,5),(6.5,6))]; assert a==[0,1]
 
-CHECKS=(four_weak_townships,shares_and_depths_that_exist,no_floor_by_a_side_door,calculated_needs_supported_floors,five_logs_or_none,bridge_year_warns_of_nothing,six_years_ahead,need_knows_no_future,rock_without_gaps,feet_counted_once,crossing_not_skipped,one_township,fall_must_be_shown,files,polygons_overlap,hidden_logs_stay_hidden,error_at_the_distance,both_bad_and_groups,unknown_need_gets_no_floor,calculated_needs_values)
+CHECKS=(four_weak_townships,shares_and_depths_that_exist,no_floor_by_a_side_door,calculated_needs_supported_floors,five_logs_or_none,bridge_year_warns_of_nothing,six_years_ahead,need_knows_no_future,rock_without_gaps,feet_counted_once,crossing_not_skipped,one_township,fall_must_be_shown,files,polygons_overlap,hidden_logs_stay_hidden,error_at_the_distance,both_bad_and_groups,unknown_need_gets_no_floor,calculated_needs_values,quarter_begins_at_an_observed_thickness,contest_needs_its_wells)
 
 # ------------------------------------------------ the old errors, one at a time
 def old_need(a,w=1.):
@@ -205,7 +224,7 @@ def old_floors(sites,record,shared,*a):
     f=np.array([n if v is None else v for v in shared.values()]); g=np.array([int(F.need_group(record[s][0])) for s in sites]); return f[g],g,np.array([record[s][1] for s in sites]),[None]*len(g)
 def old_reach(logs):
     r=C_reach(logs); r["error_at_the_distance_chosen"]=r.get("error_with_no_log_hidden"); return r
-def pooled(Z,gpm,town,supported,resamples=100): r=I.contest(Z,gpm,town,590.,resamples); return {g:dict(r) for g in F.GROUPS}
+def pooled(Z,gpm,town,supported,resamples=100,source=None): r=I.contest(Z,gpm,town,590.,resamples); return {g:dict(r) for g in F.GROUPS}
 F_need,F_inside,C_reach,M_trend,M_project,I_contest,S_floors,I_site=F.first_need,F.inside,C.reach,M.trend,M.project,I.contest,S.floors_of_sites,I.site_floor
 def same_wells(T,able,at,line=.5,seed=(0,)):
     H,P,_=F.floor(T,able,np.ones(len(T)),line); under=T<H; k=at.max()+1; w=np.random.default_rng(1).multinomial(k,np.full(k,1/k),300); a,b=np.bincount(at,under*able,k),np.bincount(at,under,k)
@@ -241,6 +260,8 @@ def errors():
     yield "hidden logs used when too few are left",(C.np,"isfinite",None),hidden_logs_stay_hidden
     yield "error stated for the nearest log",(C,"reach",old_reach),error_at_the_distance
     yield "errors pooled over the groups of need",(I,"contests",pooled),both_bad_and_groups
+    yield "the quarter of greatest thickness by an interpolated line",(F,"thickest_quarter",lambda T,w:np.quantile(T,.75)),quarter_begins_at_an_observed_thickness
+    yield "a contest held without its wells",(I,"contests",lambda Z,g,t,s,r=100,source=None:{k:I_contest(Z,g,t,590.,r,source) for k in s}),contest_needs_its_wells
     yield "one township enough for a contest",(I,"LEAST_NEAR",0,"LEAST_NEAR_TOWNS",0),both_bad_and_groups
     yield "unknown need given the last group's floor",(S,"floors_of_sites",old_floors),unknown_need_gets_no_floor
     yield "unknown need used as an index",(R,"floors_of",lambda x:R.FLOORS[np.asarray(x)]),unknown_need_gets_no_floor
