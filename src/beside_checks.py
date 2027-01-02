@@ -1,8 +1,8 @@
-"""Checks of beside.py by hand and on made-up places, each also run with an error put in. Run: python src/beside_checks.py (about a minute)"""
+"""Checks of beside.py by hand and on made-up places, each also run with an error put in. Run: python src/beside_checks.py (about eight minutes)"""
 import csv, itertools, json, warnings
 from dataclasses import replace
 from pathlib import Path
-import numpy as np, beside as B, scoring as X, scoring_worlds as W
+import numpy as np, beside as B, climate as C, materials as M, scoring as X, scoring_worlds as W, watered_land as L
 from scoring_checks import small
 n=np.nan; RAW=W.place(3,120,gaps=.03); P=X.keep(RAW); DRAWS=30
 class let_through:
@@ -20,9 +20,56 @@ def opened_by_the_seal_alone():
     """No score without enough counts, with a forged go-ahead, with other inputs, or with fewer draws than registered."""
     honest=X.stage_three(P,DRAWS); assert refused(B.report,RAW,dict(honest,counts=dict(honest["counts"],go_ahead=True)),trial=True); a=B.report(RAW,honest,trial=True); b=B.run(RAW,honest,"x",RAW,20,True); assert a["verdict"]==b["verdict"]=="not enough evidence" and "all" not in a and "result" not in b
     with let_through(): assert refused(B.report,RAW,SEALED) and refused(B.opened,replace(RAW,range_miles=11.),SEALED,True) and B.opened(RAW,SEALED,True) is not None
+    with let_through():
+        a=B.opened(RAW,SEALED,True); assert not refused(B.report,RAW,SEALED,resamples=20,trial=True,ready=a) and B.report(RAW,SEALED,resamples=20,trial=True,ready=a)["headline"]==SEALED["inputs"]
+        for bad in ((P,F,EXTRA),B.Opened(P,F,EXTRA,"x",True),B.Opened(P,F,EXTRA,SEALED["inputs"],False)): assert all(refused(f,RAW,SEALED,*more,resamples=20,trial=True,ready=bad) for f,more in DOORS)          # a tuple, another seal, no trial
+        assert refused(B.report,replace(RAW,range_miles=11.),SEALED,resamples=20,trial=True,ready=a) and refused(B.report,RAW,SEALED,resamples=20,trial=True,ready=a,result=dict(inputs="x",verdict="fail",trial=""))
     small_=[0]; keep=X.meets; X.meets=lambda *a:True
     try: assert refused(B.opened,RAW,dict(SEALED,made="other"),True)
     finally: X.meets=keep
+
+def registered_or_a_trial():
+    """Outside a trial every door asks for the registered recipe of the test, that of the reports, the registered draws and resamples, the materials, and the result of stage 4 for the same inputs."""
+    import tempfile
+    h=np.tile(np.eye(len(M.VALUE))[0],(*RAW.s_mean.shape,1)); raw=replace(RAW,holds=h,s_mean=h@M.VALUE,ground=None); p=X.keep(raw); d=Path(tempfile.mkdtemp()); kept=X.REGISTERED,B.REPORTS,X.DRAWS,X.RESAMPLES,C.WIDTH
+    def says(seal,result,**k):
+        out=set()
+        for f,more in DOORS:
+            try: f(raw,seal,*more,result=result,**k); out.add("taken")
+            except ValueError as e: out.add(str(e))
+        assert len(out)==1,out; return out.pop()
+    with let_through():
+        try:
+            X.REGISTERED,B.REPORTS,X.DRAWS,X.RESAMPLES=d/"a.json",d/"b.json",DRAWS,20; seal=X.stage_three(p,DRAWS); good=dict(inputs=seal["inputs"],verdict="fail"); k=dict(resamples=20)
+            assert "the code and settings" in says(seal,good,**k); X.REGISTERED.write_text(json.dumps(dict(recipe=X.recipe()))); assert "of the reports" in says(seal,good,**k); mark=B.recipe(); B.REPORTS.write_text(json.dumps(dict(recipe=mark)))
+            assert "after stage 4" in says(seal,None,**k) and "another test" in says(seal,dict(good,inputs="x"),**k) and "another test" in says(seal,dict(good,trial="made up"),**k) and "draws or resamples" in says(seal,good,resamples=10) and says(seal,good,**k)=="taken"
+            C.WIDTH*=2; assert B.recipe()!=mark and "of the reports" in says(seal,good,**k); C.WIDTH/=2; assert B.recipe()==mark and {"beside.py","climate.py","watered_land.py","find_droughts.py"}<={m.name for m in X.scripts(B.OWN)}
+        finally: X.REGISTERED,B.REPORTS,X.DRAWS,X.RESAMPLES,C.WIDTH=kept
+
+def climate_and_satellite_through_the_door():
+    """The climate run on common site-years, with its chances; the satellite check reads a failure only where stage 4 found one; each names the inputs it read."""
+    with let_through():
+        a=B.opened(RAW,SEALED,True); k=dict(resamples=20,trial=True,ready=a); c=B.climate_run(RAW,SEALED,RAIN[0],**k); f,new=C.forecasts(P,RAIN[0],DRAWS); use=np.isfinite(f["flag"][0])&np.isfinite(f["flag"][2])&np.isfinite(f["y"])
+        for v in C.VERSIONS: use&=np.isfinite(new[v][0])
+        assert c["scores"]["forecasts"]==use.sum()>300 and set(c["error_of_the_stated_chance"])=={"tracker",*C.VERSIONS} and c["error_of_the_stated_chance"]["climate"]==round(float(((new["climate"][1]-f["y"])[use]**2).mean()),4) and "lead_over_rain alone" in c["scores"] and c["own_inputs"]["rain"]!=B.marked({d:{y:v+1 for y,v in r.items()} for d,r in RAIN[0].items()})
+        gone={**RAIN[0],1:{y:v for y,v in RAIN[0][1].items() if y%5}}; d=B.climate_run(RAW,SEALED,gone,**k); assert d["forecasts_of_the_headline_without_an_answer_here"]>100 and d["scores"]["forecasts"]+d["forecasts_of_the_headline_without_an_answer_here"]==int((np.isfinite(F["flag"][0])&np.isfinite(F["y"])).sum()) and None not in d["error_of_the_stated_chance"].values()
+        s=lambda **q:B.satellite(RAW,SEALED,LAND,RAIN[0],**k,**q)["reading_of_the_failure"]; r=dict(inputs=SEALED["inputs"],trial="t"); assert "did not fail" in s() and "did not fail" in s(result=dict(r,verdict="incomplete")) and s(result=dict(r,verdict="fail")) in L.READINGS
+        seen=[]; kept=L.report; L.report=lambda p,f,land,*a,**q:seen.append(land) or {}
+        try: B.satellite(RAW,SEALED,LAND,RAIN[0],**k)
+        finally: L.report=kept
+        assert all(np.array_equal(seen[0][i],LAND[int(v.split()[1])],equal_nan=True) for i,v in enumerate(P.name)); json.dumps(c)
+
+def the_percentage_rule_by_itself():
+    """R7 from a calculation of its own: the middle slope of all pairs of the last five logarithms, carried five years on. The comparison of R7b cannot see a fault in the rule, since both its sides use it; this one does."""
+    assert B.same_as_R7(P,F); seen=0
+    for j,t in enumerate(F["years"]):
+        for i in np.flatnonzero(F["open"][:,j]):
+            v=F["h"][i,t-P.first-4:t-P.first+1]; k=[a for a in range(5) if v[a]==v[a]]; slope=np.median([(np.log(v[b])-np.log(v[a]))/(b-a) for a in k for b in k if b>a]); start=np.median([np.log(v[a])-slope*(a-4) for a in k]); want=any(np.exp(start+slope*m)<=P.floor[i] for m in range(1,6)) or v[4]<=P.floor[i]
+            if len(k)==5: seen+=1; assert F["flag"][1][i,j]==want,(i,t)
+    assert seen>1000
+    kept=X.trend; X.trend=lambda h,*a,**k:dict(flag=np.zeros(len(h)))
+    try: assert B.same_as_R7(P,dict(F,flag=np.where(np.isfinite(F["flag"]),0.,n)))
+    finally: X.trend=kept
 
 def the_same_forecasts():
     """The warnings read here are the headline's own, and watching the tracker leaves it as it was."""
@@ -74,16 +121,24 @@ def spells_from_rainfall():
 def every_admissible_outcome():
     """The bounds against every one of the 2 to the power of k ways to fill in what is unknown."""
     for s in range(12):
-        g=np.random.default_rng(s); m=14; y=(g.random(m)<.4).astype(float); y[:2]=[0,1]; y[-7:]=n; t,a=((g.random(m)<v).astype(float) for v in (.5,.4)); a[g.integers(2,m)]=n; b=B.both_ways(dict(tracker=t,R7=a),y,np.ones(m,bool)); J=lambda v,z,k:v[k&(z==1)].mean()-v[k&(z==0)].mean(); got=[]
+        g=np.random.default_rng(s); m=14; y=(g.random(m)<.4).astype(float); y[:2]=[0,1]; y[-7:]=n; t,a=((g.random(m)<v).astype(float) for v in (.5,.4)); a[g.integers(2,m)]=n; b=B.both_ways(dict(tracker=t,R7=a),y,np.ones(m,bool)); b,no=b; J=lambda v,z,k:v[k&(z==1)].mean()-v[k&(z==0)].mean(); got=[]; assert not any(no.values())
         for fill in itertools.product((0,1),repeat=7): z=np.r_[y[:7],fill]; k=np.isfinite(a); got.append((J(t,z,np.ones(m,bool)),J(t,z,k)-J(a,z,k),t[z==1].mean(),t[z==0].mean()))
         got=np.array(got); np.testing.assert_allclose([b["J"],b["R7"],b["hit_rate"],b["false_alarm_rate"]],np.c_[got.min(0),got.max(0)],atol=1e-12)
+    for y0 in ([1.]*3,[0.]*3,[],[1.,0.]):                                                                 # one class known, or none: the range of the completions that give a figure, and a word where some give none
+        for s in range(6):
+            g=np.random.default_rng([s,len(y0)]); m=len(y0)+5; t,a=((g.random(m)<.5).astype(float) for _ in "ab"); b,no=B.both_ways(dict(tracker=t,R7=a),np.r_[y0,[n]*5],np.ones(m,bool)); got=[]
+            for fill in itertools.product((0.,1.),repeat=5): z=np.r_[y0,fill]; p,q=z==1,z==0; mean=lambda v,k:v[k].mean() if k.any() else n; got.append((mean(t,p)-mean(t,q),mean(t-a,p)-mean(t-a,q),mean(t,p),mean(t,q)))
+            got=np.array(got); np.testing.assert_allclose([b["J"],b["R7"],b["hit_rate"],b["false_alarm_rate"]],np.c_[np.nanmin(got,0),np.nanmax(got,0)],atol=1e-12); assert [no[k] for k in ("J","R7","hit_rate","false_alarm_rate")]==np.isnan(got).any(0).tolist()
+    b,_=B.both_ways(dict(tracker=np.array([1.,0.,1.,0.])),np.array([1.,0.,n,n]),np.ones(4,bool)); assert b["J"]==(0.,1.)               # windows that share Januaries: in truth 2/3 in either case, so that these are outer bounds
+    w=lambda *v:tuple(float(X.outcomes(np.array([[20.,20,20,*v,20,20,20]]),c,np.array([10.]))[0]) for c in (0,1)); assert {w(a,b) for a in (5.,20.) for b in (5.,20.)}=={(0.,0.),(1.,1.)}
 
 def vanished_wells_can_undo_it():
     """A lead that outcomes nobody knows could overturn is said to depend on them; one that nothing overturns is said to survive; a single check that depends is enough to refuse the word."""
     m=60; y=np.zeros((m,4)); y[:,1]=1; good=y.copy(); bad=1-y; h=np.full((m,30),20.); p=small(h,1990,xy=np.c_[np.arange(m)*100.,np.zeros(m)]); flag=np.stack([good,bad,bad,bad,bad]); f=dict(flag=flag,y=y,open=y>=0,h=h,years=np.arange(2010,2014)); a=B.vanished(p,f,50); assert a["windows_left_unresolved"]==0 and a["scores_survive"]
-    u=y.copy(); u[5:,:]=n; b=B.vanished(p,dict(f,y=u),50); assert b["windows_left_unresolved"]==220 and not b["scores_survive"] and b["checks"]["R7"]=="depends on them" and b["by_reason"]=={"record_ends":0,"record_goes_on_after_a_gap":220} and b["warned"]["tracker"]==55 and b["by_level_at_the_forecast"]["5 to 15 feet"]==220
+    u=y.copy(); u[5:,:]=n; b=B.vanished(p,dict(f,y=u),50); assert b["windows_left_unresolved"]==220 and not b["scores_survive"] and b["checks"]["R7"]==B.UNSETTLED and "outer bounds" in b["about_the_range"] and b["by_reason"]=={"record_ends":0,"record_goes_on_after_a_gap":220} and b["warned"]["tracker"]==55 and b["by_level_at_the_forecast"]["5 to 15 feet"]==220
     u=y.copy(); u[0,0]=n; c=B.vanished(p,dict(f,y=u),50); assert c["scores_survive"] and c["lowest_and_highest"]["J"][0]<1
     h=h.copy(); h[:,24:]=n; assert B.vanished(p,dict(f,h=h,y=np.where(np.arange(4)>1,n,y)),50)["by_reason"]=={"record_ends":120,"record_goes_on_after_a_gap":0}
+    u=np.where(np.arange(4)==1,n,y); d=B.vanished(p,dict(f,y=u),50); assert d["some_completion_gives_no_figure"]["J"] and not d["scores_survive"] and d["checks"]["R7"]==B.UNSETTLED and d["lowest_and_highest"]["J"][0] is not None; json.dumps(d)
     same=np.stack([good,bad,good,bad,bad]); assert B.vanished(p,dict(f,flag=same),50)["checks"]["R7L"]=="fires in every case"
 
 def memory_starts_again():
@@ -118,7 +173,7 @@ def earlier_years():
 
 def nothing_left_unsaid():
     """A run that section 8 lists and nobody made is named; one made twice, or beside another headline, stops the work."""
-    r=[dict(run=k,headline=SEALED["inputs"]) for k in B.EXPECTED_RUNS]; assert B.missing_runs(r,SEALED)==[] and B.missing_runs(r[1:],SEALED)==[B.EXPECTED_RUNS[0]] and refused(B.missing_runs,r+r[:1],SEALED) and refused(B.missing_runs,[dict(r[0],headline="x")],SEALED)
+    r=[dict(run=k,headline=SEALED["inputs"]) for k in B.EXPECTED_RUNS]; assert B.missing_runs(r,SEALED)==[] and B.missing_runs(r[1:],SEALED)==[B.EXPECTED_RUNS[0]] and refused(B.missing_runs,r+r[:1],SEALED) and refused(B.missing_runs,[dict(r[0],headline="x")],SEALED) and refused(B.missing_runs,[dict(run=r[0]["run"])],SEALED) and refused(B.missing_runs,[dict(r[0],run="a run of no known name")],SEALED)
     assert set(B.variants(RAW))<=set(B.EXPECTED_RUNS)
 
 def older_gates_by_hand():
@@ -127,8 +182,8 @@ def older_gates_by_hand():
     for k in B.POINTS: v=min(pick(.1,k),pick(.2,k)); assert g["chance_of_clearing_"+k]==dict(chance=round(v,4),met=v>=.8)
     assert g["ten_collapses"]==dict(found=85,met=True) and not B.older_gates(dict(c,sites_that_collapse=9))["ten_collapses"]["met"] and B.older_gates(dict(c,sites=100))["chance_of_clearing_r1_50_20"]["met"] is None
 
-KEPT=X.tracker
-CHECKS=(opened_by_the_seal_alone,the_same_forecasts,lines_by_loop,parts_add_up,droughts_by_hand,spells_from_rainfall,every_admissible_outcome,vanished_wells_can_undo_it,memory_starts_again,versions_are_the_models_own,one_thing_changed,earlier_years,nothing_left_unsaid,older_gates_by_hand)
+KEPT=X.tracker; RAIN=W.weather(3); LAND=.4*np.exp(.08*np.random.default_rng(6).standard_normal((120,RAW.q.shape[1]))); LAND[:,np.arange(LAND.shape[1])+RAW.first<1997]=n; DOORS=((B.report,()),(B.run,("x",RAW)),(B.climate_run,(RAIN[0],)),(B.satellite,(LAND,RAIN[0])))
+CHECKS=(opened_by_the_seal_alone,registered_or_a_trial,climate_and_satellite_through_the_door,the_percentage_rule_by_itself,the_same_forecasts,lines_by_loop,parts_add_up,droughts_by_hand,spells_from_rainfall,every_admissible_outcome,vanished_wells_can_undo_it,memory_starts_again,versions_are_the_models_own,one_thing_changed,earlier_years,nothing_left_unsaid,older_gates_by_hand)
 SOURCE=Path(B.__file__).read_text()
 def text(old,new):
     if SOURCE.count(old)!=1: raise SystemExit(f"the passage to change is there {SOURCE.count(old)} times: {old}")
@@ -136,7 +191,21 @@ def text(old,new):
 ERRORS=(
     ("scores shown on the word of the caller",text('or c!=sealed["counts"]: raise','or False: raise').replace('if c["go_ahead"] else None','if sealed["counts"]["go_ahead"] else None'),opened_by_the_seal_alone),
     ("other inputs let in",text('if X.fingerprint(p,sealed["draws"])!=sealed["inputs"]:','if False:'),opened_by_the_seal_alone),
-    ("fewer draws let through",text('if not trial and sealed["draws"]!=X.DRAWS:','if False:'),opened_by_the_seal_alone),
+    ("fewer draws or resamples let through",text('if sealed["draws"]!=X.DRAWS or resamples!=X.RESAMPLES:','if False:'),registered_or_a_trial),
+    ("forecasts at hand taken on the caller's word",text('if not isinstance(ready,Opened) or ready.trial!=trial or not ready.inputs==sealed["inputs"]==X.fingerprint(p,sealed["draws"]): raise','if False: raise'),opened_by_the_seal_alone),
+    ("a report before registration",text("    X.registered(p)\n",""),registered_or_a_trial),
+    ("reports by scripts that were not registered",text('if not REPORTS.exists() or json.loads(REPORTS.read_text())["recipe"]!=recipe(): raise','if False: raise'),registered_or_a_trial),
+    ("settings of the reports left out of their mark",text("LOADED,X.settings(OWN),","LOADED,"),registered_or_a_trial),
+    ("a report before the scores",text("if result is None: raise","if False: raise"),registered_or_a_trial),
+    ("the result of another test taken",text('result.get("inputs")!=sealed["inputs"] or ','False or '),registered_or_a_trial),
+    ("a failure read where there is none",text('failed=result is not None and result["verdict"]=="fail"','failed=True'),climate_and_satellite_through_the_door),
+    ("the land of other sites",text("land[[at[n] for n in a.p.name]]","land[:len(a.p.name)]"),climate_and_satellite_through_the_door),
+    ("the climate run scored on site-years of its own",text("use=made&np.all([np.isfinite(v) for v in flags.values()],0)","use=made"),climate_and_satellite_through_the_door),
+    ("completions without a figure passed over in silence",text("bool((~ok).any())","False"),every_admissible_outcome),
+    ("the whole range lost to one completion without a figure",text("if ok.any() else (np.nan,np.nan))","if ok.all() else (np.nan,np.nan))"),every_admissible_outcome),
+    ("survival claimed although some completion gives no figure",text("lo<=0<hi or undefined[n]","lo<=0<hi"),vanished_wells_can_undo_it),
+    ("a run that does not say beside which headline",text('if r.get("headline")!=sealed["inputs"]','if r.get("headline",sealed["inputs"])!=sealed["inputs"]'),nothing_left_unsaid),
+    ("a run of no known name",text('if r.get("run") not in EXPECTED_RUNS: raise','if False: raise'),nothing_left_unsaid),
     ("the tracker left changed after it was watched",text("finally: X.tracker=kept","finally: pass"),the_same_forecasts),
     ("each forecaster on forecasts of its own",text("for v in flags.values(): use=use&np.isfinite(v)","pass"),lines_by_loop),
     ("scores shown for a handful of sites",text("if n<LEAST_SITES:","if n<1:"),lines_by_loop),
@@ -148,8 +217,8 @@ ERRORS=(
     ("wet spells read from the dry end",text("{y:-x for y,x in by.items()} if wet else by","by"),spells_from_rainfall),
     ("only the two extremes tried: all collapse, or none",text("m=np.arange(n+1);","m=np.array([0,n]);"),every_admissible_outcome),
     ("unknown outcomes passed over",text("u=np.sort(d[use&~np.isfinite(y)])","u=np.zeros(0)"),every_admissible_outcome),
-    ("rivals judged where they gave no answer",text("use=made&np.isfinite(v); out[n]=ends(np.where(use,t-v,0),use)","out[n]=ends(np.where(np.isfinite(v),t-v,t),made)"),every_admissible_outcome),
-    ("survival read from the best case",text('"passes in every case" if lo>0','"passes in every case" if hi>0'),vanished_wells_can_undo_it),
+    ("rivals judged where they gave no answer",text("use=made&np.isfinite(v); out[n],undefined[n]=ends(np.where(use,t-v,0),use)","out[n],undefined[n]=ends(np.where(np.isfinite(v),t-v,t),made)"),every_admissible_outcome),
+    ("survival read from the best case",text('"passes in every case" if lo>0','"passes in every case" if hi>0').replace("UNSETTLED if lo<=0<hi or","UNSETTLED if"),vanished_wells_can_undo_it),
     ("a vanished well told as a gap",text('if np.isfinite(h[i,c+X.HORIZON+1:]).any() else','if True else'),vanished_wells_can_undo_it),
     ("R4 read across the gap",text("x[gap[-1]+1:] if len(gap) else x","x[np.isfinite(x)]"),memory_starts_again),
     ("R4 started after the first gap and not the last",text("gap[-1]+1","gap[0]+1"),memory_starts_again),
@@ -162,6 +231,8 @@ ERRORS=(
     ("missing runs passed over",text("return [n for n in EXPECTED_RUNS if n not in names]","return []"),nothing_left_unsaid),
     ("the kinder of the two shares taken",text("v=min(best)","v=max(best)"),older_gates_by_hand),
     ("a chance read from a larger test than was found",text('int(r["D"])<=c["sites_that_collapse"]',"True"),older_gates_by_hand))
+def wrong_rule(h,linear=False,floor=30.,**k): return X_TREND(h,True,floor,**k)
+X_TREND=X.trend
 def main():
     warnings.simplefilter("ignore",RuntimeWarning)
     for c in CHECKS: c(); print("PASS",c.__name__,"-",c.__doc__.split("\n")[0],flush=True)
@@ -169,8 +240,13 @@ def main():
     for name,change,check in ERRORS:
         exec(compile(change,B.__file__,"exec"),B.__dict__)
         try: check()
-        except (AssertionError,IndexError,ValueError,KeyError,TypeError) as e: print("CAUGHT",name,"" if isinstance(e,AssertionError) else f"({type(e).__name__}: {str(e)[:60]})",flush=True)
+        except (AssertionError,AttributeError,IndexError,ValueError,KeyError,TypeError) as e: print("CAUGHT",name,"" if isinstance(e,AssertionError) else f"({type(e).__name__}: {str(e)[:60]})",flush=True)
         else: raise SystemExit(f"NOT CAUGHT: {name}")
         finally: X.tracker=KEPT; B.__dict__.clear(); B.__dict__.update(whole)
-    print(f"ALL {len(CHECKS)} CHECKS PASSED, ALL {len(ERRORS)} ERRORS CAUGHT")
+    X.trend=wrong_rule; kept=globals()["F"]; globals()["F"]=X.forecasts(P,DRAWS)                          # a fault in the rule, which both sides of R7b would share
+    try: the_percentage_rule_by_itself()
+    except AssertionError: print("CAUGHT the percentage rule carried on as a straight line")
+    else: raise SystemExit("NOT CAUGHT: the percentage rule carried on as a straight line")
+    finally: X.trend=X_TREND; globals()["F"]=kept
+    print(f"ALL {len(CHECKS)} CHECKS PASSED, ALL {len(ERRORS)+1} ERRORS CAUGHT")
 if __name__=="__main__": main()

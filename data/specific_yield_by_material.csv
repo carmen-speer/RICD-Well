@@ -1,72 +1,72 @@
-code,material,grade,specific_yield_percent,low,high,basis
-sh,shale,1,,,,no value in the table
-c,clay,1,2,0,5,table
-coal,coal,1,,,,no value in the table
-br,bedrock,1,,,,no value in the table
-rb,red bed,1,,,,no value in the table
-r,rock,1,,,,no value in the table
-sst,siltstone,1,,,,no value in the table
-fsc,fine silty clay,2,5,0,19,between silt and clay
-fmsc,fine to medium silty clay,2,5,0,19,between silt and clay
-sc,silty clay,2,5,0,19,between silt and clay
-msc,medium silty clay,2,5,0,19,between silt and clay
-fcrssc,fine to coarse silty clay,2,5,0,19,between silt and clay
-mcrssc,medium to coarse silty clay,2,5,0,19,between silt and clay
-fsdc,fine sandy clay,2,7,3,12,table (sandy clay)
-fmsdc,fine to medium sandy clay,2,7,3,12,table (sandy clay)
-msdc,medium sandy clay,2,7,3,12,table (sandy clay)
-sdc,sandy clay,2,7,3,12,table (sandy clay)
-fcrssdc,fine to coarse sandy clay,2,7,3,12,table (sandy clay)
-mcrssdc,medium to coarse sandy clay,2,7,3,12,table (sandy clay)
-crssc,coarse sandy clay,2,7,3,12,table (sandy clay)
-cs,clayey silt,2,5,0,19,between silt and clay
-fs,fine silt,2,8,3,19,table (silt)
-s,silt,2,8,3,19,table (silt)
-ts,top soil,2,,,,no value in the table
-o,overburden,2,,,,no value in the table
-m,marl,2,,,,no value in the table
-ca,calcified material (limestone/caliche),2,7.5,5,10,mean of values assigned in two California studies quoted in the paper
-fds,fine sandy silt,3,14.5,3,28,between silt and sand
-fmds,fine to medium sandy silt,3,15.8,3,32,between silt and sand
-mds,medium sandy silt,3,17,3,32,between silt and sand
-sds,sandy silt,3,16.3,3,35,between silt and sand
-fcrsds,fine to coarse sandy silt,3,16.3,3,35,between silt and sand
-mcrsds,medium to coarse sandy silt,3,17.2,3,35,between silt and sand
-crsds,coarse sandy silt,3,17.5,3,35,between silt and sand
-gc,gravelly clay,3,12.7,0,35,between clay and gravel
-ss,sandstone,3,,,,no value in the table
-csnd,clayey sand,3,13.3,0,35,between clay and sand
-fss,fine silty sand,3,14.5,3,28,between silt and sand
-fmss,fine to medium silty sand,3,15.8,3,32,between silt and sand
-ssnd,silty sand,3,16.3,3,35,between silt and sand
-mss,medium silty sand,3,17,3,32,between silt and sand
-fcrsss,fine to coarse silty sand,3,16.3,3,35,between silt and sand
-mcrsss,medium to coarse sandy silt,3,17.2,3,35,between silt and sand
-crsss,coarse silty sand,3,17.5,3,35,between silt and sand
-u,unknown,3,,,,no value in the table
-cesd/cg,cemented sand and/or gravel,3,10.5,5,18,mean of values assigned in California studies quoted in the paper
-fsnd,fine sand,3,21,10,28,table
-fmsnd,fine to medium sand,3,23.5,10,32,mean of the table's sands in this range
-snd,sand,4,24.7,10,35,mean of the table's sands in this range
-msnd,medium sand,4,26,15,32,table
-fcrssnd,fine to coarse sand,4,24.7,10,35,mean of the table's sands in this range
-fmcrssnd,fine to medium coarse sand,4,24.7,10,35,mean of the table's sands in this range
-mcrssnd,medium to coarse sand,4,26.5,15,35,mean of the table's sands in this range
-crssnd,coarse sand,4,27,20,35,table
-cg,clayey gravel,4,12.7,0,35,between clay and gravel
-sg,silty gravel,4,15.7,3,35,between silt and gravel
-fsdg,fine sand and gravel,5,25,20,35,table (gravelly sand)
-fmsdg,fine to medium sand and gravel,5,25,20,35,table (gravelly sand)
-msdg,medium sand and gravel,5,25,20,35,table (gravelly sand)
-sdg,sand and gravel,5,25,20,35,table (gravelly sand)
-fcrssdg,fine to coarse sand and gravel,5,25,20,35,table (gravelly sand)
-mcrssdg,medium to coarse sand and gravel,5,25,20,35,table (gravelly sand)
-crssdg,coarse sand and gravel,5,25,20,35,table (gravelly sand)
-fcrssg,fine to coarse sandy gravel,5,25,20,35,table (gravelly sand)
-fg,fine gravel,5,25,21,35,table
-fmg,fine to medium gravel,5,24,13,35,mean of the table's gravels in this range
-mg,medium gravel,5,23,13,26,table
-g,gravel,5,23.3,12,35,mean of the table's gravels in this range
-fcrsg,fine to coarse gravel,5,23.3,12,35,mean of the table's gravels in this range
-mcrsg,medium to coarse gravel,5,22.5,12,26,mean of the table's gravels in this range
-crsg,coarse gravel,5,22,12,26,table
+code,material,grade,specific_yield_percent,low,high,basis,line
+sh,shale,1,,,,no value in the table,
+c,clay,1,2,0,5,table,clay
+coal,coal,1,,,,no value in the table,
+br,bedrock,1,,,,no value in the table,
+rb,red bed,1,,,,no value in the table,
+r,rock,1,,,,no value in the table,
+sst,siltstone,1,,,,no value in the table,
+fsc,fine silty clay,2,5,0,19,between silt and clay,silty clay
+fmsc,fine to medium silty clay,2,5,0,19,between silt and clay,silty clay
+sc,silty clay,2,5,0,19,between silt and clay,silty clay
+msc,medium silty clay,2,5,0,19,between silt and clay,silty clay
+fcrssc,fine to coarse silty clay,2,5,0,19,between silt and clay,silty clay
+mcrssc,medium to coarse silty clay,2,5,0,19,between silt and clay,silty clay
+fsdc,fine sandy clay,2,7,3,12,table (sandy clay),sandy clay
+fmsdc,fine to medium sandy clay,2,7,3,12,table (sandy clay),sandy clay
+msdc,medium sandy clay,2,7,3,12,table (sandy clay),sandy clay
+sdc,sandy clay,2,7,3,12,table (sandy clay),sandy clay
+fcrssdc,fine to coarse sandy clay,2,7,3,12,table (sandy clay),sandy clay
+mcrssdc,medium to coarse sandy clay,2,7,3,12,table (sandy clay),sandy clay
+crssc,coarse sandy clay,2,7,3,12,table (sandy clay),sandy clay
+cs,clayey silt,2,5,0,19,between silt and clay,silty clay
+fs,fine silt,2,8,3,19,table (silt),silt
+s,silt,2,8,3,19,table (silt),silt
+ts,top soil,2,,,,no value in the table,
+o,overburden,2,,,,no value in the table,
+m,marl,2,,,,no value in the table,
+ca,calcified material (limestone/caliche),2,7.5,5,10,mean of values assigned in two California studies quoted in the paper,calcified material
+fds,fine sandy silt,3,14.5,3,28,between silt and sand,silt with fine sand
+fmds,fine to medium sandy silt,3,15.8,3,32,between silt and sand,silt with fine to medium sand
+mds,medium sandy silt,3,17,3,32,between silt and sand,silt with medium sand
+sds,sandy silt,3,16.3,3,35,between silt and sand,silt with sand
+fcrsds,fine to coarse sandy silt,3,16.3,3,35,between silt and sand,silt with sand
+mcrsds,medium to coarse sandy silt,3,17.2,3,35,between silt and sand,silt with medium to coarse sand
+crsds,coarse sandy silt,3,17.5,3,35,between silt and sand,silt with coarse sand
+gc,gravelly clay,3,12.7,0,35,between clay and gravel,clay with gravel
+ss,sandstone,3,,,,no value in the table,
+csnd,clayey sand,3,13.3,0,35,between clay and sand,clay with sand
+fss,fine silty sand,3,14.5,3,28,between silt and sand,silt with fine sand
+fmss,fine to medium silty sand,3,15.8,3,32,between silt and sand,silt with fine to medium sand
+ssnd,silty sand,3,16.3,3,35,between silt and sand,silt with sand
+mss,medium silty sand,3,17,3,32,between silt and sand,silt with medium sand
+fcrsss,fine to coarse silty sand,3,16.3,3,35,between silt and sand,silt with sand
+mcrsss,medium to coarse sandy silt,3,17.2,3,35,between silt and sand,silt with medium to coarse sand
+crsss,coarse silty sand,3,17.5,3,35,between silt and sand,silt with coarse sand
+u,unknown,3,,,,no value in the table,
+cesd/cg,cemented sand and/or gravel,3,10.5,5,18,mean of values assigned in California studies quoted in the paper,cemented sand and/or gravel
+fsnd,fine sand,3,21,10,28,table,fine sand
+fmsnd,fine to medium sand,3,23.5,10,32,mean of the table's sands in this range,fine to medium sand
+snd,sand,4,24.7,10,35,mean of the table's sands in this range,sand
+msnd,medium sand,4,26,15,32,table,medium sand
+fcrssnd,fine to coarse sand,4,24.7,10,35,mean of the table's sands in this range,sand
+fmcrssnd,fine to medium coarse sand,4,24.7,10,35,mean of the table's sands in this range,sand
+mcrssnd,medium to coarse sand,4,26.5,15,35,mean of the table's sands in this range,medium to coarse sand
+crssnd,coarse sand,4,27,20,35,table,coarse sand
+cg,clayey gravel,4,12.7,0,35,between clay and gravel,clay with gravel
+sg,silty gravel,4,15.7,3,35,between silt and gravel,silty gravel
+fsdg,fine sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+fmsdg,fine to medium sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+msdg,medium sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+sdg,sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+fcrssdg,fine to coarse sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+mcrssdg,medium to coarse sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+crssdg,coarse sand and gravel,5,25,20,35,table (gravelly sand),gravelly sand
+fcrssg,fine to coarse sandy gravel,5,25,20,35,table (gravelly sand),gravelly sand
+fg,fine gravel,5,25,21,35,table,fine gravel
+fmg,fine to medium gravel,5,24,13,35,mean of the table's gravels in this range,fine to medium gravel
+mg,medium gravel,5,23,13,26,table,medium gravel
+g,gravel,5,23.3,12,35,mean of the table's gravels in this range,gravel
+fcrsg,fine to coarse gravel,5,23.3,12,35,mean of the table's gravels in this range,gravel
+mcrsg,medium to coarse gravel,5,22.5,12,26,mean of the table's gravels in this range,medium to coarse gravel
+crsg,coarse gravel,5,22,12,26,table,coarse gravel

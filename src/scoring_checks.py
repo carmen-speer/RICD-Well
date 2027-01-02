@@ -164,10 +164,17 @@ def whole_sets_alone():
     """One rerun of 500 decides nothing, for or against; a rerun given twice, one never asked for, half a row, an impossible lead, other inputs, or a row that does not say how many reports could not be put back, stop the run."""
     r=reruns(); one=lambda k:[x for x in r if not (x["kind"]=="pumping" and x["number"]!=k)]; a=X.about_reruns(one(3),"pumping",500); assert a["check"]=="not evaluable" and "1 of 500" in a["reason"] and X.about_reruns([dict(x,leads=[-1,-1]) for x in one(3)],"pumping",500)["check"]=="not evaluable"
     assert X.about_reruns(r,"pumping",500,"a")["check"]=="passed" and X.about_reruns(r,"pumping lean",1)["check"]=="passed"
-    for bad in (r+[r[0]],[dict(r[0],number=500)],[dict(r[0],leads=[.1])]+r[1:],[dict(r[0],leads=[.1,3.])]+r[1:],[dict(r[0],leads=[.1,np.inf])]+r[1:],[dict(r[0],inputs="b")]+r[1:],[{k:v for k,v in r[0].items() if k!="not_put_back"}]+r[1:],*([dict(r[0],not_put_back=v)]+r[1:] for v in (n,-1.,1.5,None)),[dict(r[0],number=0.)]+r[1:],[dict(r[0],number=False)]+r[1:]):
+    for bad in (r+[r[0]],[dict(r[0],number=500)],[dict(r[0],leads=[.1])]+r[1:],[dict(r[0],leads=[.1,3.])]+r[1:],[dict(r[0],leads=[.1,np.inf])]+r[1:],[dict(r[0],inputs="b")]+r[1:],[{k:v for k,v in r[0].items() if k!="not_put_back"}]+r[1:],*([dict(r[0],not_put_back=v)]+r[1:] for v in (n,-1.,1.5,None)),[dict(r[0],number=0.)]+r[1:],[dict(r[0],number=False)]+r[1:],r+[dict(kind="typo",number=0)],*([dict(r[0],**x)]+r[1:] for x in (dict(age_at_first_sight=-9),dict(age_at_first_sight=0),dict(age_at_first_sight=1.5),dict(reports_read_as_corrected=-1),dict(not_put_back_of_the_headline=2.),dict(not_put_back_of_the_rerun="a")))):
         try: X.gathered(bad,"pumping",500,"a")
         except ValueError: pass
         else: raise AssertionError("a malformed set of reruns was taken")
+    for k,x in (("pumping lean",dict(kinds_of_future="none")),("pumping lean",dict(kinds_of_future={0:dict(reports=-1)})),("bedrock",dict(sites_unscored=-1)),("bedrock",dict(forecasts_without_yield=.5))):
+        try: X.about_reruns([dict(y,**x) if y["kind"]==k else y for y in r],k,X.EXPECTED[k],"a")
+        except ValueError: pass
+        else: raise AssertionError(f"an impossible row was taken: {x}")
+    try: X.verdict(BASE,F0,dict(go_ahead=True),[dict(kind="typo",number=0)],20)
+    except ValueError: pass
+    else: raise AssertionError("a rerun of no known kind passed over by the verdict")
     a=X.about_reruns([dict(x,not_put_back=.2) for x in r],"pumping",500); assert a["check"]=="not evaluable" and "20.0%" in a["reason"]
 
 def stages_apart():
@@ -257,7 +264,7 @@ def donors_are_what_the_copies_hold():
     few=[replace(v,covered=np.where(year[None]==v.year-1,v.covered&(np.arange(len(BASE.q))<30)[:,None],v.covered)) for v in BASE.copies]; few=[replace(v,q=np.where(v.covered,v.q,n),force=v.force&v.covered) for v in few]; x=X.donors_from(replace(BASE,copies=tuple(few))); assert x["age"]==2 and x["pairs_by_age"][1]==90
     assert X.donors_from(replace(BASE,copies=())) is None
     p=X.keep(W.place(4,400,whole_block=True,start=(55,200))); r=X.rerun_leads(p,"pumping lean",[0],draws=20)+X.rerun_leads(p,"pumping",[0,1],draws=20); a,b=(X.about_reruns(r,k,m) for k,m in (("pumping lean",1),("pumping",2)))                      # and the verdict says what the checks rest on
-    assert a["age_at_first_sight"]==b["age_at_first_sight"]==1 and set(range(3))<=set(a["kinds_of_future"]) and a["reports_with_januaries_to_come"]>0 and abs(sum(b["donors_found"].values())-1)<1e-3
+    assert a["age_at_first_sight"]==b["age_at_first_sight"]==1 and set(range(3))<=set(a["kinds_of_future"]) and a["januaries_to_come_alone"]+a["both_to_come_and_missing"]>0 and abs(sum(b["donors_found"].values())-1)<1e-3
 
 def nothing_disturbed_nothing_changed():
     """A rerun in which no report changes gives the very same warnings, since headline and reruns draw the same numbers."""
@@ -298,6 +305,11 @@ def rock_reaches_every_reader():
             try: go()
             except ValueError: pass
             else: raise AssertionError(f"ground and headline disagree: {list(off)}")
+    whole_=dict(s_mean=BASE.s_mean,s_error=BASE.s_error,floor=BASE.floor,since=BASE.since)
+    for g in ({},{k:v for k,v in whole_.items() if k!="since"},dict(whole_,bed=BASE.bed)):
+        try: X.stage_three(replace(BASE,ground=lambda e,g=g:g),20)
+        except ValueError as e: assert "are read" in str(e)
+        else: raise AssertionError(f"ground that gives {list(g)} let in")
     try: X.disturb_bedrock(replace(BASE,ground=None),[2.],np.random.default_rng(1))
     except ValueError: pass
     else: raise AssertionError("rock disturbed without the logs")
@@ -313,14 +325,20 @@ def materials_of_the_table():
             c=pick(2); a=float(g.integers(20,81)); w=float(g.integers(2,20)); t=(",".join(c),f"{a:g},{100-a:g}"); k,s=M.shares_of(*t); k2,s2=layer(*t,value); assert abs(k-k2)<1e-12 and abs(s@M.VALUE-s2)<1e-12; rows.append((at,at+w,k,s,np.zeros(5))); other.append((at,at+w,k2,s2)); at+=w+(g.random()<.1)
         x=G.soaked_shares(rows,5.,55.); y=soaked_yield(other,5.,55.)[0]; seen.add(x is None); assert (x is None)==(not np.isfinite(y)) and (x is None or abs(x@M.VALUE-y)<1e-12 and abs(x.sum()-1)<1e-12)
     assert seen=={True,False} and G.soaked_shares([(0.,9.,1.,ONLY("c"),0)],0.,9.) is None; v=M.drawn(40000,X.stream); a,b=M.ENTRIES[:,1:].T; assert (v>=a[:,None]).all() and (v<=b[:,None]).all() and abs(v.mean(1)-M.VALUE).max()<.002; r=np.corrcoef(v); assert abs(r-np.eye(28)).max()<.03
-    p=(M.VALUE-a)/(b-a); np.testing.assert_allclose(v.std(1),(b-a)*np.sqrt(p*(1-p)/7),rtol=.03)
+    p=(M.VALUE-a)/(b-a); np.testing.assert_allclose(v.std(1),(b-a)*np.sqrt(p*(1-p)/7),rtol=.03); w=M.drawn(40000,X.stream,M.WIDE); np.testing.assert_allclose(w.std(1),(b-a)*np.sqrt(p*(1-p)/3),rtol=.03); t=M.drawn(40000,X.stream,together=M.TOGETHER)
+    from scipy.stats import spearmanr
+    for x in (w,t): assert (x>=a[:,None]).all() and (x<=b[:,None]).all() and abs(x.mean(1)-M.VALUE).max()<.003
+    np.testing.assert_allclose(t.std(1),v.std(1),rtol=.03); r=spearmanr(t.T)[0][np.triu_indices(28,1)]; assert abs(r-6/np.pi*np.arcsin(M.TOGETHER/2)).max()<.03 and abs(spearmanr(w.T)[0][np.triu_indices(28,1)]).max()<.03
+    kept=M.ENTRIES.copy(); M.ENTRIES[1]=M.ENTRIES[0]
+    try: x=M.drawn(2000,X.stream); assert abs(np.corrcoef(x[0],x[1])[0,1])<.1                              # two lines that hold equal numbers are still two lines
+    finally: M.ENTRIES[:]=kept
 
 def one_value_everywhere():
     """In each draw a material yields the same at every site, in every year and every rerun; what the log leaves uncertain is the site's own."""
     B,N=4,3; h=np.zeros((B,N,28)); h[[0,1]]=ONLY("fsnd"); h[2]=ONLY("mg"); h[3]=(ONLY("fsnd")+ONLY("mg"))/2; p=small(np.full((B,N),50.),holds=h); p=replace(p,s_mean=h@M.VALUE,s_error=np.zeros((B,N))); z=np.random.default_rng(1).standard_normal((B,4000)); a,b=X.yields(p,0,z),X.yields(p,2,z); assert X.problems(p)==[]
     assert np.array_equal(a[0],a[1]) and np.array_equal(a,b) and abs(np.corrcoef(a[0],a[2])[0,1])<.05 and np.allclose(a[3],(a[0]+a[2])/2) and abs(a[0].std()-.18*np.sqrt(11/18*7/18/7))<.002
     c=X.yields(replace(p,s_error=np.full((B,N),.02)),0,z); assert .3<np.corrcoef(c[0],c[1])[0,1]<.9 and np.allclose(X.yields(replace(p,holds=None),0,z),(h@M.VALUE)[:,0,None])                                 # the site's own error beside the shared one
-    for bad in (dict(holds=h*1.1),dict(holds=-h),dict(holds=h[:,:,:-1]),dict(s_mean=p.s_mean+.01)): assert X.problems(replace(p,**bad))
+    for bad in (dict(holds=0*h),dict(s_mean=p.s_mean+n),dict(holds=h*1.1),dict(holds=-h),dict(holds=h[:,:,:-1]),dict(s_mean=p.s_mean+.01)): assert X.problems(replace(p,**bad))
 
 def yields_held_in_their_interval():
     """Where every material has a value of its own that the table does not know, the 90% interval of a site's yield holds the truth about as often as it says; without the draw of the materials it does so far too seldom."""
@@ -332,8 +350,17 @@ def yields_held_in_their_interval():
 
 def another_table():
     """The rerun with other values for the materials moves the tracker's yields alike wherever the ground is alike, leaves outcomes and rivals, and gives nothing where no materials are known; the registered run asks for them."""
-    raw=W.place(3,200,ground_of="off"); p=X.keep(raw); q=X.move_materials(p,X.stream("rerun","materials",0)); d=(q.s_mean-p.s_mean)[:,0]; v=np.linalg.lstsq(p.holds[:,0],d,rcond=None)[0]; assert abs(p.holds[:,0]@v-d).max()<1e-9 and abs(d).max()>.005; f,g=X.forecasts(p,30,with_R4=False),X.forecasts(q,30,with_R4=False)
+    raw=W.place(3,200,ground_of="off"); p=X.keep(raw); q=X.move_materials(p,X.stream("rerun","materials",0)); a,b=M.ENTRIES[:,1:].T; z=np.zeros((len(p.name),50)); S=X.yields(q,3,z); d=S[:,0]-p.s_mean[:,3]; assert (q.table>=a).all() and (q.table<=b).all() and np.allclose(d,p.holds[:,3]@(q.table-M.VALUE)) and abs(d).max()>.005 and (S==S[:,:1]).all() and X.yields(q,3,z+1)[0,0]>S[0,0] and X.yields(p,3,z).std(1).max()>.005          # one table in every draw; only the error of the site is left
+    assert X.problems(q)==[] and X.problems(replace(q,table=q.table[:-1])) and X.problems(replace(q,holds=None)) and X.fingerprint(q,20)!=X.fingerprint(p,20)
+    try: X.registered(q)
+    except ValueError as e: assert "own table" in str(e)
+    else: raise AssertionError("a rerun's table taken for the registered one")
+    f,g=X.forecasts(p,30,with_R4=False),X.forecasts(q,30,with_R4=False)
     assert np.array_equal(f["flag"][1:3],g["flag"][1:3],equal_nan=True) and np.array_equal(f["y"],g["y"],equal_nan=True) and not np.array_equal(f["flag"][0],g["flag"][0],equal_nan=True); r=X.rerun_leads(p,"materials",[0,1],30); assert len(r)==2 and r[0]["leads"]!=r[1]["leads"] and X.rerun_leads(BASE,"materials",[0],30)==[] and X.rerun_leads(p,"materials",[1],30)[0]["leads"]==r[1]["leads"]
+    asked=[]; kept=X.drawn; X.drawn=lambda d,s,weight=None,together=0.:(asked.append((weight,together)) if d==1 else None) or kept(d,s,weight,together)
+    try: [X.rerun_leads(p,k,[0],30) for k in X.MATERIALS]
+    finally: X.drawn=kept
+    assert asked==[(None,0.),(M.WIDE,0.),(None,M.TOGETHER)] and set(X.MATERIALS)<=set(X.BESIDE)
     assert "materials" in X.BESIDE and X.about_reruns([dict(x) for x in r],"materials",2)["reruns"]==2
     try: X.stage_four(BASE,dict(draws=X.DRAWS,inputs="",counts={}))
     except ValueError as e: assert "materials" in str(e)
@@ -353,7 +380,7 @@ def settings_of_every_script():
     try: X.recipe(); raise AssertionError("a script changed after loading was passed over")
     except ValueError: pass
     finally: X.LOADED=loaded
-    h=np.zeros((*p.s_mean.shape,len(M.VALUE))); q=replace(p,holds=h,ground=None); kept=X.REGISTERED; X.REGISTERED=Path(tempfile.mkdtemp())/"recipe.json"
+    h=np.tile(ONLY("snd"),(*p.s_mean.shape,1)); q=replace(p,holds=h,s_mean=h@M.VALUE,ground=None); kept=X.REGISTERED; X.REGISTERED=Path(tempfile.mkdtemp())/"recipe.json"
     def refusal():
         try: X.stage_four(q,dict(draws=X.DRAWS,inputs="",counts={}))
         except ValueError as e: return str(e)
@@ -365,8 +392,8 @@ def settings_of_every_script():
 
 def ground_cannot_change_behind_the_seal():
     """What the ground was made from is copied: a log changed afterwards changes neither the yield nor the seal."""
-    grade=np.eye(5)[4]; L=G.Logs(np.zeros((5,2)),np.full(5,1980),np.full(5,80.),[[(0.,79.,1.,ONLY("sdg"),grade),(79.,80.,1.,ONLY("c"),grade)] for _ in range(5)],np.tile(ONLY("ca"),(5,1))); thick=np.array([60.]); at=G.ground(np.zeros((1,2)),L,thick,np.arange(1990,1993),1.,.02,.05,[30.],[1994]); a=at([0.])["s_mean"].copy()
-    L.layers[0][-1]=(79.,80.,1.,ONLY("sdg"),grade); L.year[:]=1999; thick[0]=20.; assert np.array_equal(at([0.])["s_mean"],a) and G.ground(np.zeros((1,2)),L,np.array([60.]),np.arange(1990,1993),1.,.02,.05,[30.],[1994]).mark!=at.mark
+    grade=np.eye(5)[4]; L=G.Logs(np.zeros((5,2)),np.full(5,1980),np.full(5,80.),[[(0.,79.,1.,ONLY("sdg"),grade),(79.,80.,1.,ONLY("c"),grade)] for _ in range(5)],np.tile(ONLY("ca"),(5,1))); thick=np.array([60.]); year=np.array([1979,1991,1992]); at=G.ground(np.zeros((1,2)),L,thick,year,1.,.02,.05,[30.],[1994]); a=at([0.])["s_error"].copy(); assert a.tolist()==[[.05,.02,.02]] and not getattr(W.place(3,20).ground,"mark","") and not getattr(X.keep(W.place(3,20)).ground,"mark","") and X.keep(replace(small([[60.]*3],1979),ground=at)).ground.mark!=at.mark
+    L.layers[0][-1]=(79.,80.,1.,ONLY("sdg"),grade); L.year[:]=1999; thick[0]=20.; year[0]=2005; assert np.array_equal(at([0.])["s_error"],a) and G.ground(np.zeros((1,2)),L,np.array([60.]),np.arange(1990,1993),1.,.02,.05,[30.],[1994]).mark!=at.mark
 
 def logs_until_five_are_usable():
     """The nearest five usable logs are found however many useless ones lie between; a useless log of the site's own gives way to its neighbours; each site has the coefficients of its own group."""
@@ -401,7 +428,13 @@ def only_what_was_read_counts():
         for a in at[s==i]:
             for t in range(f["years"][j]-BASE.first): want[BASE.points["right"][a],t]|=BASE.points["share"][a,t]>0
     assert np.array_equal(r,want&BASE.force) and r.any() and not r.all() and not X.read_as_corrected(BASE,dict(f,dated=f["open"])).any()
-    row=X.rerun_leads(BASE,"pumping",[0],20)[0]; assert row["reports_read_as_corrected"]==r.sum() and 0<=row["not_put_back"]<=1; kept=X.disturb_reports
+    row=X.rerun_leads(BASE,"pumping",[0],20)[0]; assert row["reports_read_as_corrected"]==r.sum()+row["reports_read_in_the_rerun_alone"] and 0<=row["not_put_back"]<=1; kept=X.disturb_reports
+    def one_site_silenced(q,force,*a):                                     # the reports that no donor fits belong to a site whose windows the disturbance closes
+        x,how=kept(q,force,*a); mine=np.zeros(len(q),bool); mine[BASE.points["right"][at[s==0]]]=True; x=x.copy(); x[mine]=n; return x,dict(how,cells=r&mine[:,None])
+    X.disturb_reports=one_site_silenced
+    try: row=X.rerun_leads(BASE,"pumping",[0],20)[0]; assert row["not_put_back_of_the_headline"]>0 and row["not_put_back"]>0 and row["not_put_back_of_the_rerun"]<row["not_put_back"]
+    finally: X.disturb_reports=kept
+    few,many=(X.forecasts(BASE,d,with_R4=False) for d in (2,60)); assert np.array_equal(few["open"],many["open"]) and np.array_equal(few["dated"],many["dated"])          # two draws tell which windows are open
     def none_put_back(q,force,*a): x,how=kept(q,force,*a); return x,dict(how,cells=~r&force)
     X.disturb_reports=none_put_back
     try: row=X.rerun_leads(BASE,"pumping",[0],20)[0]; assert row["not_put_back"]==0 and row["not_put_back_of_all"]>0
@@ -413,7 +446,7 @@ def a_hint_still_to_come():
         h=50-np.array([.1,.2,.7,.8,1.5,1.6])[:,None]*np.arange(N)
         if complete: h[-1,12]=9
         p=futures(h); T=N-1; owner=np.repeat(np.arange(6),200); q=np.full((1200,T),100.); q[owner==4,5]=50; q[owner==5,5]=150; p=replace(p,q=q,force=np.ones(q.shape,bool),points=dict(right=np.arange(1200),xy=p.xy[owner],share=np.ones(q.shape))); there=np.zeros(q.shape,bool); there[:,5]=True; return p,dict(early=np.full(q.shape,100.),late=q,there=there)
-    p,d=world(12,False); assert X.leans(d,X.matching(p,d)[1])[2]==0 and X.complete_futures(p,d)["lean"] is None; p,d=world(13,True); L=X.leans(d,X.matching(p,d)[1]); assert L[3]>.4 and L[2]<-.28 and X.complete_futures(p,d)["lean"][3]>.4
+    p,d=world(12,False); assert X.leans(d,X.matching(p,d)[1])[2]==0 and X.settled_futures(p,d)["lean"] is None; p,d=world(13,True); L=X.leans(d,X.matching(p,d)[1]); assert L[3]>.4 and L[2]<-.28 and X.settled_futures(p,d)["lean"][3]>.4
 
 def old_years_are_corrected_too():
     """The dated copies show a correction only in the years they first saw fresh, yet every year of the record is disturbed at that rate."""
@@ -461,7 +494,7 @@ def kinds_of_future():
         x=[30.]*13; x[low]=9.; a=X.ahead_of(futures([x]+others+[[30.]*13]))[0][0,0]; assert (a>=3)==(kind==3),(low,a)
     fall=[60-6.*i for i in range(13)]; a,coming,_=X.ahead_of(futures([[30.]*13,sink(.5),[40-1.*i for i in range(13)],fall,sink(.1)])); assert a[3,2]>=3 and a[3,1]<3 and a[0,0]==0 and a[2,0]==2 and (a[:3,9:]==-1).all() and coming[0].tolist()==[False]*6+[True]*3+[False]*3         # reaches 10 or less at January 9, the seventh after report 2
     x=[30.]*13; x[5]=9.; x[4]=n; assert X.ahead_of(futures([x]+others))[0][0,0]==-1                 # known to reach the floor, but its fall not known: no kind
-    x=[30.]*13; x[3]=n; a,c1,g1=X.ahead_of(futures([x]+others)); _,c0,g0=X.ahead_of(futures([[30.]*13]+others)); assert a[0,0]>=0 and g1[0,0] and not c1[0,0] and np.array_equal(c1[1:],c0[1:]) and not (g0&~c0).any()          # one of the six is missing: that is a gap and no January to come
+    x=[30.]*13; x[3]=n; a,c1,g1=X.ahead_of(futures([x]+others)); _,c0,g0=X.ahead_of(futures([[30.]*13]+others)); assert a[0,0]>=0 and g1[0,0] and not c1[0,0]; x[3]=30.; x[8]=n; _,c2,g2=X.ahead_of(futures([x]+others)); assert c2[0,6] and g2[0,6] and c2[0].sum()>(c2&~g2)[0].sum()>0 and g2[0].sum()>(c2&g2)[0].sum()>0; assert g1[0,0] and np.array_equal(c1[1:],c0[1:]) and not (g0&~c0).any()          # one of the six is missing: that is a gap and no January to come
     p=futures([[30.]*13]*2+others); far=replace(p,points=dict(p.points,xy=p.points["xy"]+[0,500.])); assert (X.ahead_of(far)[0]==-1).all()
 
 def points_of_that_year():
@@ -500,7 +533,7 @@ def errors_do_not_cancel():
 def bad_tables_are_refused():
     """A report below zero, half a year, a place without coordinates, points that do not add up, an error of zero: each stops the run in words."""
     p=W.place(3,20); q=p.q.copy(); q[0,0]=-1; s=p.since.astype(float); s[0]=1994.5; xy=p.xy.copy(); xy[0]=n; w=p.points["share"].copy(); w[0]=.5; e=np.full(p.level.shape,.1); e[0]=-.1; f=p.force.copy(); f[np.isfinite(p.q)&(p.q>0)]=False; assert X.problems(p)==[]
-    for x in (dict(q=q),dict(since=s),dict(xy=xy),dict(points=dict(p.points,share=w)),dict(sigma=e),dict(sigma=0.),dict(force=f),dict(level=p.level[:,:-1]),dict(name=np.repeat("a",20)),dict(copies=(p.copies[0],p.copies[0])),dict(radius=0.),dict(points=dict(p.points,right=p.points["right"].astype(float))),dict(points=dict(right=np.zeros(0,int),xy=np.zeros((0,2)),share=np.zeros((0,p.q.shape[1]))))):
+    for x in (dict(q=q),dict(since=s),dict(xy=xy),dict(points=dict(p.points,share=w)),dict(sigma=e),dict(sigma=0.),dict(force=f),dict(level=p.level[:,:-1]),dict(name=np.repeat("a",20)),dict(copies=(p.copies[0],p.copies[0])),dict(radius=0.),dict(s_error=-p.s_error),dict(s_error=np.where(np.arange(20)[:,None]==0,n,p.s_error)),dict(s_mean=0*p.s_mean),dict(points=dict(p.points,share=p.points["share"]*(p.points["right"]!=0)[:,None]),q=np.where(np.arange(len(p.q))[:,None]==0,n,p.q)),dict(points=dict(p.points,right=p.points["right"].astype(float))),dict(points=dict(right=np.zeros(0,int),xy=np.zeros((0,2)),share=np.zeros((0,p.q.shape[1]))),copies=())):
         k=replace(X.keep(p),**x) if "q" in x or "sigma" in x or "radius" in x or "points" in x else None
         for door in (X.keep,)+((lambda y:X.stage_three(k,10),lambda y:X.scored(k,{},(),10,None),lambda y:X.rerun_leads(k,"pumping",[0],10)) if k is not None else ()):
             try: door(replace(p,**x))
@@ -511,6 +544,14 @@ def bad_tables_are_refused():
     except ValueError as e: assert "list" in str(e)
     else: raise AssertionError("a site that is not on the list was counted")
 
+def old_reports_have_a_place():
+    """A right that is gone today, with a report in a dated copy and no point, stops the run: no block could receive it. With its point kept it enters; without a report it is counted among those nobody can place."""
+    p=W.place(3,20); T=p.q.shape[1]; gone=lambda a:np.r_[a,np.zeros((1,T),a.dtype)]; c=p.copies[0]; cover=gone(c.covered); cover[-1]=np.arange(T)+p.first<c.year; at=dict(right=np.r_[p.points["right"],len(p.q)],xy=np.r_[p.points["xy"],p.points["xy"][:1]],share=np.r_[p.points["share"],np.zeros((1,T))])
+    def made(amount,placed,today=False):
+        q=np.r_[c.q,np.full((1,T),n)]; q[-1,:5]=amount; w=at["share"].copy(); w[-1,:5]=placed; force=gone(p.force); force[-1,:5]=today; return replace(p,q=np.r_[p.q,np.full((1,T),n)],force=force,points=dict(at,share=w),copies=(X.Copy(c.year,q,np.r_[c.force,cover[-1:]],cover),))
+    assert X.problems(made(10.,1.))==[] and any("without a point" in x for x in X.problems(made(10.,0.))) and X.problems(made(n,0.))==[]
+    a,b=(X.keep(made(n,0.,today)).left_out["right_years_without_a_report_or_a_place"] for today in (False,True)); assert b==a+5
+
 def repeats_link_the_first():
     """Two first collapses four years apart are joined only by a second collapse between them; the count of first ones alone is shown beside."""
     a=[20.]*3+[9.,9.]+[20.]*20; b=[20.]*7+[9.,9.]+[20.]*16; c=[9.,9.,20.,20.,20.,9.,9.]+[20.]*18                      # c starts below, so that its collapse in year 5 counts, near both
@@ -518,7 +559,7 @@ def repeats_link_the_first():
     c=[20.,9.,9.]+[20.]*2+[9.,9.]+[20.]*18; p=small([a,b,c],1990,xy=[[0,0],[9,0],[4,0]]); y=np.arange(1991,1998); made=np.zeros((3,7)); made[:,:]=0; d=dict(flag=made[None].repeat(5,0),y=made,moved=made,open=made==0,years=np.arange(1988,1995),h=p.level,dated=made>0,filled=made>0,lost=np.full((3,7),-1)); q=X.counts(p,d)
     assert q["collapses"]==4 and q["sites_that_collapse"]==3 and q["separate_events"]==1 and q["events_of_first_collapses_alone"]==2
 
-CHECKS=(collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused)
+CHECKS=(collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused,old_reports_have_a_place)
 # ------------------------------------------------ errors put in, one at a time
 O={k:getattr(X,k) for k in ("collapses","entered","fit","stream","may_be_forecast","keep","forecasts","events","counts","meets","region_warning","on_course","squares_of","outcomes","smooth_away","errors_of")}
 def every_dip(h,floor): return [(i,a) for i,(x,f) in enumerate(zip(h,floor)) for a in range(len(x)-1) if x[a]<=f and x[a+1]<=f]
@@ -559,12 +600,25 @@ ERRORS=(
     ("ground that differs from the headline let in",text('if not ok: bad.append(f"the ground','if False: bad.append(f"the ground'),rock_reaches_every_reader),
     ("a yield that is lost not counted",text("(b.since<0)|(np.isfinite(p.s_mean).any(1)&~np.isfinite(b.s_mean).any(1))","b.since<0"),rock_reaches_every_reader),
     ("years without pumping left out of the usual amount",text("k=np.isfinite(a); n=k.sum(1); s=","k=a>0; n=k.sum(1); s="),nothing_later_sets_the_size),
-    ("reports that nobody read counted",text("float((cells&read).sum()/max(read.sum(),1))","float(cells.sum()/max(p.force.sum(),1))"),only_what_was_read_counts),
+    ("reports that nobody read counted",text("float((cells&k).sum()/max(k.sum(),1))","float(cells.sum()/max(p.force.sum(),1))"),only_what_was_read_counts),
     ("a missing January told as one to come",text("tail[near]&(kinds>=0),gap[near]&(kinds>=0)","(tail|gap)[near]&(kinds>=0),gap[near]&(kinds>=0)"),kinds_of_future),
     ("unfinished futures called complete",text("np.where(tail|gap,-1,kinds)","kinds"),a_hint_still_to_come),
+    # the seventh review
+    ("a rerun of no known kind passed over",text('if r.get("kind") not in {**EXPECTED,**BESIDE}: raise','if False: raise'),whole_sets_alone),
+    ("an impossible age or count taken",text("if w in r and not ok(r[w]): raise","if False: raise"),whole_sets_alone),
+    ("one table moved and the whole spread drawn round it again",text("return replace(p,table=drawn(1,lambda *a:g,weight,together)[:,0])","return replace(p,s_mean=p.s_mean+p.holds@(drawn(1,lambda *a:g,weight,together)[:,0]-VALUE))"),another_table),
+    ("a rerun's table let into the registered test",text("if p.table is not None: raise","if False: raise"),another_table),
+    ("all reruns of the materials by one prior",text("**MATERIALS[kind]",""),another_table),
+    ("reports of windows that the disturbance closed left out of the count",text("read=first|now","read=now"),only_what_was_read_counts),
+    ("a mark made for a ground without one",text('if getattr(p.ground,"mark",""): ground.mark=p.ground.mark+','ground.mark=getattr(p.ground,"mark","")+'),ground_cannot_change_behind_the_seal),
+    ("a ground that leaves a figure out let in",text("if set(g)!=want: bad.append(","if False: bad.append("),rock_reaches_every_reader),
+    ("an error of the yield below zero let in",text("(np.isfinite(e[k])&(e[k]>=0)).all()","True"),bad_tables_are_refused),
+    ("a yield without its materials let in",text("(abs(total-1)<1e-6)[k].all()","True"),one_value_everywhere),
+    ("materials without a yield let in",text("not (total>0)[~k].any()","True"),one_value_everywhere),
+    ("an old report without a place let in",text("not (c.covered&c.force&(c.q>0)&~placed).any()","True"),old_reports_have_a_place),
     # one draw of each material
-    ("each site draws the materials for itself",text("S=S+p.holds[:,c]@(drawn(z.shape[1],stream)-VALUE[:,None])","S=S+np.stack([p.holds[i,c]@(drawn(z.shape[1],lambda *a:stream(m,*a))-VALUE[:,None]) for i,m in enumerate(p.name)])"),one_value_everywhere),
-    ("another value of a material each year",text("drawn(z.shape[1],stream)-VALUE","drawn(z.shape[1],lambda *a:stream(c,*a))-VALUE"),one_value_everywhere),
+    ("each site draws the materials for itself",text("S=S+p.holds[:,c]@((drawn(z.shape[1],stream) if p.table is None else np.asarray(p.table,float)[:,None])-VALUE[:,None])","S=S+np.stack([p.holds[i,c]@(drawn(z.shape[1],lambda *a:stream(m,*a))-VALUE[:,None]) for i,m in enumerate(p.name)])"),one_value_everywhere),
+    ("another value of a material each year",text("(drawn(z.shape[1],stream) if","(drawn(z.shape[1],lambda *a:stream(c,*a)) if"),one_value_everywhere),
     ("the table's values taken as certain",text("    if p.holds is not None: S=S+","    if False: S=S+"),yields_held_in_their_interval),
     ("shares of materials that contradict the yield let in",text("(abs(p.holds@VALUE-p.s_mean)[k]<1e-6).all()","True"),one_value_everywhere),
     ("materials of sites left out kept in the list",text('cut["holds"]=p.holds[k]',"pass"),another_table),
@@ -573,7 +627,7 @@ ERRORS=(
     ("the bar of the go-ahead left out of the seal",text('and k!="LOADED"}','and k not in ("LOADED","MIN_EVENTS","SHARES")}'),seal_holds_everything),
     ("the table of required counts left out of the seal",text("settings(),hashlib.sha256(Path(NEED).read_bytes()).hexdigest(),","settings(),"),seal_holds_everything),
     ("the errors of the rock left out of the seal",text('if f.name in ("ground","left_out"): continue','if f.name in ("ground","left_out","rock_errors"): continue'),seal_holds_everything),
-    ("only some of the scripts in the seal",text('wait=[here/"scoring.py",here/"ground.py"]','wait=[here/"scoring.py"]'),seal_holds_everything),
+    ("only some of the scripts in the seal",text('wait=[here/n for n in start]','wait=[here/"scoring.py"]'),seal_holds_everything),
     ("the logs known only by one trial of the ground",text('d.update(getattr(p.ground,"mark","").encode())',"pass"),seal_holds_everything),
     ("fewer reruns taken on the caller's word",text('or resamples!=RESAMPLES or expected): raise','or resamples!=RESAMPLES): raise'),seal_holds_everything),
     ("a function let into the seal by its place in memory",text("if k.isupper() and not callable(v)","if k.isupper()"),seal_same_elsewhere),
@@ -629,6 +683,7 @@ def below(old,new):
     return GROUND.replace(old,new)
 GROUND_ERRORS=(
     ("logs that can be changed behind the seal",below("copy.deepcopy((np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual))","(np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual)"),ground_cannot_change_behind_the_seal),
+    ("calendar years that can be changed behind the seal",below("years=np.array(years,int)","years=np.asarray(years)"),ground_cannot_change_behind_the_seal),
     ("only the nearest 40 logs looked at",below("for k in order[i]:\n","for k in order[i][:40]:\n"),logs_until_five_are_usable),
     ("a distant log taken as near",below("if not use and d[i,k]>far: break","if False: break"),logs_until_five_are_usable),
     ("a useless log of its own keeps the neighbours out",below("usable=[k for k in close if np.isfinite(read(k,0.))]","usable=list(close)"),logs_until_five_are_usable),

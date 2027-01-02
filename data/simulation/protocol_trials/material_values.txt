@@ -1,5 +1,23 @@
-8 places of 400 sites in each world, 100 draws, 6 other tables at each place
-world | lead over the straight line: materials taken as certain, one shared draw, a draw at each site | warnings changed by the spread, by sharing | true yield inside its 90% interval: taken as certain, drawn | lead with other tables: lowest, middle, highest of 48 | places led with our table, share of other tables that lead there | places not led, share of other tables that lead there
-the table is right | +0.0213, +0.0193, +0.0192 | 0.04%, 0.04% | 100%, 100% | -0.030, +0.020, +0.045 | 7 of 8, 98% | 1, 0%
-the table is off | +0.0152, +0.0146, +0.0149 | 0.03%, 0.04% | 89%, 99% | -0.013, +0.015, +0.050 | 6 of 8, 97% | 2, 33%
-the table is off, pumping says nothing | -0.0764, -0.0794, -0.0760 | 0.07%, 0.08% | 88%, 98% | -0.125, -0.080, -0.023 | 0 of 8, - | 8, 0%
+8 places of 400 sites in each world, 100 draws, 4 other tables of each kind at each place
+world | lead over the straight line: materials taken as certain, one shared draw, a draw at each site | warnings changed by the spread, by sharing | true yield inside its 90% interval: taken as certain, drawn | draws held at the lowest or highest yield allowed
+   then for each way to draw another table: lead lowest, middle, highest of 32 | places led with our table, share of other tables that lead there | places not led, share of other tables that lead there
+the table is right | +0.0213, +0.0214, +0.0201 | 0.03%, 0.04% | 100%, 100% | 0.00%
+   materials: -0.021, +0.019, +0.048 | 7 of 8, 96% | 1, 0%
+   materials wide: -0.025, +0.020, +0.046 | 7 of 8, 96% | 1, 25%
+   materials together: -0.021, +0.023, +0.046 | 7 of 8, 100% | 1, 0%
+the table is off | +0.0208, +0.0188, +0.0204 | 0.04%, 0.04% | 87%, 99% | 0.00%
+   materials: -0.012, +0.014, +0.079 | 7 of 8, 100% | 1, 0%
+   materials wide: -0.012, +0.015, +0.080 | 7 of 8, 100% | 1, 0%
+   materials together: -0.012, +0.014, +0.080 | 7 of 8, 100% | 1, 0%
+the table is off, near the ends of its ranges | +0.0178, +0.0194, +0.0187 | 0.02%, 0.02% | 62%, 81% | 0.00%
+   materials: -0.028, +0.028, +0.061 | 6 of 8, 88% | 2, 12%
+   materials wide: -0.028, +0.020, +0.048 | 6 of 8, 92% | 2, 12%
+   materials together: -0.033, +0.028, +0.056 | 6 of 8, 88% | 2, 12%
+the table is off, all one way | -0.0032, -0.0049, -0.0061 | 0.02%, 0.03% | 62%, 87% | 0.00%
+   materials: -0.033, -0.003, +0.021 | 3 of 8, 83% | 5, 15%
+   materials wide: -0.032, -0.002, +0.022 | 3 of 8, 75% | 5, 25%
+   materials together: -0.027, -0.006, +0.018 | 3 of 8, 83% | 5, 5%
+the table is off, pumping says nothing | -0.0764, -0.0781, -0.0759 | 0.05%, 0.07% | 87%, 99% | 0.01%
+   materials: -0.120, -0.078, -0.021 | 0 of 8, - | 8, 0%
+   materials wide: -0.129, -0.082, -0.013 | 0 of 8, - | 8, 0%
+   materials together: -0.122, -0.079, -0.023 | 0 of 8, - | 8, 0%

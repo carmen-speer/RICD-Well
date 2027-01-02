@@ -6,7 +6,7 @@ import numpy as np, scoring as X, scoring_worlds as W, climate as C
 from beside import causes
 from concurrent.futures import ProcessPoolExecutor, as_completed
 WORLDS={"rain moves inflow and pumping":((.4,.12),"balance",0),"rain moves pumping alone":((0.,.12),"balance",0),"handed the wrong rainfall":((.4,.12),"balance",1000),"pumping says nothing":((.4,.12),"unrelated",0)}
-KEEP=Path(tempfile.gettempdir())/"climate_run.json"; NAMES=("tracker",)+C.VERSIONS+("straight line",)
+KEEP=Path(tempfile.gettempdir())/"climate_run_2.json"; NAMES=("tracker",)+C.VERSIONS+("straight line",)
 def one(a):
     w,s=a; effect,truth,other=WORLDS[w]; r=W.weather(s,*effect); p=X.keep(W.place(s,400,rain=r,truth=truth,start=(55,200))); f,new=C.forecasts(p,W.weather(s+other)[0] if other else r[0],100)
     flag={**{k:v[0] for k,v in new.items()},"straight line":f["flag"][2]}; y=f["y"]; use=np.isfinite(y)

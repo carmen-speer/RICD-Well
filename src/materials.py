@@ -2,36 +2,45 @@
 
 Protocol 4.4: nobody measured what a material yields in Kansas, only the lowest, middle and highest value of the samples in the table.
 If fine sand yields less than the table says, it does so at every site that holds it. Each draw therefore gives every material one
-value, and all sites, years and reruns read the same one. Codes that stand for the same line of the table (sand, fine to coarse sand)
-have the same value and range there, and so take the same draw.
-  the values drawn   a beta distribution on the range from lowest to highest whose mean is the table's value; its two exponents add up to
-                     WEIGHT, the usual choice for a range with a middle value (PERT). Every line of the table allows it."""
+value, and all sites, years and reruns read the same one. The column `line` names the line of the table that a code stands for. Codes of
+one line (sand, fine to coarse sand) take the same draw; lines that happen to hold equal numbers stay apart.
+  the values drawn   a provisional prior and no measured spread: a beta distribution on the range from lowest to highest whose mean is the
+                     table's value, its two exponents adding up to WEIGHT. The range is that of the samples, taken here as the bounds.
+                     How far the lead hangs on this choice is asked by reruns with WIDE exponents and with values that move TOGETHER."""
 from __future__ import annotations
 import csv
 from pathlib import Path
 import numpy as np
+from scipy.stats import beta, norm
 
 TABLE=Path(__file__).resolve().parents[1]/"data/specific_yield_by_material.csv"; WEIGHT=6.
+WIDE=2.; TOGETHER=.5                                     # for the reruns beside the verdict: values nearer the ends of their ranges; the correlation of the materials with one another
 
 def read_table():
-    """{code: entry} and the entries (value, lowest, highest) as shares of the ground, in the order of the table."""
-    entry={}; line={}
+    """{code: entry}, the names of the lines, and the entries (value, lowest, highest) as shares of the ground, in the order of the table."""
+    entry={}; line={}; values={}
     with open(TABLE,newline="") as f:
         for r in csv.DictReader(f):
             if not r["specific_yield_percent"].strip(): continue             # no value: such ground is filled in from the known ground
-            v=tuple(round(float(r[k])/100,6) for k in ("specific_yield_percent","low","high"))
+            v=tuple(round(float(r[k])/100,6) for k in ("specific_yield_percent","low","high")); w=r["line"].strip()
+            if not w: raise ValueError(f"{r['code']}: a value without the name of its line")
             if not 0<=v[1]<v[0]<v[2]<=1: raise ValueError(f"{r['code']}: the value does not lie inside its range")
-            entry[r["code"].strip()]=line.setdefault(v,len(line))
-    return entry,np.array(list(line))
+            if values.setdefault(w,v)!=v: raise ValueError(f"{r['code']}: two sets of values under the line {w}")
+            entry[r["code"].strip()]=line.setdefault(w,len(line))
+    return entry,tuple(line),np.array([values[w] for w in line])
 
-CODE,ENTRIES=read_table(); VALUE=ENTRIES[:,0]
+CODE,LINES,ENTRIES=read_table(); VALUE=ENTRIES[:,0]
 
-def exponents():
-    m,a,b=ENTRIES.T; p=WEIGHT*(m-a)/(b-a); return p,WEIGHT-p
+def exponents(weight=None):
+    m,a,b=ENTRIES.T; w=WEIGHT if weight is None else weight; p=w*(m-a)/(b-a); return p,w-p
 
-def drawn(draws,stream):
-    """Entries by draws. Each entry has a random stream of its own, named by its value and range, so that a change to one leaves the others."""
-    p,q=exponents(); return np.stack([a+(b-a)*stream("material",f"{m:g} {a:g} {b:g}").beta(p[i],q[i],draws) for i,(m,a,b) in enumerate(ENTRIES)])
+def drawn(draws,stream,weight=None,together=0.):
+    """Entries by draws. Each line of the table has a random stream of its own, by its name, so that a change to one leaves the others.
+    together: how far the materials lean the same way, as the correlation of the normal scores behind the draws; each keeps its own mean and range."""
+    p,q=exponents(weight); m,a,b=ENTRIES.T
+    if not together: return np.stack([a[i]+(b[i]-a[i])*stream("material",w).beta(p[i],q[i],draws) for i,w in enumerate(LINES)])
+    common=stream("material","all lines").standard_normal(draws); z=np.stack([np.sqrt(together)*common+np.sqrt(1-together)*stream("material",w).standard_normal(draws) for w in LINES])
+    return a[:,None]+(b-a)[:,None]*beta.ppf(norm.cdf(z),p[:,None],q[:,None])
 
 def shares_of(codes,parts):
     """One layer of a log: the known share of it, and the share of each entry; the same reading as make_logs.layer."""

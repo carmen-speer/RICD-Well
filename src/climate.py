@@ -1,24 +1,25 @@
 """The climate run: renewal that follows rainfall, and five years to come taken from the rainfall record. A secondary run beside the verdict
 (design, ruling 4, option B); the headline is untouched. Tried on made-up places only.
 
-  rain index x     a division's rainfall for a calendar year, in standard deviations from its mean of 1901 to 2000
+  rain index x     a division's rainfall for a calendar year, in standard deviations from its mean of 1901 to 1997,
+                   the last year that the first forecast may know, so that no later rain moves the scale on which an earlier year is read
   renewal          change of level = a + b x - pumping / S + noise, with the S of the headline. b is held toward zero by a prior of
                    WIDTH feet a year for each standard deviation, so that a short record cannot invent an answer to rain
   pumping          log pumping moves by c x; c from the changes from one year to the next, held toward zero likewise
   projection       pumping at its weather-free mean of the last five years. Each draw takes one real run of five years from the record,
                    any that ended before the forecast year, and both flows answer to it
 Versions, all on the same draws: `climate` as above; `average years`, the same fit with five ordinary years ahead; `rain alone`, a rival that
-knows the rain and the levels and no pumping, so that a gain from the rain is not taken for a gain from the balance."""
+knows the rain and the levels and neither the pumping, nor whether it was reported, nor the yield, so that a gain from the rain is not taken for a gain from the balance."""
 from __future__ import annotations
 import numpy as np
 import scoring as X
 from find_droughts import load
 from well_model import HORIZON, TAU_GRID, covariance_tools, project, ledger, flag_summary
 
-WIDTH=.5; PULL=1.; STEP=.5; VERSIONS=("climate","average years","rain alone")
+WIDTH=.5; PULL=1.; STEP=.5; YARDSTICK=(1901,1997); VERSIONS=("climate","average years","rain alone")
 
 def index(by_year):
-    base=np.array([by_year[y] for y in range(1901,2001)]); return {y:(v-base.mean())/base.std(ddof=1) for y,v in by_year.items()}
+    base=np.array([by_year[y] for y in range(YARDSTICK[0],YARDSTICK[1]+1)]); return {y:(v-base.mean())/base.std(ddof=1) for y,v in by_year.items()}
 
 def kansas():
     """{division code: {year: rain index}}"""
@@ -48,8 +49,10 @@ def answer(q,x):
     dx=np.diff(x,axis=1); k=np.isfinite(l)&np.isfinite(dx); l=np.clip(np.where(k,l,0),-STEP,STEP); dx=np.where(k,dx,0); return (l*dx).sum(1)/((dx**2).sum(1)+PULL)
 
 def stretches(rain,t,draws,g):
-    """One real run of five years for each draw, whole and ended before year t."""
-    y=np.array(sorted(v for v in rain if v<t)); starts=np.array([v for v in y if all(v+j in rain and v+j<t for j in range(HORIZON))]); s=starts[g.integers(0,len(starts),draws)]; return np.array([[rain[v+j] for j in range(HORIZON)] for v in s])
+    """One real run of five years for each draw, whole and ended before year t. None where the record holds none: the run then has no answer there."""
+    y=np.array(sorted(v for v in rain if v<t)); starts=np.array([v for v in y if all(v+j in rain and v+j<t for j in range(HORIZON))],int)
+    if not len(starts): return None
+    s=starts[g.integers(0,len(starts),draws)]; return np.array([[rain[v+j] for j in range(HORIZON)] for v in s])
 
 def warn(h,q,S,x,ahead,sigma,floor,u,z,bridged):
     """Warnings and the chance of a collapse for the three versions at one cutoff. ahead: sites by draws by five years. bridged: levels with single gaps closed, for the ledger."""
@@ -58,7 +61,7 @@ def warn(h,q,S,x,ahead,sigma,floor,u,z,bridged):
     last=free[:,-HORIZON:]; n=np.isfinite(last).sum(1); base=np.where(n>=3,np.nansum(last,1)/np.maximum(n,1),np.nan); out={}
     for name,f in (("climate",ahead),("average years",np.zeros_like(ahead))):
         d=base[:,None,None]*np.exp(c[:,None,None]*f)-S[:,:,None]*(a[:,:,None]+b[:,:,None]*f); v=project(R,book,d); out[name]=(v["flag"],v["probability"])
-    a,b=fit(h,np.where(np.isfinite(q),0.,np.nan),x,sigma,S,u,z); way=bridged[:,-1,None,None]+np.cumsum(a[:,:,None]+b[:,:,None]*ahead,2); known=np.isfinite(way).all(2)&np.isfinite(floor)[:,None]
+    a,b=fit(h,np.zeros(q.shape),x,sigma,np.ones(S.shape),u,z); way=bridged[:,-1,None,None]+np.cumsum(a[:,:,None]+b[:,:,None]*ahead,2); known=np.isfinite(way).all(2)&np.isfinite(floor)[:,None]
     v=flag_summary((way<=np.asarray(floor)[:,None,None]).any(2)|(bridged[:,-1]<=floor)[:,None],known); out["rain alone"]=(v["flag"],v["probability"]); return out
 
 def forecasts(p,rain,draws=X.DRAWS,with_R4=False):
@@ -74,6 +77,8 @@ def forecasts(p,rain,draws=X.DRAWS,with_R4=False):
     for j,(h,sigma,bridged,q,S,chance) in enumerate(got):
         t=int(f["years"][j]); k=np.flatnonzero(f["open"][:,j]); years=range(p.first,t); new["tracker"][0][:,j]=f["flag"][0,:,j]; new["tracker"][1][k,j]=chance[k]
         if not len(k): continue
-        x=np.array([[rain[p.division[i]].get(y,np.nan) for y in years] for i in k]); runs={d:stretches(rain[d],t,draws,X.stream("climate",d,t)) for d in set(p.division[k])}; u=np.stack([X.stream(p.name[i],t,"climate").random(draws) for i in k]); z=np.stack([X.stream(p.name[i],t,"climate z").standard_normal((2,draws)) for i in k])
+        runs={d:stretches(rain[d],t,draws,X.stream("climate",d,t)) for d in set(p.division[k])}; k=k[[runs[p.division[i]] is not None for i in k]]
+        if not len(k): continue
+        x=np.array([[rain[p.division[i]].get(y,np.nan) for y in years] for i in k]); u=np.stack([X.stream(p.name[i],t,"climate").random(draws) for i in k]); z=np.stack([X.stream(p.name[i],t,"climate z").standard_normal((2,draws)) for i in k])
         for n,(a,b) in warn(h[k],q[k],S[k],x,np.stack([runs[p.division[i]] for i in k]),sigma[k] if np.ndim(sigma) else sigma,p.floor[k],u,z,bridged[k]).items(): new[n][0][k,j]=a; new[n][1][k,j]=b
     return f,new

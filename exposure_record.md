@@ -28,5 +28,7 @@ Who has seen what, before registration. Entries name the page, the kind of value
 | December 29, 2026 | Orders scout (separate agent) | Dates, statutes and the terms of one renewal request; the tool noted leaving out figures from one area's page | Control areas; state | No value seen; the scout takes no design decisions |
 | December 29, 2026 | Water-use fields scout (separate agent) | Kinds of use, rules of reporting, fees | State | No value seen; the scout takes no design decisions |
 | December 29, 2026 | Design session | The three scouts' reports: dates, rules, kinds of use and administrative steps | Control areas; state | No measured value or limit |
+| January 1, 2027 | Maps, messengers and orders scout (separate agent), three rounds, 48 pages | Layout, years and methods of two sets of irrigation maps; chapter headings of an insurance handbook; the date, deadlines and arrangement of a new order in southwest Kansas | State; one control area | No value reported as seen; the scout takes no design decisions |
+| January 1, 2027 | Design session | The scout's reports: dates, years, rules and arrangement | State; one control area | No measured value or limit |
 
 The records scout read pages through a filtering tool. The pages themselves hold results, so anyone making design decisions stays off the Geological Survey's Technical Series 22 and 25, its High Plains atlases and its annual water-level reports until registration.

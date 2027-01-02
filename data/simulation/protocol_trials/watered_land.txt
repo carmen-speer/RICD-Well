@@ -1,46 +1,46 @@
 pooled over 6 places of 400 sites; J is hits less false alarms, tracker | straight line
 
-honest reports: flagged 1% of the 675 sites with the drift and 0.3% of the 1501 others, at the last forecast
-  all: 42963 forecasts, 1254 before a collapse | 0.868 | 0.838 | lead +0.030
-  flagged: 615 forecasts, 22 before a collapse | 0.810 | 0.766 | lead +0.044
-  in step: 22589 forecasts, 772 before a collapse | 0.852 | 0.827 | lead +0.025
-  no answer: 19159 forecasts, 444 before a collapse | 0.899 | 0.856 | lead +0.043
-  all but flagged: 42348 forecasts, 1232 before a collapse | 0.870 | 0.840 | lead +0.030
-  truly drifting: 13421 forecasts, 424 before a collapse | 0.872 | 0.832 | lead +0.040
-  the others: 29542 forecasts, 830 before a collapse | 0.867 | 0.842 | lead +0.025
+honest reports: flagged 0% of the 675 sites with the drift and 0.1% of the 1501 others, at the last forecast
+  all: 42980 forecasts, 1248 before a collapse | 0.867 | 0.843 | lead +0.024
+  flagged: 38 forecasts, 3 before a collapse | 0.971 | 0.971 | lead +0.000
+  in step: 23733 forecasts, 806 before a collapse | 0.851 | 0.832 | lead +0.019
+  no answer: 19160 forecasts, 439 before a collapse | 0.895 | 0.861 | lead +0.034
+  all but flagged: 42942 forecasts, 1245 before a collapse | 0.867 | 0.842 | lead +0.024
+  truly drifting: 13429 forecasts, 424 before a collapse | 0.877 | 0.842 | lead +0.035
+  the others: 29551 forecasts, 824 before a collapse | 0.862 | 0.843 | lead +0.019
 
-reports fall from all to 70% of the truth: flagged 25% of the 675 sites with the drift and 0.7% of the 1501 others, at the last forecast
-  all: 42945 forecasts, 1254 before a collapse | 0.838 | 0.838 | lead -0.000
-  flagged: 1788 forecasts, 61 before a collapse | 0.701 | 0.865 | lead -0.164
-  in step: 21006 forecasts, 713 before a collapse | 0.823 | 0.818 | lead +0.005
-  no answer: 19158 forecasts, 444 before a collapse | 0.879 | 0.856 | lead +0.023
-  all but flagged: 41157 forecasts, 1193 before a collapse | 0.845 | 0.837 | lead +0.008
-  truly drifting: 13400 forecasts, 424 before a collapse | 0.784 | 0.832 | lead -0.048
-  the others: 29545 forecasts, 830 before a collapse | 0.866 | 0.842 | lead +0.024
+reports fall from all to 70% of the truth: flagged 9% of the 675 sites with the drift and 0.1% of the 1501 others, at the last forecast
+  all: 42966 forecasts, 1248 before a collapse | 0.832 | 0.843 | lead -0.011
+  flagged: 340 forecasts, 14 before a collapse | 0.926 | 0.994 | lead -0.068
+  in step: 23349 forecasts, 792 before a collapse | 0.809 | 0.829 | lead -0.020
+  no answer: 19160 forecasts, 439 before a collapse | 0.869 | 0.861 | lead +0.007
+  all but flagged: 42626 forecasts, 1234 before a collapse | 0.831 | 0.841 | lead -0.010
+  truly drifting: 13412 forecasts, 424 before a collapse | 0.775 | 0.842 | lead -0.067
+  the others: 29554 forecasts, 824 before a collapse | 0.861 | 0.843 | lead +0.018
 
-reports fall from all to 40%: flagged 99% of the 675 sites with the drift and 5.1% of the 1501 others, at the last forecast
-  all: 42925 forecasts, 1254 before a collapse | 0.791 | 0.838 | lead -0.048
-  flagged: 6265 forecasts, 251 before a collapse | 0.596 | 0.844 | lead -0.248
-  in step: 15912 forecasts, 498 before a collapse | 0.833 | 0.807 | lead +0.026
-  no answer: 19158 forecasts, 444 before a collapse | 0.843 | 0.856 | lead -0.012
-  all but flagged: 36660 forecasts, 1003 before a collapse | 0.840 | 0.837 | lead +0.003
-  truly drifting: 13372 forecasts, 424 before a collapse | 0.658 | 0.832 | lead -0.174
-  the others: 29553 forecasts, 830 before a collapse | 0.859 | 0.842 | lead +0.017
+reports fall from all to 40%: flagged 92% of the 675 sites with the drift and 3.7% of the 1501 others, at the last forecast
+  all: 42943 forecasts, 1248 before a collapse | 0.782 | 0.843 | lead -0.061
+  flagged: 3390 forecasts, 138 before a collapse | 0.594 | 0.924 | lead -0.330
+  in step: 20172 forecasts, 665 before a collapse | 0.784 | 0.812 | lead -0.028
+  no answer: 19159 forecasts, 439 before a collapse | 0.835 | 0.861 | lead -0.027
+  all but flagged: 39553 forecasts, 1110 before a collapse | 0.805 | 0.833 | lead -0.027
+  truly drifting: 13381 forecasts, 424 before a collapse | 0.644 | 0.842 | lead -0.198
+  the others: 29562 forecasts, 824 before a collapse | 0.853 | 0.843 | lead +0.010
 
-honest, but less water on the same land: flagged 95% of the 174 sites with the drift and 2.5% of the 2002 others, at the last forecast
-  all: 42963 forecasts, 1254 before a collapse | 0.868 | 0.838 | lead +0.030
-  flagged: 2452 forecasts, 52 before a collapse | 0.726 | 0.783 | lead -0.057
-  in step: 18883 forecasts, 635 before a collapse | 0.854 | 0.821 | lead +0.032
-  no answer: 19159 forecasts, 444 before a collapse | 0.899 | 0.856 | lead +0.043
-  all but flagged: 40511 forecasts, 1202 before a collapse | 0.875 | 0.841 | lead +0.034
-  truly drifting: 3438 forecasts, 56 before a collapse | 0.886 | 0.939 | lead -0.053
-  the others: 39525 forecasts, 1198 before a collapse | 0.868 | 0.834 | lead +0.034
+honest, but less water on the same land: flagged 61% of the 174 sites with the drift and 0.5% of the 2002 others, at the last forecast
+  all: 42980 forecasts, 1248 before a collapse | 0.867 | 0.843 | lead +0.024
+  flagged: 834 forecasts, 18 before a collapse | 0.885 | 0.998 | lead -0.112
+  in step: 22216 forecasts, 741 before a collapse | 0.843 | 0.823 | lead +0.019
+  no answer: 19160 forecasts, 439 before a collapse | 0.895 | 0.861 | lead +0.034
+  all but flagged: 42146 forecasts, 1230 before a collapse | 0.867 | 0.840 | lead +0.026
+  truly drifting: 3439 forecasts, 56 before a collapse | 0.869 | 0.940 | lead -0.071
+  the others: 39541 forecasts, 1192 before a collapse | 0.867 | 0.838 | lead +0.029
 
-reports fall to 40%, pumping says nothing: flagged 99% of the 682 sites with the drift and 5.0% of the 1506 others, at the last forecast
-  all: 44558 forecasts, 1220 before a collapse | 0.593 | 0.732 | lead -0.139
-  flagged: 6590 forecasts, 268 before a collapse | 0.511 | 0.760 | lead -0.249
-  in step: 16619 forecasts, 631 before a collapse | 0.605 | 0.722 | lead -0.117
-  no answer: 19690 forecasts, 277 before a collapse | 0.620 | 0.713 | lead -0.093
-  all but flagged: 37968 forecasts, 952 before a collapse | 0.617 | 0.723 | lead -0.107
+reports fall to 40%, pumping says nothing: flagged 91% of the 682 sites with the drift and 4.0% of the 1506 others, at the last forecast
+  all: 44557 forecasts, 1220 before a collapse | 0.593 | 0.732 | lead -0.139
+  flagged: 3657 forecasts, 182 before a collapse | 0.574 | 0.828 | lead -0.254
+  in step: 20968 forecasts, 747 before a collapse | 0.579 | 0.709 | lead -0.129
+  no answer: 19689 forecasts, 277 before a collapse | 0.620 | 0.713 | lead -0.093
+  all but flagged: 40900 forecasts, 1038 before a collapse | 0.597 | 0.715 | lead -0.118
   truly drifting: 13907 forecasts, 365 before a collapse | 0.541 | 0.730 | lead -0.189
-  the others: 30651 forecasts, 855 before a collapse | 0.615 | 0.733 | lead -0.117
+  the others: 30650 forecasts, 855 before a collapse | 0.615 | 0.733 | lead -0.117

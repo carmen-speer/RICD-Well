@@ -3,33 +3,72 @@
 Tried on made-up places only. Everything opens with the seal of stage 3, since each of these figures is a score:
   report(raw,sealed,...)      the headline's own forecasts read in parts: by drought, period, pumping, group of need and the like
   run(raw,sealed,name,...)    the whole test once more with one thing changed, one name of `variants` at a time
+  climate_run(raw,sealed,rain,...)          src/climate.py beside the tracker, on the same site-years
+  satellite(raw,sealed,land,rain,...)       src/watered_land.py; reads a failure only where stage 4 has found one
+Outside trials all four ask for the registered recipe of the test, that of the reports (REPORTS), the registered draws and resamples, and the
+result of stage 4 for the same inputs. Each says which inputs of its own it read, by their mark.
 raw: the Place as the converters give it, before X.keep. The seal must be that of X.keep(raw).
 A part with fewer than 20 sites is given as a count alone (protocol 11). Many parts are looked at, so that some will lead or
 trail by luck; the intervals are not widened for that, and no part is a finding by itself."""
 from __future__ import annotations
-import csv
+import csv, hashlib, json
 from dataclasses import replace
 from pathlib import Path
 import numpy as np
-import scoring as X
-from find_droughts import droughts, load
+import climate as C, scoring as X, watered_land as L
+from find_droughts import FOLDER, droughts, load
 from well_model import med
 
 LEAST_SITES=20; TEN=10; RIVALS=("R7","R7L"); OFFICIAL_LINE=30.; LOWER=-10.; HIGHER=10.
 NEAR_LIMIT=((81,99),(162,198))                          # acres within a tenth of a limit between groups of need
 POINTS=("r1_50_20","r1_60_30"); POWER=X.NEED.with_suffix(".csv")
-NOTE="beside the verdict; decides nothing"
+NOTE="beside the verdict; decides nothing"; REPORTS=X.REGISTERED.with_name("report_recipe.json"); OWN=("beside.py",)
 r4=lambda x:None if x is None or not np.isfinite(x) else round(float(x),4)
 
 # ------------------------------------------------------------------ opened by the seal alone
-def opened(raw,sealed,trial=False):
+LOADED={m.name:hashlib.sha256(m.read_bytes()).hexdigest() for m in X.scripts(OWN)}
+
+def recipe():
+    """One mark for the reports: that of the test, every script and setting that they run through, and the files these read."""
+    if {m.name:hashlib.sha256(m.read_bytes()).hexdigest() for m in X.scripts(OWN)}!=LOADED: raise ValueError("a script was changed after it was loaded")
+    return hashlib.sha256(json.dumps([X.recipe(),LOADED,X.settings(OWN),[hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in (FOLDER/"kansas_division_precipitation.csv",POWER)]],sort_keys=True).encode()).hexdigest()
+
+def marked(x):
+    """The mark of an input that only a report reads: the same for the same content."""
+    d=hashlib.sha256()
+    def add(x):
+        if isinstance(x,dict):
+            for k in sorted(x,key=str): d.update(f"|{k}|".encode()); add(x[k])
+        else: d.update(X.plain(x))
+    add(x); return d.hexdigest()
+
+class Opened:
+    """The headline's forecasts once a seal has let them be seen, bound to that seal. `opened` alone makes one."""
+    def __init__(self,p,f,extra,inputs,trial): self.p,self.f,self.extra,self.inputs,self.trial=p,f,extra,inputs,trial
+
+def allowed(p,sealed,resamples,trial,result):
+    """Outside a trial: nothing but the registered test, scored already."""
+    if result is not None and (result.get("inputs")!=sealed["inputs"] or ("trial" in result)!=trial): raise ValueError("the result of stage 4 is that of another test")
+    if trial: return
+    if sealed["draws"]!=X.DRAWS or resamples!=X.RESAMPLES: raise ValueError("not the registered number of draws or resamples; a trial must be called one")
+    X.registered(p)
+    if not REPORTS.exists() or json.loads(REPORTS.read_text())["recipe"]!=recipe(): raise ValueError("the scripts and settings of the reports are not those that were registered")
+    if result is None: raise ValueError("the reports come after stage 4, and its result is not given")
+
+def enter(raw,sealed,resamples,trial,ready,result):
+    """The one door of every report. ready: what `opened` gave for the same place and seal, to spare a second computation of the headline; anything else is refused."""
+    if ready is None: return opened(raw,sealed,trial,resamples,result)
+    p=X.keep(raw); allowed(p,sealed,resamples,trial,result)
+    if not isinstance(ready,Opened) or ready.trial!=trial or not ready.inputs==sealed["inputs"]==X.fingerprint(p,sealed["draws"]): raise ValueError("the forecasts at hand were not opened by this seal")
+    return ready
+
+def opened(raw,sealed,trial=False,resamples=X.RESAMPLES,result=None):
     """The headline's forecasts and the extra versions of the tracker, once stage 3 allows a score to be seen; None where the counts fall short."""
-    p=X.keep(raw)
-    if not trial and sealed["draws"]!=X.DRAWS: raise ValueError("not the registered number of draws; a trial must be called one")
+    p=X.keep(raw); allowed(p,sealed,resamples,trial,result)
     if X.fingerprint(p,sealed["draws"])!=sealed["inputs"]: raise ValueError("stage 3 was run on other inputs, code or settings")
     X.ready(p); f,extra=with_versions(p,sealed["draws"]); c=X.counts(p,f)
     if X.mask_of(f)!=sealed["made"] or c!=sealed["counts"]: raise ValueError("the forecasts and counts of stage 3 are not those of these inputs")
-    return (p,f,extra) if c["go_ahead"] else None
+    return Opened(p,f,extra,sealed["inputs"],trial) if c["go_ahead"] else None
 
 def with_versions(p,draws,with_R4=True):
     """The forecasts, and from the same draws: the margin-only version, the one that credits unexpected water, the sum of what the
@@ -65,7 +104,7 @@ def line(p,f,where,flags=None,resamples=X.RESAMPLES):
     if n<LEAST_SITES: return dict(out,scores=f"fewer than {LEAST_SITES} sites: a count alone")
     c={k:X.tallies(v,f["y"],use) for k,v in {"tracker":t,**flags}.items()}; ends=X.interval(p.xy,p.side,{k:[c["tracker"],c[k]] for k in flags},resamples)
     for k,v in c.items(): a=v.sum(0); out[k]=dict(hit_rate=r4(a[0]/a[1]) if a[1] else None,false_alarm_rate=r4(a[2]/a[3]) if a[3] else None,J=r4(X.J(a)))
-    for k in flags: e=ends[k]["ends"]; out["lead_over_"+k]=dict(lead=r4(X.J(c["tracker"].sum(0))-X.J(c[k].sum(0))),interval=None if e is None else [r4(e[0]),r4(e[1])],squares=ends[k]["squares"])
+    for k in flags: e=ends[k]["ends"]; v=X.J(c["tracker"].sum(0))-X.J(c[k].sum(0)); out["lead_over_"+k]=dict(lead=r4(v),exact=[float(x) if np.isfinite(x) else None for x in (v,*((np.nan,np.nan) if e is None else e))],interval=None if e is None else [r4(e[0]),r4(e[1])],squares=ends[k]["squares"])
     return out
 
 # ------------------------------------------------------------------ periods and droughts
@@ -97,33 +136,37 @@ def causes(p,f):
 def both_ways(flags,y,open_):
     """Lowest and highest value of the tracker's hit rate, false-alarm rate and J, and of its lead over each other forecaster, over every way
     of filling in the outcomes that are not known, the same for both sides. Exact, by going through how many of them collapse and
-    giving the collapses first to the forecasts where they help, or hurt, most. Each is taken as free of the others, so the true range is no wider."""
-    t=flags["tracker"]; out={}
+    giving the collapses first to the forecasts where they help, or hurt, most. Each window is taken as free of the others. In truth the five-year windows
+    of one well share Januaries, and not every combination could have happened: these are outer bounds, and the true range is no wider. The range is that
+    of the completions that give a figure; `undefined` says of which figures some completion leaves none, as where every window in question ends in a collapse."""
+    t=flags["tracker"]; out={}; undefined={}
     def ends(d,use):
         """d: -1, 0 or 1 for each forecast. The figure is the mean of d where a collapse follows less its mean where none does."""
         k=use&np.isfinite(y); a,b=d[k&(y==1)],d[k&(y==0)]; u=np.sort(d[use&~np.isfinite(y)]); n=len(u); run=np.r_[0,np.cumsum(u)]; m=np.arange(n+1); low,high=run[m],run[n]-run[n-m]
         with np.errstate(invalid="ignore",divide="ignore"): v=[(a.sum()+x)/(len(a)+m)-(b.sum()+run[n]-x)/(len(b)+n-m) for x in (low,high)]
-        return (float(np.min(v[0])),float(np.max(v[1]))) if np.isfinite(v).all() else (np.nan,np.nan)
+        ok=np.isfinite(v).all(0); return ((float(np.min(v[0][ok])),float(np.max(v[1][ok]))) if ok.any() else (np.nan,np.nan)),bool((~ok).any())
+    rate=lambda hit,n,up,down:((hit/(n+down) if n+down else 1. if up else np.nan,(hit+up)/(n+up) if n+up else 0. if down else np.nan),bool(n==0))          # n: known cases of the class; up, down: unknown ones that were warned of, or not
     made=open_&np.isfinite(t); k=made&np.isfinite(y); u=t[made&~np.isfinite(y)]; warned,quiet=int((u==1).sum()),int((u==0).sum()); a,b=((t[k&(y==v)]==1).sum() for v in (1,0)); A,B=((k&(y==v)).sum() for v in (1,0))
-    out["hit_rate"]=(a/(A+quiet),(a+warned)/(A+warned)) if A else (np.nan,np.nan); out["false_alarm_rate"]=(b/(B+quiet),(b+warned)/(B+warned)) if B else (np.nan,np.nan); out["J"]=ends(t,made)
+    out["hit_rate"],undefined["hit_rate"]=rate(a,A,warned,quiet); out["false_alarm_rate"],undefined["false_alarm_rate"]=rate(b,B,warned,quiet); out["J"],undefined["J"]=ends(t,made)
     for n,v in flags.items():
-        if n!="tracker": use=made&np.isfinite(v); out[n]=ends(np.where(use,t-v,0),use)
-    return out
+        if n!="tracker": use=made&np.isfinite(v); out[n],undefined[n]=ends(np.where(use,t-v,0),use)
+    return out,undefined
 
+UNSETTLED="cannot be settled from these bounds"
 def worst_interval(p,f,resamples):
     """The lower end of the tracker's interval where unknown outcomes are filled in against it: a collapse where it was silent, none where it warned."""
     t=f["flag"][0]; y=f["y"]; use=f["open"]&np.isfinite(t); return X.interval(p.xy,p.side,{"x":[X.tallies(t,np.where(np.isfinite(y),y,1-t),use)]},resamples)["x"]["ends"]
 
 def vanished(p,f,resamples=X.RESAMPLES):
     """Protocol 8 and design 4.8: the checks on the scores, held against every admissible outcome of the windows left unresolved."""
-    t,y,h=f["flag"][0],f["y"],f["h"]; lost=f["open"]&np.isfinite(t)&~np.isfinite(y); flags={n:f["flag"][i] for i,n in enumerate(X.NAMES)}; b=both_ways(flags,y,f["open"]); why=dict(record_ends=0,record_goes_on_after_a_gap=0); last={"up to 5 feet above the floor":0,"5 to 15 feet":0,"more than 15 feet":0}
+    t,y,h=f["flag"][0],f["y"],f["h"]; lost=f["open"]&np.isfinite(t)&~np.isfinite(y); flags={n:f["flag"][i] for i,n in enumerate(X.NAMES)}; b,undefined=both_ways(flags,y,f["open"]); why=dict(record_ends=0,record_goes_on_after_a_gap=0); last={"up to 5 feet above the floor":0,"5 to 15 feet":0,"more than 15 feet":0}
     for i,j in zip(*np.nonzero(lost)):
         c=f["years"][j]-p.first; why["record_goes_on_after_a_gap" if np.isfinite(h[i,c+X.HORIZON+1:]).any() else "record_ends"]+=1
         m=h[i,c]-p.floor[i]; last["up to 5 feet above the floor" if m<=5 else "5 to 15 feet" if m<=15 else "more than 15 feet"]+=1
-    e=worst_interval(p,f,resamples); say=lambda lo,hi:"not evaluable" if not np.isfinite([lo,hi]).all() else "passes in every case" if lo>0 else "fires in every case" if hi<=0 else "depends on them"
-    checks=dict(R2=say(b["hit_rate"][0]-.5+1e-12,b["hit_rate"][1]-.5+1e-12),R3=say(.3-b["false_alarm_rate"][1]+1e-12,.3-b["false_alarm_rate"][0]+1e-12),**{n:say(*b[n]) for n in X.NAMES[1:]})
+    e=worst_interval(p,f,resamples); say=lambda n,lo,hi:"not evaluable" if not np.isfinite([lo,hi]).all() else UNSETTLED if lo<=0<hi or undefined[n] else "passes in every case" if lo>0 else "fires in every case"
+    checks=dict(R2=say("hit_rate",b["hit_rate"][0]-.5+1e-12,b["hit_rate"][1]-.5+1e-12),R3=say("false_alarm_rate",.3-b["false_alarm_rate"][1]+1e-12,.3-b["false_alarm_rate"][0]+1e-12),**{n:say(n,*b[n]) for n in X.NAMES[1:]})
     return dict(windows_left_unresolved=int(lost.sum()),sites=int(lost.any(1).sum()),by_reason=why,by_level_at_the_forecast=last,warned={n:int((lost&(v==1)).sum()) for n,v in flags.items()},
-        lowest_and_highest={k:[r4(v[0]),r4(v[1])] for k,v in b.items()},checks=checks,tracker_interval_with_all_of_them_against_it=None if e is None else [r4(x) for x in e],
+        about_the_range="outer bounds, as if every window were free of the others; the true range is no wider",lowest_and_highest={k:[r4(v[0]),r4(v[1])] for k,v in b.items()},some_completion_gives_no_figure=undefined,checks=checks,tracker_interval_with_all_of_them_against_it=None if e is None else [r4(x) for x in e],
         scores_survive=bool(all(v=="passes in every case" for v in checks.values()) and e is not None and e[0]>0),not_examined="the reruns and R6; “robust” is not said on the strength of this table alone")
 
 # ------------------------------------------------------------------ the two older gates
@@ -138,13 +181,13 @@ def older_gates(c):
     return out
 
 # ------------------------------------------------------------------ the report
-def report(raw,sealed,group=None,acres=None,wet=(),resamples=X.RESAMPLES,trial=False,ready=None):
+def report(raw,sealed,group=None,acres=None,wet=(),resamples=X.RESAMPLES,trial=False,ready=None,result=None):
     """group and acres: {site number: name of its group of need, and the acres each well served}. wet: wet spells, as p.droughts holds the dry ones.
-    ready: what `opened` gave for the same raw and seal, to spare a second computation of the headline."""
-    a=ready or opened(raw,sealed,trial)
+    ready: what `opened` gave for the same raw and seal, to spare a second computation of the headline. result: that of stage 4."""
+    a=enter(raw,sealed,resamples,trial,ready,result)
     if a is None: return dict(verdict="not enough evidence",note="nothing is scored")
-    p,f,extra=a; years=f["years"]; all_=np.ones(f["y"].shape,bool); row=lambda w,flags=None:line(p,f,w,flags,resamples); site=lambda x:np.asarray(x,bool)[:,None]&all_
-    dry,moist=during(p,years,p.droughts),during(p,years,wet); m=f["moved"]; out=dict(note=NOTE,all=row(all_))
+    p,f,extra=a.p,a.f,a.extra; years=f["years"]; all_=np.ones(f["y"].shape,bool); row=lambda w,flags=None:line(p,f,w,flags,resamples); site=lambda x:np.asarray(x,bool)[:,None]&all_
+    dry,moist=during(p,years,p.droughts),during(p,years,wet); m=f["moved"]; out=dict(note=NOTE,headline=a.inputs,own_inputs=dict(groups=marked(group),acres=marked(acres),wet_spells=marked(list(wet))),all=row(all_))
     if (dry&moist).any(): raise ValueError("a year both dry and wet")
     out["pumping_read"]={"from a dated copy":row(f["dated"]),"as corrected later":row(~f["dated"])}; out["strictly_historical_forecasts"]=dict(number=0,reason="the bedrock is of one later version for every forecast (protocol 5)")
     out["changing_and_steady"]={k:row(m==v) for k,v in (("changing",1),("steady",0),("inactive",2))}; out["changing_and_steady"]["not known"]=row(np.isnan(m))
@@ -159,12 +202,13 @@ def report(raw,sealed,group=None,acres=None,wet=(),resamples=X.RESAMPLES,trial=F
         near=np.array([any(a<=acres[n]<=b for a,b in NEAR_LIMIT) for n in p.name]); out["near_a_limit_between_groups"]={"near":row(site(near)),"without them":row(site(~near))}
     u=extra["unexplained"]; early=extra["may_begin_before"]; versions={"margin only":extra["margin"],"unexpected water credited":extra["credit"]}; one=lambda w:row(w,versions)
     out["versions_of_the_tracker"]=dict(all=one(all_),**{"no resource debt running":one(~np.isfinite(u)),"more water than the balance explains":one(u>0),"less, or as much":one(u<=0),"crossing may lie before the record":one(early),"crossing on record":one(np.isfinite(u)&~early)})
-    out["R7b"]=dict(rule="the constant percentage read from the thickness that the margin implies",same_warnings_as_R7=same_as_R7(p,f))
+    out["R7b"]=dict(what_it_is="a check that the figures are passed on rightly; no second evidence",rule="the constant percentage read from the thickness that the margin implies",same_warnings_as_R7=same_as_R7(p,f))
     out["R4_started_again_after_a_gap"]=dict(row(np.isfinite(f["flag"][4]),{"R4":f["flag"][4],"R4 started again":extra["R4 again"]}),answers_only_where_started_again=int((np.isfinite(extra["R4 again"])&~np.isfinite(f["flag"][4])).sum()))
     out["vanished_wells"]=vanished(p,f,resamples); out["older_gates"]=older_gates(sealed["counts"]); return out
 
 def same_as_R7(p,f):
-    """R7b, worked out from the stored margin plus the floor, must give R7's warnings: a check of the code and no second evidence."""
+    """R7b, worked out from the stored margin plus the floor, must give R7's warnings: a check that the figures are passed on rightly, by the same rule on both sides. It cannot find a fault in the rule itself;
+    src/beside_checks.py holds that against a calculation of its own."""
     for j,t in enumerate(f["years"]):
         h=f["h"][:,:t-p.first+1]; a=X.trend((h-p.floor[:,None])+p.floor[:,None],False,p.floor)["flag"]; k=f["open"][:,j]
         if not np.array_equal(a[k],f["flag"][1][k,j],equal_nan=True): return False
@@ -190,12 +234,12 @@ def variants(raw,floors=None,yields=None,flagged=None,longer=None):
 EXPECTED_RUNS=("without filled-in reports","without bridged Januaries","floor 10 feet lower","floor 10 feet higher","floor at the official 30 feet (the official line)","floor at one-third of the plateau","floor at two-thirds of the plateau","floor at half of each group's standard",
     "shared floors","individual floors","every log, whatever its date","the federal map of 1984","flagged readings removed","with the years before 1990")
 
-def run(raw,sealed,name,changed,resamples=X.RESAMPLES,trial=False,ready=None):
+def run(raw,sealed,name,changed,resamples=X.RESAMPLES,trial=False,ready=None,result=None):
     """The test on the Place `changed`, beside the headline: its own scores, and both on the site-years that the two have in common, so that a
     change in the readings can be told from a change in who is read. A common site-year may hold another outcome in the two, as where the floor differs."""
-    a=ready or opened(raw,sealed,trial)
+    a=enter(raw,sealed,resamples,trial,ready,result)
     if a is None: return dict(run=name,verdict="not enough evidence",note="nothing is scored")
-    p,f,_=a; b=X.keep(changed); g=X.forecasts(b,sealed["draws"],with_R4=False); c=X.counts(b,g); at={n:i for i,n in enumerate(p.name)}; both=lambda f:np.isfinite(f["flag"][:3]).all(0)&np.isfinite(f["y"])
+    p,f=a.p,a.f; b=X.keep(changed); g=X.forecasts(b,sealed["draws"],with_R4=False); c=X.counts(b,g); at={n:i for i,n in enumerate(p.name)}; both=lambda f:np.isfinite(f["flag"][:3]).all(0)&np.isfinite(f["y"])
     k=[(at[n],i) for i,n in enumerate(b.name) if n in at]; i,j=(np.array(x,int) for x in zip(*k)) if k else (np.zeros(0,int),)*2; ty=[int(np.flatnonzero(g["years"]==t)[0]) if t in g["years"] else -1 for t in f["years"]]; here,there=np.zeros(f["y"].shape,bool),np.zeros(g["y"].shape,bool)
     for q,r in enumerate(ty):
         if r>=0: same=both(f)[i,q]&both(g)[j,r]; here[i,q]=same; there[j,r]=same
@@ -205,7 +249,23 @@ def run(raw,sealed,name,changed,resamples=X.RESAMPLES,trial=False,ready=None):
 def missing_runs(rows,sealed):
     """Names that section 8 lists and no run has, for the report to say plainly; a run made beside another headline stops the work."""
     for r in rows:
-        if r.get("headline",sealed["inputs"])!=sealed["inputs"]: raise ValueError(f"{r['run']}: made beside another headline")
+        if r.get("run") not in EXPECTED_RUNS: raise ValueError(f"no run of this name is listed: {r.get('run')}")
+        if r.get("headline")!=sealed["inputs"]: raise ValueError(f"{r['run']}: made beside another headline, or it does not say beside which")
     names=[r["run"] for r in rows]
     if len(set(names))<len(names): raise ValueError("a run appears twice")
     return [n for n in EXPECTED_RUNS if n not in names]
+
+# ------------------------------------------------------------------ the climate run and the satellite check, through the same door
+def climate_run(raw,sealed,rain,resamples=X.RESAMPLES,trial=False,ready=None,result=None):
+    """The tracker beside the three versions of src/climate.py and the straight line, all on the site-years that every one of them can score.
+    A gain of `climate` that `rain alone` has as well is no gain from the balance of pumping and inflow."""
+    a=enter(raw,sealed,resamples,trial,ready,result)
+    if a is None: return dict(verdict="not enough evidence",note="nothing is scored")
+    f,new=C.forecasts(a.p,rain,sealed["draws"]); flags={**{n:new[n][0] for n in C.VERSIONS},"R7L":f["flag"][2]}; y=f["y"]; made=np.isfinite(f["flag"][0])&np.isfinite(y); use=made&np.all([np.isfinite(v) for v in flags.values()],0)
+    return dict(note=NOTE,headline=a.inputs,own_inputs=dict(rain=marked(rain)),scores=line(a.p,f,np.ones(y.shape,bool),flags,resamples),error_of_the_stated_chance={n:r4(float(((new[n][1]-y)[use]**2).mean())) if use.any() else None for n in new},forecasts_of_the_headline_without_an_answer_here=int((made&~use).sum()))
+
+def satellite(raw,sealed,land,rain,resamples=X.RESAMPLES,trial=False,ready=None,result=None):
+    """The satellite check. One of the three fixed readings is given only where the result of stage 4 is a failure. land: sites in the order of raw."""
+    a=enter(raw,sealed,resamples,trial,ready,result)
+    if a is None: return dict(verdict="not enough evidence",note="nothing is scored")
+    at={n:i for i,n in enumerate(raw.name)}; r=L.report(a.p,a.f,land[[at[n] for n in a.p.name]],rain,lambda p,f,w:line(p,f,w,resamples=resamples),failed=result is not None and result["verdict"]=="fail"); return dict(r,headline=a.inputs,own_inputs=dict(land=marked(land),rain=marked(rain)))

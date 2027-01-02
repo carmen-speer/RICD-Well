@@ -28,7 +28,8 @@ def rain_by_brute_force():
 def real_runs_of_years():
     """A stretch is five years in a row, as they stood in the record, and ended before the forecast year."""
     r={y:float(y) for y in range(1901,2026)}; s=C.stretches(r,2000,5000,np.random.default_rng(1)); assert (np.diff(s,axis=1)==1).all() and s.min()==1901 and s.max()==1999 and len(np.unique(s[:,0]))==95
-    assert all(abs(np.mean([v[y] for y in range(1901,2001)]))<1e-9 and abs(np.std([v[y] for y in range(1901,2001)],ddof=1)-1)<1e-9 for v in C.kansas().values())
+    assert all(abs(np.mean([v[y] for y in range(1901,1998)]))<1e-9 and abs(np.std([v[y] for y in range(1901,1998)],ddof=1)-1)<1e-9 for v in C.kansas().values())
+    assert C.stretches({y:0. for y in (*range(1901,1905),*range(1906,1910))},2000,5,np.random.default_rng(1)) is None and C.stretches(r,1905,5,np.random.default_rng(1)) is None and C.stretches(r,1906,5,np.random.default_rng(1)) is not None
 
 def pumping_answers_rain():
     """c is found where pumping rises in dry years, and a cut for good is not taken for weather."""
@@ -48,12 +49,19 @@ def nothing_from_later():
     t=2012; f,a=C.forecasts(P,RAIN[0],DRAWS); late={d:{y:(v if y<t else v+5*np.sin(y)) for y,v in r.items()} for d,r in RAIN[0].items()}; _,b=C.forecasts(P,late,DRAWS); k=f["years"]<=t; same=lambda u,v:np.array_equal(u,v,equal_nan=True)
     assert all(same(a[m][i][:,k],b[m][i][:,k]) for m in C.VERSIONS for i in (0,1)) and not same(a["climate"][1][:,~k],b["climate"][1][:,~k]); g=X.forecasts(P,DRAWS,with_R4=False); assert same(g["flag"],f["flag"]) and same(a["tracker"][0][f["open"]],g["flag"][0][f["open"]]) and (X.fit,X.tracker)==KEPT
 
+def rain_in_inches_from_later():
+    """Inches that fall in 1998 or after move no forecast of 1998, by the scale on which earlier years are read least of all; those of 1997 do. A division without five years in a row has no answer, and the others keep theirs."""
+    g=np.random.default_rng(7); raw={d:{y:25+5*v for y,v in zip(range(1901,2027),g.standard_normal(126))} for d in range(3)}; go=lambda change:C.forecasts(P,{d:C.index({**r,**change}) for d,r in raw.items()},DRAWS)[1]; a=go({}); same=lambda b,v:np.array_equal(a[v][1][:,0],b[v][1][:,0],equal_nan=True)
+    late=go({y:200. for y in range(1998,2027)}); assert all(same(late,v) for v in C.VERSIONS) and not same(go({1997:200.}),"climate") and np.isfinite(a["climate"][1][:,0]).sum()>20
+    x={d:C.index(r) for d,r in raw.items()}; x[1]={y:v for y,v in x[1].items() if y%5}; _,b=C.forecasts(P,x,DRAWS); k=P.division==1; assert np.isnan(b["climate"][0][k]).all() and np.isfinite(b["climate"][0][~k]).any() and all(np.array_equal(a[v][1][~k],b[v][1][~k],equal_nan=True) for v in C.VERSIONS)
+
 def rain_alone_reads_no_pumping():
     """The rival that knows rain and levels gives the same warnings whatever was pumped; the climate run does not."""
-    g=np.random.default_rng(5); B,T,K=40,15,60; x=g.standard_normal((B,T)); q=g.uniform(.1,.5,(B,T)); h=46+np.c_[np.zeros(B),np.cumsum(-1.+.4*g.standard_normal((B,T)),1)]; S=np.full((B,K),.15); u,z=draws(g,B,K); ahead=g.standard_normal((B,K,5)); floor=np.full(B,24.); go=lambda q:C.warn(h,q,S,x,ahead,.1,floor,u,z,h); a,b=go(q),go(q*np.linspace(.5,2,T)); assert np.array_equal(a["rain alone"][1],b["rain alone"][1]) and not np.array_equal(a["climate"][1],b["climate"][1],equal_nan=True) and 0<a["rain alone"][0].mean()<1
+    g=np.random.default_rng(5); B,T,K=40,15,60; x=g.standard_normal((B,T)); q=g.uniform(.1,.5,(B,T)); h=46+np.c_[np.zeros(B),np.cumsum(-1.+.4*g.standard_normal((B,T)),1)]; S=np.full((B,K),.15); u,z=draws(g,B,K); ahead=g.standard_normal((B,K,5)); floor=np.full(B,24.); go=lambda q:C.warn(h,q,S,x,ahead,.1,floor,u,z,h); a,b=go(q),go(q*np.linspace(.5,2,T)); gone=q.copy(); gone[::2,:10]=n; gone[1]=n; d=go(gone); thin=C.warn(h,q,np.where(np.arange(B)[:,None]%2,S,n),x,ahead,.1,floor,u,z,h); assert all(np.array_equal(a["rain alone"][i],v["rain alone"][i]) for v in (d,thin) for i in (0,1)) and np.isnan(d["climate"][0][1])              # nor does it ask whether pumping was reported, or what the ground yields
+    assert np.array_equal(a["rain alone"][1],b["rain alone"][1]) and not np.array_equal(a["climate"][1],b["climate"][1],equal_nan=True) and 0<a["rain alone"][0].mean()<1
 
 KEPT=(X.fit,X.tracker); SOURCE=Path(C.__file__).read_text()
-CHECKS=(without_rain_the_headline,rain_by_brute_force,real_runs_of_years,pumping_answers_rain,chance_moves_before_the_warning,nothing_from_later,rain_alone_reads_no_pumping)
+CHECKS=(without_rain_the_headline,rain_by_brute_force,real_runs_of_years,pumping_answers_rain,chance_moves_before_the_warning,nothing_from_later,rain_in_inches_from_later,rain_alone_reads_no_pumping)
 def text(old,new):
     if SOURCE.count(old)!=1: raise SystemExit(f"the passage to change is there {SOURCE.count(old)} times: {old}")
     return SOURCE.replace(old,new)
@@ -69,7 +77,11 @@ ERRORS=(
     ("ordinary years in place of the record",text('(("climate",ahead),','(("climate",0*ahead),'),chance_moves_before_the_warning),
     ("rain of the forecast year read",text("years=range(p.first,t)","years=range(p.first+1,t+1)"),nothing_from_later),
     ("the headline left changed",text("finally: X.fit,X.tracker=fit_,track","finally: pass"),nothing_from_later),
-    ("the rain rival given the pumping",text("np.where(np.isfinite(q),0.,np.nan)","q"),rain_alone_reads_no_pumping))
+    ("the rain rival given the pumping",text("fit(h,np.zeros(q.shape),x,sigma,np.ones(S.shape),u,z)","fit(h,q,x,sigma,S,u,z)"),rain_alone_reads_no_pumping),
+    ("the rain rival kept from years whose pumping was not reported",text("np.zeros(q.shape)","np.where(np.isfinite(q),0.,np.nan)"),rain_alone_reads_no_pumping),
+    ("the rain rival kept from sites without a yield",text("np.ones(S.shape)","S"),rain_alone_reads_no_pumping),
+    ("later rain in the scale",text("YARDSTICK=(1901,1997)","YARDSTICK=(1901,2000)"),rain_in_inches_from_later),
+    ("a division without five years in a row stops the run",text("    if not len(starts): return None\n",""),rain_in_inches_from_later))
 def main():
     warnings.simplefilter("ignore",RuntimeWarning)
     for c in CHECKS: c(); print("PASS",c.__name__,"-",c.__doc__.split("\n")[0],flush=True)

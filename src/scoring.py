@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np, scipy
 from calibration import ACRES, STATES, block_members, block_use, distances
 from final_rules import bridge
-from materials import VALUE, drawn
+from materials import TOGETHER, VALUE, WIDE, drawn
 from site_floors import may_be_forecast
 from well_model import changing, fit, outcomes, risk_set, theil, tracker, trend
 from well_power import MIN_EVENTS, SHARES
@@ -66,6 +66,7 @@ class Place:
     rock_errors: object = None  # calibration: height of the rock in a log less that on the map, one figure for each log; what the bedrock check draws from
     fill: bool = True           # calibration, section 3: may missing reports be filled in?
     bridged: bool = True        # may a single missing January be bridged in the ledger? False in the run beside the result
+    table: object = None        # a rerun's fixed value for each entry of src/materials.py, in place of a draw in every draw; None in the headline
     left_out: dict = field(default_factory=dict)
 
 def problems(p):
@@ -84,8 +85,12 @@ def problems(p):
     if not bad:
         total=np.stack([np.bincount(r,w[:,t],R) for t in range(T)],1); need((w>=0).all() and ((abs(total-1)<1e-9)|(total==0)).all(),"shares of a right's points that do not add up to one"); need(not ((total==0)&p.force&(p.q>0)).any(),"a report without a point to assign it to")
     e=np.broadcast_to(np.asarray(p.sigma,float),p.level.shape); need((np.isfinite(e)&(e>0))[np.isfinite(p.level)].all(),"a level without a measurement error above zero")
+    s,e=np.asarray(p.s_mean,float),np.asarray(p.s_error,float); k=np.isfinite(s); need((s[k]>0).all() and (s[k]<1).all() and not np.isinf(s).any(),"a yield that is no share of the ground"); need((np.isfinite(e[k])&(e[k]>=0)).all(),"a yield without an error, or with one below zero")
+    if p.table is not None: need(np.shape(p.table)==VALUE.shape and np.isfinite(np.asarray(p.table,float)).all() and p.holds is not None,"a table of other values that fits no material")
     if p.holds is not None:
-        total=p.holds.sum(2); need((p.holds>=0).all() and ((abs(total-1)<1e-6)|(total==0)).all(),"shares of materials that do not add up to one"); k=(total>0)&np.isfinite(p.s_mean); need((abs(p.holds@VALUE-p.s_mean)[k]<1e-6).all(),"a yield that is not that of its materials")
+        total=p.holds.sum(2); need((abs(total-1)<1e-6)[k].all() and not (total>0)[~k].any(),"a yield without its materials, or materials without a yield"); need((p.holds>=0).all() and ((abs(total-1)<1e-6)|(total==0)).all(),"shares of materials that do not add up to one"); k=(total>0)&np.isfinite(p.s_mean); need((abs(p.holds@VALUE-p.s_mean)[k]<1e-6).all(),"a yield that is not that of its materials")
+    placed=np.stack([np.bincount(r,w[:,t],R) for t in range(T)],1)>0 if not bad else np.ones(p.q.shape,bool)
+    for c in p.copies: need(c.q.shape==placed.shape and c.force.shape==placed.shape and c.covered.shape==placed.shape and not (c.covered&c.force&(c.q>0)&~placed).any(),f"the copy of {c.year} holds a report without a point to assign it to")
     for c in p.copies: need(c.q.shape==c.force.shape==c.covered.shape==p.q.shape and not (c.q<0).any() and not np.isfinite(c.q[~(c.covered&c.force)]).any() and not c.covered[:,np.arange(T)+p.first>=c.year].any(),f"the copy of {c.year} contradicts itself")
     need(len({c.year for c in p.copies})==len(p.copies),"two copies of one year")
     if p.rock_errors is not None: need(np.ndim(p.rock_errors)==1 and len(p.rock_errors)>0 and np.isfinite(np.asarray(p.rock_errors,float)).all(),"errors of the rock that are no list of heights")
@@ -103,8 +108,9 @@ def keep(p):
     if p.ground is not None:
         def ground(change,old=p.ground):                                     # the same sites as the list
             e=np.zeros(len(k)); e[k]=change; return {n:v[k] for n,v in old(e).items()}
-        ground.mark=getattr(p.ground,"mark","")+hashlib.sha256(k.tobytes()).hexdigest()
+        if getattr(p.ground,"mark",""): ground.mark=p.ground.mark+hashlib.sha256(k.tobytes()).hexdigest()          # a ground that does not say what it was made from stays one that does not
         cut["ground"]=ground
+    placed=np.stack([np.bincount(np.asarray(p.points["right"]),p.points["share"][:,t],len(p.q)) for t in range(p.q.shape[1])],1)>0; out["right_years_without_a_report_or_a_place"]=int((p.force&~np.isfinite(p.q)&~placed).sum())          # nobody can say which block they belong to
     return replace(p,**cut,left_out=out)
 
 def ready(p):
@@ -112,7 +118,8 @@ def ready(p):
     bad=problems(p)
     if not bad and not (np.isfinite(p.floor)&(p.floor>0)&(np.asarray(p.since)>=0)&np.isfinite(p.bed)).all(): bad=["a site that is not on the list; src/scoring.py keep makes it"]
     if not bad and p.ground is not None:
-        g=p.ground(np.zeros(len(p.name)))
+        g=p.ground(np.zeros(len(p.name))); want={"s_mean","s_error","floor","since"}|({"holds"} if p.holds is not None else set())
+        if set(g)!=want: bad.append(f"the ground gives {sorted(g)} where {sorted(want)} are read"); g={}
         for k,v in g.items():
             x=getattr(p,k); ok=x is not None and np.shape(x)==np.shape(v) and np.allclose(np.asarray(x,float),np.asarray(v,float),rtol=0,atol=1e-9,equal_nan=True)
             if not ok: bad.append(f"the ground as it stands gives another {k} than the headline reads")
@@ -197,9 +204,10 @@ LOST=("need or floor not known yet","record too short","no level in the forecast
 
 def yields(p,c,z):
     """Specific yield, sites by draws, for a forecast that may read the logs of column c. The value of each material is drawn once in each
-    draw, the same for every site that holds it, every year and every rerun (protocol 4.4); the error of reading a site from logs is its own."""
+    draw, the same for every site that holds it, every year and every rerun (protocol 4.4); the error of reading a site from logs is its own.
+    In a rerun with another table (p.table) every draw reads that one table, and only the site's own error is left to vary."""
     S=p.s_mean[:,c,None]+p.s_error[:,c,None]*z
-    if p.holds is not None: S=S+p.holds[:,c]@(drawn(z.shape[1],stream)-VALUE[:,None])
+    if p.holds is not None: S=S+p.holds[:,c]@((drawn(z.shape[1],stream) if p.table is None else np.asarray(p.table,float)[:,None])-VALUE[:,None])
     return np.clip(S,.01,.45)
 
 def forecasts(p,draws=DRAWS,corrected=None,with_R4=True,shares=None):
@@ -334,10 +342,10 @@ def plain(x):
     if k in "OUS": return f"{x.shape} {x.tolist()!r}".encode()
     x=x.astype("<i8" if k in "iub" else "<f8"); x=np.where(x==x,x+0,np.nan) if k=="f" else x; return f"{x.shape} {k}".encode()+np.ascontiguousarray(x).tobytes()
 
-def settings():
+def settings(start=("scoring.py","ground.py")):
     """{script: its constants}, as they stand in memory now, for every script that the test runs through. Paths are left out, since they differ from machine to machine; what the files hold is marked by itself."""
     out={}
-    for m in scripts():
+    for m in scripts(start):
         here=globals() if m.name=="scoring.py" else vars(importlib.import_module(m.stem)); out[m.name]={k:hashlib.sha256(plain(v)).hexdigest() if isinstance(v,np.ndarray) else repr(v) for k,v in sorted(here.items()) if k.isupper() and not callable(v) and not isinstance(v,Path) and k!="LOADED"}
     return out
 
@@ -348,9 +356,9 @@ def recipe():
     if now!=LOADED: raise ValueError("a script was changed after it was loaded")
     return hashlib.sha256(json.dumps([now,settings(),hashlib.sha256(Path(NEED).read_bytes()).hexdigest(),platform.python_version(),np.__version__,scipy.__version__],sort_keys=True).encode()).hexdigest()
 
-def scripts():
-    """Every script of this folder that the test runs through, found by following what each one brings in."""
-    here=Path(__file__).resolve().parent; found=set(); wait=[here/"scoring.py",here/"ground.py"]
+def scripts(start=("scoring.py","ground.py")):
+    """Every script of this folder that the test runs through, found by following what each one brings in. src/beside.py asks the same of itself."""
+    here=Path(__file__).resolve().parent; found=set(); wait=[here/n for n in start]
     while wait:
         m=wait.pop()
         if m in found: continue
@@ -408,15 +416,21 @@ def leads(f):
         use=np.isfinite(f["flag"][0])&np.isfinite(f["flag"][i])&np.isfinite(y); a,b=(tallies(f["flag"][k],y,use) for k in (0,i)); out[n]=(float(J(a.sum(0))),float(J(b.sum(0))),a,b)
     return out
 
-EXPECTED={"pumping":RERUNS,"pumping lean":1,"bedrock":RERUNS}; BESIDE={"pumping doubled":RERUNS,"pumping lean once":1,"bedrock by square":RERUNS,"materials":100}       # reported, deciding nothing
+EXPECTED={"pumping":RERUNS,"pumping lean":1,"bedrock":RERUNS}; BESIDE={"pumping doubled":RERUNS,"pumping lean once":1,"bedrock by square":RERUNS,"materials":100,"materials wide":100,"materials together":100}       # reported, deciding nothing
 
 MUST_HOLD={"pumping":("not_put_back","age_at_first_sight"),"pumping doubled":("not_put_back","age_at_first_sight"),"pumping lean":("kinds_of_future","age_at_first_sight"),"pumping lean once":("kinds_of_future","age_at_first_sight"),
-    "bedrock":("sites_unscored","forecasts_without_yield"),"bedrock by square":("sites_unscored","forecasts_without_yield"),"materials":()}
+    "bedrock":("sites_unscored","forecasts_without_yield"),"bedrock by square":("sites_unscored","forecasts_without_yield"),"materials":(),"materials wide":(),"materials together":()}
 whole_number=lambda n:isinstance(n,(int,np.integer)) and not isinstance(n,bool)
+count=lambda n:whole_number(n) and n>=0
+share=lambda v:isinstance(v,(int,float,np.floating)) and not isinstance(v,bool) and 0<=v<=1
+sound={"age_at_first_sight":lambda n:whole_number(n) and n>0,**{w:count for w in ("sites_unscored","forecasts_without_yield","sites_that_collapse","separate_events","reports_read_as_corrected","reports_read_in_the_rerun_alone","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing")},
+    **{w:share for w in ("not_put_back_of_all","not_put_back_of_the_headline","not_put_back_of_the_rerun")},"kinds_of_future":lambda x:isinstance(x,dict) and all(isinstance(v,dict) and count(v.get("reports")) for v in x.values())}          # what a row may say, checked wherever it says it
 
 def gathered(rows,kind,expected,inputs=None):
     """The rows of one kind of rerun, put together from pieces and checked: each number once, two leads each, one setting.
     A malformed row stops the run; a set that is not complete, or reports that could not be put back, give no answer."""
+    for r in rows or []:
+        if r.get("kind") not in {**EXPECTED,**BESIDE}: raise ValueError(f"no such rerun: {r.get('kind')}")
     rows=[r for r in rows or [] if r["kind"]==kind]; at=[r["number"] for r in rows]
     if not all(whole_number(n) for n in at): raise ValueError(f"{kind}: a rerun without a whole number")
     if len(set(at))<len(at): raise ValueError(f"{kind}: a rerun appears twice")
@@ -427,6 +441,8 @@ def gathered(rows,kind,expected,inputs=None):
         if inputs is not None and r["inputs"]!=inputs: raise ValueError(f"{kind}: rerun {r['number']} was made from other inputs, code or settings")
         for w in MUST_HOLD[kind]:
             if r.get(w) is None: raise ValueError(f"{kind}: rerun {r['number']} does not say {w}")
+        for w,ok in sound.items():
+            if w in r and not ok(r[w]): raise ValueError(f"{kind}: rerun {r['number']} gives an impossible {w}")
         v=r.get("not_put_back",0.)
         if not (np.isfinite(v) and 0<=v<=1): raise ValueError(f"{kind}: rerun {r['number']} has an impossible share of reports not put back")
     if len(rows)<expected: return None,f"{len(rows)} of {expected} reruns at hand"
@@ -450,7 +466,9 @@ def about_reruns(rows,kind,expected,inputs=None):
         if v: out[name]=[int(min(v)),float(np.median(v)),int(max(v))]
     mine=[a for a in rows if a["kind"]==kind]; how=[a["donors_found"] for a in mine if "donors_found" in a]
     if how: out["donors_found"]={w:round(float(np.mean([h[w] for h in how])),4) for w in how[0]}
-    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","reports_with_januaries_to_come","reports_with_a_january_missing","complete_futures_alone","reports_read_as_corrected") if w in mine[0]})
+    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing","settled_futures_alone","reports_read_as_corrected") if w in mine[0]})
+    for w in ("not_put_back","not_put_back_of_the_headline","not_put_back_of_the_rerun"):
+        if w in mine[0]: out["most_"+w]=round(max(a[w] for a in mine if w in a),4)
     return out
 
 def verdict(p,f,c,rows=(),resamples=RESAMPLES,inputs=None,expected=None):
@@ -477,11 +495,15 @@ def stage_four(p,sealed,rows=(),resamples=RESAMPLES,expected=None,trial=False):
     worked out again here from the counts themselves, and never taken from the caller's word. Nor can the caller ask for fewer draws,
     resamples or reruns than are registered, unless it is a trial, and then the result says so."""
     if not trial and (sealed["draws"]!=DRAWS or resamples!=RESAMPLES or expected): raise ValueError("not the registered number of draws, resamples or reruns; a trial must be called one")
-    if not trial:
-        if p.holds is None: raise ValueError("the materials behind the yields are not given")
-        if p.ground is not None and not getattr(p.ground,"mark",""): raise ValueError("the ground does not say what it was made from")
-        if not REGISTERED.exists() or json.loads(REGISTERED.read_text())["recipe"]!=recipe(): raise ValueError("the code and settings are not those that were registered")
-    out=scored(p,sealed,rows,resamples,expected); return dict(out,trial="made-up numbers of draws, resamples or reruns are allowed; no result of the registered test") if trial else out
+    if not trial: registered(p)
+    out=dict(scored(p,sealed,rows,resamples,expected),inputs=sealed["inputs"]); return dict(out,trial="made-up numbers of draws, resamples or reruns are allowed; no result of the registered test") if trial else out
+
+def registered(p):
+    """What a figure of the registered test needs before it may be seen, whether it decides or is reported beside the verdict."""
+    if p.holds is None: raise ValueError("the materials behind the yields are not given")
+    if p.table is not None: raise ValueError("a rerun's own table in the place of the registered one")
+    if p.ground is not None and not getattr(p.ground,"mark",""): raise ValueError("the ground does not say what it was made from")
+    if not REGISTERED.exists() or json.loads(REGISTERED.read_text())["recipe"]!=recipe(): raise ValueError("the code and settings are not those that were registered")
 
 def scored(p,sealed,rows,resamples,expected):
     ready(p)
@@ -566,7 +588,7 @@ def ahead_of(p):
     REACHING or FASTER where one of these six is known to be at or below the floor, FASTER for the half of them that falls more
     in the three years after the report. Otherwise 0, 1 or 2, the third that this fall belongs to, with no January of the six
     known to be below. -1 where the fall is unknown, the point is not in use or no site lies within a block's radius.
-    Returns the kinds and, for reports with a kind and no low, where some of the six are still to come and where one is missing from the record."""
+    Returns the kinds and, for reports with a kind and no low, where some of the six are still to come and where one is missing from the record; a report may be both."""
     h=p.level; low=np.where(np.isfinite(h),h-p.bed[:,None]<=p.floor[:,None],False); T=p.q.shape[1]; N=h.shape[1]; xy,share=p.points["xy"],p.points["share"]
     f=np.full((len(h),T),np.nan); reach=np.zeros(f.shape,bool); tail=reach.copy(); gap=reach.copy()
     for t in range(T):
@@ -616,10 +638,10 @@ def remove_leans(q,points,kinds,lean,times=2):
     part=share*factor; whole=np.zeros(q.shape); np.add.at(whole,points["right"],part); old=np.zeros(q.shape); np.add.at(old,points["right"],share); whole=np.where(old>0,whole,1.)
     return q*whole,part/whole[points["right"]]
 
-def complete_futures(p,donors):
-    """The lean once more from reports whose six Januaries are all on record, or known to reach the floor. Reported beside the check: a hint at a fall still to come hides among the others until that January is read."""
+def settled_futures(p,donors):
+    """The lean once more from reports whose kind no later January can change: all six on record, or one of them already known to stand at or below the floor, whatever the others say. Reported beside the check: a hint at a fall still to come hides among the others until that January is read."""
     kinds,tail,gap=ahead_of(p); m=matching(p,donors,np.where(tail|gap,-1,kinds))
-    if m is None: return dict(lean=None,reason="too few fresh reports with all six Januaries on record")
+    if m is None: return dict(lean=None,reason="too few fresh reports whose future is settled")
     L=leans(donors,m[1]); return dict(lean=None if L is None else {c:round(x,4) for c,x in L.items()},reports={c:int((paired(donors)&(w>0)).sum()) for c,w in m[1].items()})
 
 def about_leans(p,donors,W):
@@ -640,32 +662,36 @@ def disturb_bedrock(p,errors,g,by_square=False):
     n=len(p.name); k=squares_of(p.xy,p.side)[0] if by_square else np.arange(n); e=g.choice(np.asarray(errors,float),k.max()+1)[k]; new=p.ground(e); lost=~(np.isfinite(new["floor"])&(new["floor"]>0))
     return replace(p,bed=p.bed+e,**{**new,"since":np.where(lost,-1,new["since"])})
 
-def move_materials(p,g):
+MATERIALS={"materials":{},"materials wide":dict(weight=WIDE),"materials together":dict(together=TOGETHER)}
+
+def move_materials(p,g,weight=None,together=0.):
     """The table of yields replaced by another one that its ranges allow, the same at every site. The outcomes stay, since the ground is what it is;
     only the tracker reads yields, so that this asks how far its lead hangs on the middle values of the table."""
-    v=drawn(1,lambda *a:g)[:,0]; return replace(p,s_mean=p.s_mean+p.holds@(v-VALUE),holds=p.holds)
+    return replace(p,table=drawn(1,lambda *a:g,weight,together)[:,0])
 
 def rerun_leads(p,kind,which,draws=DRAWS):
     """Leads over R7 and R7L in the reruns numbered in `which`, one row each; pieces run apart and are then put together by `gathered`.
     kind: 'pumping' (corrections undone once), 'pumping doubled' (reported beside it), 'pumping lean' (one run, nothing is drawn),
     'pumping lean once' (beside it), 'bedrock', 'bedrock by square', both drawn from the errors that the Place holds,
-    'materials' (beside it). Each row carries the mark of the
-    inputs it was made from, worked out here. An empty list: the evidence for this check does not exist."""
+    'materials', 'materials wide', 'materials together' (beside it: one other table for the whole rerun, by the registered prior, by one with more weight
+    near the ends of the ranges, and with all materials leaning the same way). Each row carries the mark of the
+    inputs it was made from, worked out here. What could not be put back is counted over every corrected report that a forecast of the headline or of the rerun reads. An empty list: the evidence for this check does not exist."""
     allowed={**EXPECTED,**BESIDE}; which=list(which)
     if kind not in allowed: raise ValueError(f"no such rerun: {kind}")
     if not all(whole_number(n) and 0<=n<allowed[kind] for n in which) or len(set(which))<len(which): raise ValueError("reruns are numbered from 0, each once, up to the registered number")
     ready(p); out=[]; pumped=kind.startswith("pumping"); lean=kind.startswith("pumping lean"); donors=donors_from(p) if pumped else None; inputs=fingerprint(p,draws)
-    if (pumped and donors is None) or (kind.startswith("bedrock") and p.rock_errors is None) or (kind=="materials" and p.holds is None): return out
+    if (pumped and donors is None) or (kind.startswith("bedrock") and p.rock_errors is None) or (kind in MATERIALS and p.holds is None) or not which: return out
     if lean:
         m=matching(p,donors); L=None if m is None else leans(donors,m[1])
         if L is None: return out
-        q,shares=remove_leans(p.q,p.points,m[0],L,1 if kind=="pumping lean once" else 2); which=[0]; _,tail,gap=ahead_of(p); kinds=dict(kinds_of_future=about_leans(p,donors,m[1]),reports_with_januaries_to_come=int(tail.sum()),reports_with_a_january_missing=int((gap&~tail).sum()),complete_futures_alone=complete_futures(p,donors))
+        q,shares=remove_leans(p.q,p.points,m[0],L,1 if kind=="pumping lean once" else 2); which=[0]; _,tail,gap=ahead_of(p); kinds=dict(kinds_of_future=about_leans(p,donors,m[1]),januaries_to_come_alone=int((tail&~gap).sum()),january_missing_alone=int((gap&~tail).sum()),both_to_come_and_missing=int((tail&gap).sum()),settled_futures_alone=settled_futures(p,donors))
+    first=read_as_corrected(p,forecasts(p,2,with_R4=False)) if pumped and not lean else None                # whether a forecast is open hangs on levels and reports and on no draw, so that two draws tell it
     for n in which:
         g=stream("rerun",kind.replace(" doubled",""),n); row=dict(kind=kind,number=int(n),inputs=inputs)
         if pumped: row.update(age_at_first_sight=donors["age"])                 # above one year: part of the correction had been made before the copies saw it
         if lean: row.update(kinds); f=forecasts(p,draws,q,False,shares)
-        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); cells=how.pop("cells"); f=forecasts(p,draws,x,False); read=read_as_corrected(p,f); row.update(not_put_back=float((cells&read).sum()/max(read.sum(),1)),not_put_back_of_all=float(cells.sum()/max(p.force.sum(),1)),reports_read_as_corrected=int(read.sum()),donors_found=how)
-        elif kind=="materials": f=forecasts(move_materials(p,g),draws,None,False)
+        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); cells=how.pop("cells"); f=forecasts(p,draws,x,False); now=read_as_corrected(p,f); read=first|now; part=lambda k:float((cells&k).sum()/max(k.sum(),1)); row.update(not_put_back=part(read),not_put_back_of_the_headline=part(first),not_put_back_of_the_rerun=part(now),reports_read_in_the_rerun_alone=int((now&~first).sum()),not_put_back_of_all=float(cells.sum()/max(p.force.sum(),1)),reports_read_as_corrected=int(read.sum()),donors_found=how)
+        elif kind in MATERIALS: f=forecasts(move_materials(p,g,**MATERIALS[kind]),draws,None,False)
         else: b=disturb_bedrock(p,p.rock_errors,g,kind=="bedrock by square"); f=forecasts(b,draws,None,False); c=counts(b,f); row.update(sites_that_collapse=c["sites_that_collapse"],separate_events=c["separate_events"],sites_unscored=int(((b.since<0)|(np.isfinite(p.s_mean).any(1)&~np.isfinite(b.s_mean).any(1))).sum()),forecasts_without_yield=int(((np.isfinite(p.s_mean)&~np.isfinite(b.s_mean))[:,[t-p.first for t in f["years"]]]&f["open"]).sum()))
         L2=leads(f); row["leads"]=[L2["R7"][0]-L2["R7"][1],L2["R7L"][0]-L2["R7L"][1]]; out.append(row)
     return out

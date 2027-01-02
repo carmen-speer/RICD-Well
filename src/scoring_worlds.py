@@ -63,7 +63,7 @@ def place(seed,sites=250,first=1990,last=2026,truth="balance",gaps=.01,copies=Tr
         for y in (2018,2021,2024):
             c=np.where(year[None]>=y-3,first_said,Q); off=(np.random.default_rng([seed,5]).random(Q.shape)<wrong[0])&(year[None]>=y-3); c=np.where(off,c*np.exp(np.random.default_rng([seed,6]).normal(0,wrong[1],Q.shape)),c); c=np.where((np.random.default_rng([seed,9]).random(Q.shape)<late)&(year[None]>=y-3),np.nan,c); c[:,year>=y]=np.nan; old.append(Copy(y,c,force&(year<y),np.broadcast_to(year<y,c.shape).copy()))
     floor=np.where(g.random(sites)<.2,22.,30.); since=np.full(sites,1994); lost=g.random(sites)<bad_floor; floor[lost]=np.nan; since[lost]=-1; bed=g.uniform(2000,2600,sites)
-    S1=np.repeat((np.clip(S+.02*g.standard_normal(sites),.05,.3) if holds is None else read)[:,None],N,1); S2=np.full((sites,N),.02); ground=lambda change:dict(s_mean=S1,s_error=S2,floor=floor,since=since)          # yields and floors here rest on no log, so that a change of the rock leaves them
+    S1=np.repeat((np.clip(S+.02*g.standard_normal(sites),.05,.3) if holds is None else read)[:,None],N,1); S2=np.full((sites,N),.02); ground=lambda change:dict(s_mean=S1,s_error=S2,floor=floor,since=since,**({} if holds is None else dict(holds=np.repeat(holds[:,None],N,1))))          # yields and floors here rest on no log, so that a change of the rock leaves them
     return Place(name=np.array([f"site {i}" for i in range(sites)]),xy=xy,division=div,district=dist,first=first,level=h+bed[:,None],bed=bed,floor=floor,since=since,q=Q,force=force,
         points=dict(right=right,xy=P,share=np.ones((len(right),T))),radius=R,s_mean=S1,s_error=S2,ground=ground,droughts=tuple(dry),range_miles=10.,side=24.,copies=tuple(old),sigma=error if poor[0] else .1,holds=None if holds is None else np.repeat(holds[:,None],N,1))
 def weather(seed,effect_in=.4,effect_pumping=.12):
@@ -75,7 +75,8 @@ def weather(seed,effect_in=.4,effect_pumping=.12):
         y=sorted(r[k]); v={a:r[k][y[(i+shift)%len(y)]] for i,a in enumerate(y)}; x[d]=climate.index(v); dry+=[(d,a[0],a[-1]) for a in droughts(v)[0] if a[-1]>=1990]
     return x,effect_in,effect_pumping,dry
 def ground_shares(seed,xy,how):
-    """True yield of each site, the shares of materials as five rough logs have them, and the yield that they and the table give."""
+    """how: "table", the table is right; "off", each material has a value of its own; "ends", one that lies mostly near an end of its range; "together", they lean the same way.
+    True yield of each site, the shares of materials as five rough logs have them, and the yield that they and the table give."""
     from materials import ENTRIES, VALUE, drawn
     g=np.random.default_rng([seed,21]); E=len(ENTRIES); B=len(xy); cell=np.unique(np.floor(xy/30).astype(int),axis=0,return_inverse=True)[1].ravel(); near=g.dirichlet(np.full(E,.12),cell.max()+1); w=np.stack([g.dirichlet(40*near[c]+1e-3) for c in cell]); seen=np.stack([g.dirichlet(60*x+1e-3) for x in w])
-    v=VALUE if how=="table" else drawn(1,lambda *a:np.random.default_rng([seed,22]+[ord(c) for c in str(a[-1])]))[:,0]; return w@v,seen,seen@VALUE
+    v=VALUE if how=="table" else drawn(1,lambda *a:np.random.default_rng([seed,22]+[ord(c) for c in str(a[-1])]),**{"off":{},"ends":dict(weight=1.),"together":dict(together=.8)}[how])[:,0]; return w@v,seen,seen@VALUE

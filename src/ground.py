@@ -51,7 +51,7 @@ def ground(xy,logs,thickness,years,reach,error,spread,shared,need_year,curve=Non
     curve       the coefficients of protocol 4.1, learned beforehand and never again: five for all, or a row of five for each site, since every group of
                 need learns its own; individual: sites that take a floor of their own
     Everything is copied first, so that nothing done to these tables later can change what this function gives."""
-    xy,logs,thickness,shared,need_year,curve,individual=copy.deepcopy((np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual)); n=len(xy); years=np.asarray(years); individual=np.zeros(n,bool) if individual is None else np.asarray(individual,bool); far=0. if reach is None else max(reach,OWN_LOG)
+    xy,logs,thickness,shared,need_year,curve,individual=copy.deepcopy((np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual)); n=len(xy); years=np.array(years,int); individual=np.zeros(n,bool) if individual is None else np.asarray(individual,bool); far=0. if reach is None else max(reach,OWN_LOG)
     if individual.any():
         curve=np.asarray(curve,float)
         if curve.shape not in ((5,),(n,5)) or not np.isfinite(np.broadcast_to(curve,(n,5))[individual]).all(): raise ValueError("a site that takes a floor of its own needs the five coefficients of its group")
