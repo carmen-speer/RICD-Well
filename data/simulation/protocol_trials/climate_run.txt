@@ -1,0 +1,30 @@
+means over 8 places; J is hits less false alarms; the plus or minus is the standard error of the difference from the tracker across places
+
+rain moves inflow and pumping: 56403 forecasts, 1718 before a collapse
+  tracker: hits 0.856, false alarms 0.005, J 0.851, less the tracker +0.000 ± 0.000 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.603, on others 0.868 | error of the stated chance 0.0071 (better than the tracker at 0)
+  climate: hits 0.869, false alarms 0.004, J 0.864, less the tracker +0.013 ± 0.008 (ahead at 7 of 8) | hits on collapses in a drought, not on course 0.688, on others 0.878 | error of the stated chance 0.0063 (better than the tracker at 7)
+  average years: hits 0.863, false alarms 0.004, J 0.858, less the tracker +0.007 ± 0.011 (ahead at 5 of 8) | hits on collapses in a drought, not on course 0.657, on others 0.873 | error of the stated chance 0.0066 (better than the tracker at 6)
+  rain alone: hits 0.834, false alarms 0.004, J 0.830, less the tracker -0.021 ± 0.009 (ahead at 1 of 8) | hits on collapses in a drought, not on course 0.579, on others 0.846 | error of the stated chance 0.0075 (better than the tracker at 3)
+  straight line: hits 0.835, false alarms 0.005, J 0.829, less the tracker -0.022 ± 0.014 (ahead at 4 of 8) | hits on collapses in a drought, not on course 0.462, on others 0.850 | error of the stated chance -
+
+rain moves pumping alone: 56517 forecasts, 1711 before a collapse
+  tracker: hits 0.899, false alarms 0.005, J 0.894, less the tracker +0.000 ± 0.000 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.798, on others 0.904 | error of the stated chance 0.0061 (better than the tracker at 0)
+  climate: hits 0.901, false alarms 0.004, J 0.897, less the tracker +0.002 ± 0.005 (ahead at 5 of 8) | hits on collapses in a drought, not on course 0.790, on others 0.907 | error of the stated chance 0.0055 (better than the tracker at 8)
+  average years: hits 0.900, false alarms 0.004, J 0.895, less the tracker +0.001 ± 0.005 (ahead at 4 of 8) | hits on collapses in a drought, not on course 0.798, on others 0.904 | error of the stated chance 0.0055 (better than the tracker at 8)
+  rain alone: hits 0.866, false alarms 0.004, J 0.862, less the tracker -0.032 ± 0.008 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.750, on others 0.871 | error of the stated chance 0.0065 (better than the tracker at 3)
+  straight line: hits 0.874, false alarms 0.004, J 0.870, less the tracker -0.025 ± 0.007 (ahead at 2 of 8) | hits on collapses in a drought, not on course 0.455, on others 0.883 | error of the stated chance -
+
+handed the wrong rainfall: 56546 forecasts, 1718 before a collapse
+  tracker: hits 0.856, false alarms 0.005, J 0.851, less the tracker +0.000 ± 0.000 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.603, on others 0.868 | error of the stated chance 0.0071 (better than the tracker at 0)
+  climate: hits 0.858, false alarms 0.006, J 0.853, less the tracker +0.002 ± 0.004 (ahead at 5 of 8) | hits on collapses in a drought, not on course 0.546, on others 0.871 | error of the stated chance 0.0071 (better than the tracker at 4)
+  average years: hits 0.859, false alarms 0.005, J 0.853, less the tracker +0.003 ± 0.005 (ahead at 3 of 8) | hits on collapses in a drought, not on course 0.536, on others 0.872 | error of the stated chance 0.0071 (better than the tracker at 4)
+  rain alone: hits 0.828, false alarms 0.004, J 0.824, less the tracker -0.027 ± 0.004 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.540, on others 0.841 | error of the stated chance 0.0079 (better than the tracker at 1)
+  straight line: hits 0.835, false alarms 0.005, J 0.829, less the tracker -0.022 ± 0.014 (ahead at 4 of 8) | hits on collapses in a drought, not on course 0.462, on others 0.850 | error of the stated chance -
+
+pumping says nothing: 56881 forecasts, 1435 before a collapse
+  tracker: hits 0.643, false alarms 0.006, J 0.637, less the tracker +0.000 ± 0.000 (ahead at 0 of 8) | hits on collapses in a drought, not on course 0.747, on others 0.639 | error of the stated chance 0.0108 (better than the tracker at 0)
+  climate: hits 0.635, false alarms 0.006, J 0.629, less the tracker -0.008 ± 0.009 (ahead at 4 of 8) | hits on collapses in a drought, not on course 0.745, on others 0.632 | error of the stated chance 0.0109 (better than the tracker at 3)
+  average years: hits 0.633, false alarms 0.006, J 0.627, less the tracker -0.010 ± 0.009 (ahead at 3 of 8) | hits on collapses in a drought, not on course 0.745, on others 0.630 | error of the stated chance 0.0108 (better than the tracker at 4)
+  rain alone: hits 0.674, false alarms 0.004, J 0.670, less the tracker +0.033 ± 0.012 (ahead at 6 of 8) | hits on collapses in a drought, not on course 0.698, on others 0.673 | error of the stated chance 0.0099 (better than the tracker at 5)
+  straight line: hits 0.738, false alarms 0.008, J 0.730, less the tracker +0.093 ± 0.017 (ahead at 8 of 8) | hits on collapses in a drought, not on course 0.500, on others 0.742 | error of the stated chance -
+

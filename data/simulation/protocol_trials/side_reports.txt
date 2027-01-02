@@ -1,0 +1,50 @@
+lead over the straight line; three places where the balance holds | three where pumping says nothing
+all | +0.031 +0.020 +0.031 | -0.070 -0.040 -0.078
+pumping read: from a dated copy | -0.046 +0.024 +0.030 | -0.029 -0.084 -0.196
+pumping read: as corrected later | +0.036 +0.020 +0.031 | -0.072 -0.037 -0.069
+changing and steady: changing | +0.050 +0.026 +0.002 | -0.067 +0.001 -0.063
+changing and steady: steady | +0.029 +0.020 +0.035 | -0.070 -0.045 -0.080
+changing and steady: inactive |   -      -      -    |   -      -      -   
+changing and steady: not known |   -      -      -    |   -      -      -   
+filled in reports: forecasts with a filled-in year | +0.027 +0.019 +0.043 | -0.064 -0.059 -0.161
+filled in reports: forecasts without | +0.035 +0.021 +0.021 | -0.074 -0.020 -0.009
+filled in reports: sites with one at any time | +0.024 +0.018 +0.045 | -0.053 -0.049 -0.144
+filled in reports: sites without | +0.049 +0.024 +0.002 | -0.088 -0.026 +0.005
+periods: in a drought | +0.059 +0.078 +0.061 | -0.098 -0.046 -0.108
+periods: in a wet spell | -0.022 +0.010 +0.028 | -0.087 -0.012 +0.009
+periods: in ordinary years | +0.034 +0.007 +0.022 | -0.058 -0.045 -0.097
+without the forecasts made in the drought of 2002, division 0 | +0.032 +0.021 +0.032 | -0.069 -0.040 -0.078
+without those that reach into the drought of 2002, division 0 | +0.033 +0.024 +0.033 | -0.068 -0.041 -0.079
+without the forecasts made in the drought of 2011, division 0 | +0.030 +0.012 +0.024 | -0.063 -0.040 -0.080
+without those that reach into the drought of 2011, division 0 | +0.027 +0.014 +0.024 | -0.071 -0.044 -0.085
+without the forecasts made in the drought of 2022, division 0 | +0.031 +0.020 +0.031 | -0.070 -0.040 -0.078
+without those that reach into the drought of 2022, division 0 | +0.033 +0.023 +0.028 | -0.061 -0.055 -0.082
+without the forecasts made in the drought of 2002, division 1 | +0.031 +0.018 +0.030 | -0.069 -0.040 -0.077
+without those that reach into the drought of 2002, division 1 | +0.033 +0.018 +0.031 | -0.069 -0.040 -0.081
+without the forecasts made in the drought of 2011, division 1 | +0.031 +0.021 +0.033 | -0.073 -0.043 -0.077
+without those that reach into the drought of 2011, division 1 | +0.031 +0.022 +0.027 | -0.076 -0.041 -0.067
+without the forecasts made in the drought of 2022, division 1 | +0.031 +0.020 +0.031 | -0.070 -0.040 -0.078
+without those that reach into the drought of 2022, division 1 | +0.029 +0.020 +0.025 | -0.075 -0.035 -0.073
+without the forecasts made in the drought of 2002, division 2 | +0.028 +0.021 +0.031 | -0.067 -0.032 -0.076
+without those that reach into the drought of 2002, division 2 | +0.026 +0.022 +0.033 | -0.069 -0.031 -0.080
+without the forecasts made in the drought of 2011, division 2 | +0.026 +0.017 +0.030 | -0.073 -0.042 -0.074
+without those that reach into the drought of 2011, division 2 | +0.022 +0.016 +0.032 | -0.072 -0.034 -0.076
+without the forecasts made in the drought of 2022, division 2 | +0.031 +0.020 +0.031 | -0.070 -0.040 -0.078
+without those that reach into the drought of 2022, division 2 | +0.031 +0.020 +0.036 | -0.076 -0.021 -0.067
+lead over the margin-only version | +0.010 -0.004 -0.004 | -0.004 -0.018 -0.012
+lead over the version that credits unexpected water | +0.010 -0.004 -0.004 | -0.004 -0.018 -0.012
+vanished wells: lowest lead | +0.027 +0.020 +0.031 | -0.072 -0.045 -0.078
+vanished wells: highest lead | +0.031 +0.021 +0.031 | -0.069 -0.038 -0.077
+vanished wells: windows left unresolved | +16.000 +15.000 +11.000 | +6.000 +20.000 +8.000
+vanished wells: the scores survive (1 yes) | +1.000 +1.000 +1.000 | +0.000 +0.000 +0.000
+run without filled-in reports | +0.035 +0.021 +0.020 | -0.074 -0.020 -0.010
+run without filled-in reports, common forecasts | +0.035 +0.021 +0.020 | -0.074 -0.020 -0.010
+run without bridged Januaries | +0.020 +0.016 +0.029 | -0.058 -0.018 -0.079
+run without bridged Januaries, common forecasts | +0.020 +0.016 +0.029 | -0.058 -0.018 -0.079
+run floor 10 feet lower | +0.020 +0.034 +0.034 | -0.068 -0.112 -0.109
+run floor 10 feet lower, common forecasts | +0.036 +0.044 +0.046 | -0.165 -0.279 -0.255
+run floor 10 feet higher | +0.043 +0.034 +0.021 | -0.020 -0.059 -0.018
+run floor 10 feet higher, common forecasts | +0.043 +0.034 +0.021 | -0.020 -0.060 -0.020
+run floor at the official 30 feet (the official line) | +0.027 +0.019 +0.030 | -0.072 -0.055 -0.100
+run floor at the official 30 feet (the official line), common forecasts | +0.027 +0.019 +0.030 | -0.072 -0.051 -0.100
+seconds: report, five runs | +176.461 +197.119 +181.190 | +227.322 +192.883 +179.205

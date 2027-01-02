@@ -8,7 +8,7 @@ def one(a):
     s,t=a; t0=time.time(); p=X.keep(W.place(s,200,truth=t)); f=X.forecasts(p,150); c=X.counts(p,f); v=X.verdict(p,f,dict(c,go_ahead=True),resamples=500); q=v["comparators"]
     return t,[v["tracker"],q["R7"]["score"],q["R7L"]["score"],q["R5"]["score"],q["R4"]["score"],bool({"R7","R7L"}&set(v["fired"])),(q["R7L"]["interval"] or [0])[0]>0 and (q["R7"]["interval"] or [0])[0]>0,c["sites_that_collapse"],c["separate_events"]],time.time()-t0
 def again(a):
-    s,t,kind=a; p=X.keep(W.place(s,200,truth=t)); e=np.random.default_rng(s).normal(1,6,500); return t,kind,np.array([r["leads"] for r in X.rerun_leads(p,kind,range(8),e,100)])
+    s,t,kind=a; p=X.keep(X.replace(W.place(s,200,truth=t),rock_errors=np.random.default_rng(s).normal(1,6,500))); return t,kind,np.array([r["leads"] for r in X.rerun_leads(p,kind,range(8),100)])
 def job(a): return [a,one(a) if len(a)==2 else (lambda r:[r[0],r[1],r[2].tolist()])(again(a))]
 if __name__=="__main__":
     warnings.simplefilter("ignore"); T=("balance","unrelated"); keep=Path(tempfile.gettempdir())/"scoring_whole_chain_draft_10.json"; done=json.loads(keep.read_text()) if keep.exists() else []      # an interrupted run goes on where it stopped

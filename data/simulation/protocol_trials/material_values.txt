@@ -1,0 +1,5 @@
+8 places of 400 sites in each world, 100 draws, 6 other tables at each place
+world | lead over the straight line: materials taken as certain, one shared draw, a draw at each site | warnings changed by the spread, by sharing | true yield inside its 90% interval: taken as certain, drawn | lead with other tables: lowest, middle, highest of 48 | places led with our table, share of other tables that lead there | places not led, share of other tables that lead there
+the table is right | +0.0213, +0.0193, +0.0192 | 0.04%, 0.04% | 100%, 100% | -0.030, +0.020, +0.045 | 7 of 8, 98% | 1, 0%
+the table is off | +0.0152, +0.0146, +0.0149 | 0.03%, 0.04% | 89%, 99% | -0.013, +0.015, +0.050 | 6 of 8, 97% | 2, 33%
+the table is off, pumping says nothing | -0.0764, -0.0794, -0.0760 | 0.07%, 0.08% | 88%, 98% | -0.125, -0.080, -0.023 | 0 of 8, - | 8, 0%

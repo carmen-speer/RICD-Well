@@ -1,4 +1,4 @@
-"""The registered test, from histories to a verdict. Registration protocol, draft 10, sections 3 and 4.5 to 8.
+"""The registered test, from histories to a verdict. Registration protocol, draft 11, sections 3 and 4.5 to 8.
 
 Not registered, and tried on made-up places only. It reads no file: converters from the agencies' tables will hand it
 one Place, once their layouts are known. Two stages, in this order:
@@ -7,17 +7,18 @@ one Place, once their layouts are known. Two stages, in this order:
 Every step takes its sites from one list (`keep`), and its floors and dates from src/site_floors.py.
 
 Still to write: R6, which needs the dated list of official instruments (until then it is reported as not evaluable, and no
-verdict can be better than "incomplete"), and the reports beside the verdict that protocol section 8 lists.
+verdict can be better than "incomplete"). The reports beside the verdict are in src/beside.py.
 Each January's level carries its own measurement error, from its accuracy code (`errors_of`). The error of each code is a
 setting of the registration, and is not filled in until the Survey's own list of codes is at hand.
 """
 from __future__ import annotations
-import hashlib, json
+import ast, hashlib, importlib, json, platform
 from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
-import numpy as np
+import numpy as np, scipy
 from calibration import ACRES, STATES, block_members, block_use, distances
 from final_rules import bridge
+from materials import VALUE, drawn
 from site_floors import may_be_forecast
 from well_model import changing, fit, outcomes, risk_set, theil, tracker, trend
 from well_power import MIN_EVENTS, SHARES
@@ -26,7 +27,8 @@ SEED=20261218; DRAWS=500; LEAST=8; FIRST_FORECAST=1998; HORIZON=5; RESAMPLES=100
 LEAST_SQUARES=20; NEAR_YEARS=2; COURSE_YEARS=5; COURSE_KNOWN=3; LEAST_OTHERS=3; LEAST_SILENT=10; AHEAD=3; THIRDS=3; LEAST_DONORS=200; MOST_UNSUPPORTED=.025; USUAL_YEARS=5
 NAMES=("tracker","R7","R7L","R5","R4"); SURROGATES=1000; R4_YEARS=10; NEED=Path(__file__).resolve().parents[1]/"data/simulation/well_site_count.json"
 
-REACHING=THIRDS; FASTER=THIRDS+1; HALF_UNKNOWN=THIRDS+2      # kinds of future beyond the thirds of the fall
+REGISTERED=Path(__file__).resolve().parents[1]/"data/registration/recipe.json"      # written at registration: the mark of the code and settings that were registered
+REACHING=THIRDS; FASTER=THIRDS+1      # kinds of future beyond the thirds of the fall
 
 @dataclass
 class Copy:
@@ -54,12 +56,14 @@ class Place:
     radius: float
     s_mean: np.ndarray          # sites by Januaries: specific yield from logs drilled before that forecast, and its error
     s_error: np.ndarray
+    holds: object = None        # sites by Januaries by entries of src/materials.py: the share of each material in the ground that s_mean was read from; all zero where no log stands behind it
     droughts: tuple = ()        # (division, first dry year, last dry year)
     range_miles: float = 50.
     side: float = 36.
     sigma: object = .1          # measurement error in feet: one for all, or sites by Januaries, from errors_of
     copies: tuple = ()          # dated copies of the reports, each a Copy
     ground: object = None       # (change of the rock at each site) -> s_mean, s_error, floor, since, from the logs: src/ground.py
+    rock_errors: object = None  # calibration: height of the rock in a log less that on the map, one figure for each log; what the bedrock check draws from
     fill: bool = True           # calibration, section 3: may missing reports be filled in?
     bridged: bool = True        # may a single missing January be bridged in the ledger? False in the run beside the result
     left_out: dict = field(default_factory=dict)
@@ -69,18 +73,23 @@ def problems(p):
     B,N=p.level.shape; R,T=p.q.shape; r=np.asarray(p.points["right"]); w=np.asarray(p.points["share"],float); bad=[]
     def need(ok,text):
         if not ok: bad.append(text)
-    need(T==N-1 and p.force.shape==p.q.shape and all(np.shape(getattr(p,k))[0]==B for k in ("name","xy","division","district","bed","floor","since")) and all(np.shape(getattr(p,k))==(B,N) for k in ("s_mean","s_error")),"tables of different sizes")
+    need(T==N-1 and p.force.shape==p.q.shape and all(np.shape(getattr(p,k))[0]==B for k in ("name","xy","division","district","bed","floor","since")) and all(np.shape(getattr(p,k))==(B,N) for k in ("s_mean","s_error")) and (p.holds is None or np.shape(p.holds)==(B,N,len(VALUE))),"tables of different sizes")
+    need(np.isfinite(p.radius) and p.radius>0 and np.isfinite(p.side) and p.side>0 and np.isfinite(p.range_miles) and p.range_miles>=0,"a distance that is none"); need(r.ndim==1 and (not len(r) or r.dtype.kind in "iu") and w.shape==(len(r),T),"points that are no table of rights by years")
     if bad: return bad
     need(len(set(p.name))==B,"a site is listed twice"); need(not np.isinf(p.level).any() and not np.isinf(p.q).any(),"a level or a report without end")
     need(np.isfinite(p.xy).all() and np.isfinite(p.points["xy"]).all(),"a place without coordinates"); need(not (p.q<0).any(),"a report below zero")
     need(p.force.dtype==bool,"in force is neither yes nor no"); need(not np.isfinite(p.q[~p.force]).any(),"a report of a right not in force")
     s=np.asarray(p.since,float); need(np.isfinite(s).all() and (s==np.round(s)).all() and ((s==-1)|((s>=1900)&(s<=2100))).all(),"a date that is no calendar year")
     need(len(r)==len(w)==len(p.points["xy"]) and (not len(r) or (r.min()>=0 and r.max()<R)),"a point without its right")
-    if len(r) and not bad:
+    if not bad:
         total=np.stack([np.bincount(r,w[:,t],R) for t in range(T)],1); need((w>=0).all() and ((abs(total-1)<1e-9)|(total==0)).all(),"shares of a right's points that do not add up to one"); need(not ((total==0)&p.force&(p.q>0)).any(),"a report without a point to assign it to")
     e=np.broadcast_to(np.asarray(p.sigma,float),p.level.shape); need((np.isfinite(e)&(e>0))[np.isfinite(p.level)].all(),"a level without a measurement error above zero")
+    if p.holds is not None:
+        total=p.holds.sum(2); need((p.holds>=0).all() and ((abs(total-1)<1e-6)|(total==0)).all(),"shares of materials that do not add up to one"); k=(total>0)&np.isfinite(p.s_mean); need((abs(p.holds@VALUE-p.s_mean)[k]<1e-6).all(),"a yield that is not that of its materials")
     for c in p.copies: need(c.q.shape==c.force.shape==c.covered.shape==p.q.shape and not (c.q<0).any() and not np.isfinite(c.q[~(c.covered&c.force)]).any() and not c.covered[:,np.arange(T)+p.first>=c.year].any(),f"the copy of {c.year} contradicts itself")
-    need(len({c.year for c in p.copies})==len(p.copies),"two copies of one year"); return bad
+    need(len({c.year for c in p.copies})==len(p.copies),"two copies of one year")
+    if p.rock_errors is not None: need(np.ndim(p.rock_errors)==1 and len(p.rock_errors)>0 and np.isfinite(np.asarray(p.rock_errors,float)).all(),"errors of the rock that are no list of heights")
+    return bad
 
 def keep(p):
     """The one list of sites: those with a floor and the year since which it is known. Nothing later sees the others."""
@@ -89,12 +98,25 @@ def keep(p):
     k=np.isfinite(p.floor)&(p.floor>0)&(p.since>=0)&np.isfinite(p.bed)
     out=dict(without_floor_or_need=int((~(np.isfinite(p.floor)&(p.floor>0)&(p.since>=0))).sum()),without_bedrock=int((~np.isfinite(p.bed)).sum()))
     cut={f:getattr(p,f)[k] for f in ("name","xy","division","district","level","bed","floor","since","s_mean","s_error")}
+    if p.holds is not None: cut["holds"]=p.holds[k]
     if np.ndim(p.sigma): cut["sigma"]=p.sigma[k]
     if p.ground is not None:
         def ground(change,old=p.ground):                                     # the same sites as the list
             e=np.zeros(len(k)); e[k]=change; return {n:v[k] for n,v in old(e).items()}
+        ground.mark=getattr(p.ground,"mark","")+hashlib.sha256(k.tobytes()).hexdigest()
         cut["ground"]=ground
     return replace(p,**cut,left_out=out)
+
+def ready(p):
+    """Every way into the test goes through here: a whole Place, of sites on the one list alone, whose ground gives at no change of the rock just what the headline reads."""
+    bad=problems(p)
+    if not bad and not (np.isfinite(p.floor)&(p.floor>0)&(np.asarray(p.since)>=0)&np.isfinite(p.bed)).all(): bad=["a site that is not on the list; src/scoring.py keep makes it"]
+    if not bad and p.ground is not None:
+        g=p.ground(np.zeros(len(p.name)))
+        for k,v in g.items():
+            x=getattr(p,k); ok=x is not None and np.shape(x)==np.shape(v) and np.allclose(np.asarray(x,float),np.asarray(v,float),rtol=0,atol=1e-9,equal_nan=True)
+            if not ok: bad.append(f"the ground as it stands gives another {k} than the headline reads")
+    if bad: raise ValueError("; ".join(bad))
 
 def errors_of(codes,table):
     """Measurement error in feet of each level, from its accuracy code. A level without a code takes the largest error of
@@ -166,18 +188,27 @@ def slowing_down(x,g):
     return np.nan
 
 def held_by(p,c,members):
-    """Blocks by years: does this copy hold every right-year of the block from the first year on? Only then is it read there."""
-    s,at=members; r=p.points["right"][at]; gap=(p.points["share"][at]>0)&(p.force[r]&~c.covered[r]); B=len(p.name)
+    """Blocks by years: does this copy hold every right-year of the block from the first year on? Only then is it read there.
+    A right-year is looked for if today's record or any dated copy has it in force: a right that is gone today was pumping once."""
+    ever=np.any([p.force,*(x.force&x.covered for x in p.copies)],0); s,at=members; r=p.points["right"][at]; gap=(p.points["share"][at]>0)&(ever[r]&~c.covered[r]); B=len(p.name)
     return np.cumsum(np.stack([np.bincount(s,gap[:,t],B) for t in range(p.q.shape[1])],1),1)==0
 
 LOST=("need or floor not known yet","record too short","no level in the forecast January","no pumping for the last year","at or below the floor, or not recovered","warning cannot be computed","outcome not known")
 
-def forecasts(p,draws=DRAWS,corrected=None,with_R4=True):
+def yields(p,c,z):
+    """Specific yield, sites by draws, for a forecast that may read the logs of column c. The value of each material is drawn once in each
+    draw, the same for every site that holds it, every year and every rerun (protocol 4.4); the error of reading a site from logs is its own."""
+    S=p.s_mean[:,c,None]+p.s_error[:,c,None]*z
+    if p.holds is not None: S=S+p.holds[:,c]@(drawn(z.shape[1],stream)-VALUE[:,None])
+    return np.clip(S,.01,.45)
+
+def forecasts(p,draws=DRAWS,corrected=None,with_R4=True,shares=None):
     """Warnings of the five forecasters (R4 is left out of the reruns, which do not read it), the outcome, whether pumping has
     changed, whether the pumping read was that of a dated copy, and why a forecast was lost.
 
     A forecast of year t reads Januaries up to t and pumping up to t - 1. For each block, the latest dated copy made by the end
-    of t that holds all its reports up to t - 1 is read as a whole; where there is none, the corrected reports are, as a whole."""
+    of t that holds all its reports up to t - 1 is read as a whole; where there is none, the corrected reports are, as a whole.
+    corrected, shares: in a rerun, other corrected reports, and how each is divided among its points; the dated copies keep their own."""
     h=p.level-p.bed[:,None]; B=len(h); years=forecast_years(p) if B else np.zeros(0,int); C=len(years); feet=np.pi*p.radius**2*ACRES
     flag=np.full((len(NAMES),B,C),np.nan); y=np.full((B,C),np.nan); moved=y.copy(); open_=np.zeros((B,C),bool); dated=open_.copy(); lost=np.full((B,C),-1); filled=open_.copy()
     out=dict(flag=flag,y=y,moved=moved,open=open_,years=years,dated=dated,filled=filled,lost=lost,h=h)
@@ -186,7 +217,7 @@ def forecasts(p,draws=DRAWS,corrected=None,with_R4=True):
     def read(k):
         if k not in book:
             q,force=((p.q if corrected is None else corrected),p.force) if k<0 else (copies[k].q,copies[k].force)
-            raw,full,_=block_use(members,p.points,dict(q=q,force=force),B); full=full if p.fill else raw; book[k]=(raw/feet,full/feet,None if k<0 else held_by(p,copies[k],members))
+            raw,full,_=block_use(members,p.points if k>=0 or shares is None else dict(p.points,share=shares),dict(q=q,force=force),B); full=full if p.fill else raw; book[k]=(raw/feet,full/feet,None if k<0 else held_by(p,copies[k],members))
         return book[k]
     def use(t):
         c=t-p.first; raw,full,_=read(-1); at=np.full(B,-1)
@@ -198,7 +229,7 @@ def forecasts(p,draws=DRAWS,corrected=None,with_R4=True):
     for j,t in enumerate(years):
         c=t-p.first; raw,full,dated[:,j]=use(t); hh=h[:,:c+1]; raw,full=raw[:,:c],full[:,:c]; filled[:,j]=(np.isfinite(full)&~np.isfinite(raw)).any(1)
         z=np.stack([stream(n,t).standard_normal((3,draws)) for n in p.name]); u=np.stack([stream(n,t,"u").random(draws) for n in p.name])
-        S=np.clip(p.s_mean[:,c,None]+p.s_error[:,c,None]*z[:,0],.01,.45)
+        S=yields(p,c,z[:,0])
         # Filled-in years enter the fit of renewal (ruled December 27); a bridged January serves the ledger alone.
         f=fit(hh,full,p.sigma[:,:c+1] if np.ndim(p.sigma) else p.sigma,(u,z[:,1]),draws=draws,minimum=LEAST,s_draws=S)
         a=tracker(bridge(hh) if p.bridged else hh,full,f["S"],f["E"],floor=p.floor)["tracker"]["flag"]
@@ -274,35 +305,69 @@ def counts(p,f):
     counted=[(i,a) for i,a in found if any(made[i,j] and 1<=p.first+a-t<=HORIZON for j,t in enumerate(f["years"]))]
     ruled,strict,largest=events(p,f["h"],counted); firsts={}
     for k,(i,a) in enumerate(counted): firsts.setdefault(i,k)
-    k=list(firsts.values()); n=int(made.sum()); m=f["moved"][made]; low,high=between(m); r4=lambda x:[round(v,4) for v in x]
+    k=list(firsts.values()); n=int(made.sum()); m=f["moved"][made]; low,high=between(m); r4=lambda x:[round(v,4) for v in x]; part=lambda k:r4(between(f["moved"][k])) if k.any() else None        # no case, no share
     sites=int(made.any(1).sum()); n_events=len(set(ruled[k])); alone=events(p,f["h"],[counted[a] for a in k])[0]
     return dict(sites=sites,sites_that_collapse=len(k),collapses=len(counted),separate_events=n_events,strictest_count=len(set(strict[k])),largest_count=len(set(largest[k])),
         events_of_first_collapses_alone=len(set(alone)),forecasts=n,forecasts_open_but_not_made=int((f["open"]&~made).sum()),share_changing=round(low,4),share_changing_at_most=round(high,4),share_inactive=round(float((m==2).sum()/max(n,1)),4),
         forecasts_by_status=dict(changing=int((m==1).sum()),steady=int((m==0).sum()),inactive=int((m==2).sum()),unknown=int(np.isnan(m).sum())),
-        share_changing_before_collapses=r4(between(f["moved"][made&(f["y"]==1)])),share_changing_in_quiet_cases=r4(between(f["moved"][made&(f["y"]==0)])),
+        share_changing_before_collapses=part(made&(f["y"]==1)),share_changing_in_quiet_cases=part(made&(f["y"]==0)),
         forecasts_lost={w:int((f["lost"]==a).sum()) for a,w in enumerate(LOST)},forecasts_from_dated_pumping=int((made&f["dated"]).sum()),forecasts_with_a_filled_in_year=int((made&f["filled"]).sum()),
         left_out=p.left_out,go_ahead=bool(n and meets(requirement(),sites,len(k),n_events,low,high)))
 
 def fingerprint(p,draws=DRAWS):
-    """One mark for the inputs, the settings and the code: a change in any of them gives another."""
-    d=hashlib.sha256(json.dumps([SEED,draws,LEAST,FIRST_FORECAST,HORIZON,RESAMPLES,RERUNS]).encode())
-    def add(x):
-        x=np.asarray(x); d.update(str((x.shape,x.dtype.kind)).encode()); d.update(repr(x.tolist()).encode() if x.dtype.kind in "OUS" else np.ascontiguousarray(x).tobytes())
+    """One mark for the inputs, the settings and the code: a change in any of them gives another. The settings are all constants
+    of this script as they stand when it runs, the bar of the go-ahead and its table among them. The code is every script that
+    this one or src/ground.py leads to. The errors of the rock are inputs like any other."""
+    d=hashlib.sha256(f"{draws} {recipe()}".encode()); add=lambda name,x:d.update(f"|{name}|".encode()+plain(x))
     for f in fields(p):
         v=getattr(p,f.name)
         if f.name in ("ground","left_out"): continue
-        for x in (v.values() if isinstance(v,dict) else [b for c in v for b in (c.year,c.q,c.force,c.covered)] if f.name=="copies" else [v]): add(x)
+        for n,x in (sorted(v.items()) if isinstance(v,dict) else [(f"{c.year} {w}",getattr(c,w)) for c in sorted(v,key=lambda c:c.year) for w in ("year","q","force","covered")] if f.name=="copies" else [("",v)]): add(f"{f.name} {n}",x)
     if p.ground is not None:                                                 # a function: known by what it returns
-        for v in p.ground(np.ones(len(p.name))).values(): add(v)
-    for m in ("scoring","well_model","calibration","final_rules","site_floors","ground"): d.update((Path(__file__).with_name(m+".py")).read_bytes())
+        d.update(getattr(p.ground,"mark","").encode())                       # and by the logs and settings it was made from
+        for n,v in sorted(p.ground(np.ones(len(p.name))).items()): add(f"ground {n}",v)
     return d.hexdigest()
+
+def plain(x):
+    """The same bytes for the same content, whatever machine or order it was written in."""
+    x=np.asarray(x); k=x.dtype.kind
+    if k in "OUS": return f"{x.shape} {x.tolist()!r}".encode()
+    x=x.astype("<i8" if k in "iub" else "<f8"); x=np.where(x==x,x+0,np.nan) if k=="f" else x; return f"{x.shape} {k}".encode()+np.ascontiguousarray(x).tobytes()
+
+def settings():
+    """{script: its constants}, as they stand in memory now, for every script that the test runs through. Paths are left out, since they differ from machine to machine; what the files hold is marked by itself."""
+    out={}
+    for m in scripts():
+        here=globals() if m.name=="scoring.py" else vars(importlib.import_module(m.stem)); out[m.name]={k:hashlib.sha256(plain(v)).hexdigest() if isinstance(v,np.ndarray) else repr(v) for k,v in sorted(here.items()) if k.isupper() and not callable(v) and not isinstance(v,Path) and k!="LOADED"}
+    return out
+
+def recipe():
+    """One mark for all that is not an input: settings in memory, scripts, the table of required counts, and the versions of Python and the numerical libraries.
+    A script changed on disk since it was brought in stops the run, since its text would no longer be what runs."""
+    now={m.name:hashlib.sha256(m.read_bytes()).hexdigest() for m in scripts()}
+    if now!=LOADED: raise ValueError("a script was changed after it was loaded")
+    return hashlib.sha256(json.dumps([now,settings(),hashlib.sha256(Path(NEED).read_bytes()).hexdigest(),platform.python_version(),np.__version__,scipy.__version__],sort_keys=True).encode()).hexdigest()
+
+def scripts():
+    """Every script of this folder that the test runs through, found by following what each one brings in."""
+    here=Path(__file__).resolve().parent; found=set(); wait=[here/"scoring.py",here/"ground.py"]
+    while wait:
+        m=wait.pop()
+        if m in found: continue
+        found.add(m)
+        for node in ast.walk(ast.parse(m.read_text())):
+            names=[a.name for a in node.names] if isinstance(node,ast.Import) else [node.module] if isinstance(node,ast.ImportFrom) and node.module else []
+            wait+=[here/(n+".py") for n in names if (here/(n+".py")).exists()]
+    return sorted(found)
+
+LOADED={m.name:hashlib.sha256(m.read_bytes()).hexdigest() for m in scripts()}
 
 def mask_of(f): return hashlib.sha256((np.isfinite(f["flag"][0])&np.isfinite(f["y"])).tobytes()).hexdigest()
 
 def stage_three(p,draws=DRAWS):
     """The counts and a seal. The warnings are computed, since a forecast counts only if one can be made, and are dropped here:
     nothing that is returned depends on what any of them said."""
-    f=forecasts(p,draws,with_R4=False); return dict(counts=counts(p,f),inputs=fingerprint(p,draws),made=mask_of(f),draws=draws)
+    ready(p); f=forecasts(p,draws,with_R4=False); return dict(counts=counts(p,f),inputs=fingerprint(p,draws),made=mask_of(f),draws=draws)
 
 # ------------------------------------------------------------------ stage 4: scores
 def tallies(flag,y,use):
@@ -343,18 +408,27 @@ def leads(f):
         use=np.isfinite(f["flag"][0])&np.isfinite(f["flag"][i])&np.isfinite(y); a,b=(tallies(f["flag"][k],y,use) for k in (0,i)); out[n]=(float(J(a.sum(0))),float(J(b.sum(0))),a,b)
     return out
 
-EXPECTED={"pumping":RERUNS,"pumping lean":1,"bedrock":RERUNS}; BESIDE=("pumping doubled","pumping lean once","bedrock by square")
+EXPECTED={"pumping":RERUNS,"pumping lean":1,"bedrock":RERUNS}; BESIDE={"pumping doubled":RERUNS,"pumping lean once":1,"bedrock by square":RERUNS,"materials":100}       # reported, deciding nothing
+
+MUST_HOLD={"pumping":("not_put_back","age_at_first_sight"),"pumping doubled":("not_put_back","age_at_first_sight"),"pumping lean":("kinds_of_future","age_at_first_sight"),"pumping lean once":("kinds_of_future","age_at_first_sight"),
+    "bedrock":("sites_unscored","forecasts_without_yield"),"bedrock by square":("sites_unscored","forecasts_without_yield"),"materials":()}
+whole_number=lambda n:isinstance(n,(int,np.integer)) and not isinstance(n,bool)
 
 def gathered(rows,kind,expected,inputs=None):
     """The rows of one kind of rerun, put together from pieces and checked: each number once, two leads each, one setting.
     A malformed row stops the run; a set that is not complete, or reports that could not be put back, give no answer."""
     rows=[r for r in rows or [] if r["kind"]==kind]; at=[r["number"] for r in rows]
+    if not all(whole_number(n) for n in at): raise ValueError(f"{kind}: a rerun without a whole number")
     if len(set(at))<len(at): raise ValueError(f"{kind}: a rerun appears twice")
     if not set(at)<=set(range(expected)): raise ValueError(f"{kind}: a rerun that was not asked for")
     for r in rows:
         x=np.asarray(r["leads"],float)
         if x.shape!=(2,) or (np.isfinite(x)&(abs(x)>2)).any() or np.isinf(x).any(): raise ValueError(f"{kind}: rerun {r['number']} does not hold two leads")
         if inputs is not None and r["inputs"]!=inputs: raise ValueError(f"{kind}: rerun {r['number']} was made from other inputs, code or settings")
+        for w in MUST_HOLD[kind]:
+            if r.get(w) is None: raise ValueError(f"{kind}: rerun {r['number']} does not say {w}")
+        v=r.get("not_put_back",0.)
+        if not (np.isfinite(v) and 0<=v<=1): raise ValueError(f"{kind}: rerun {r['number']} has an impossible share of reports not put back")
     if len(rows)<expected: return None,f"{len(rows)} of {expected} reruns at hand"
     worst=max(r.get("not_put_back",0.) for r in rows)
     if worst>MOST_UNSUPPORTED: return None,f"{worst:.1%} of the reports could not be put back"
@@ -371,18 +445,18 @@ def about_reruns(rows,kind,expected,inputs=None):
     x,why=gathered(rows,kind,expected,inputs)
     if x is None: return dict(check="not evaluable",reason=why)
     r=lambda v:[round(float(a),4) for a in v]; k=np.isfinite(x); out=dict(check=rerun_check(x),reruns=len(x),lower_medians=r(np.median(np.where(k,x,-2),0)),upper_medians=r(np.median(np.where(k,x,2),0)),undefined=(~k).sum(0).tolist(),share_leading_both=round(float((np.where(k,x,-2)>0).all(1).mean()),4))
-    for name in ("sites_that_collapse","separate_events","sites_unscored"):
+    for name in ("sites_that_collapse","separate_events","sites_unscored","forecasts_without_yield"):
         v=[a[name] for a in rows if a["kind"]==kind and name in a]
         if v: out[name]=[int(min(v)),float(np.median(v)),int(max(v))]
     mine=[a for a in rows if a["kind"]==kind]; how=[a["donors_found"] for a in mine if "donors_found" in a]
     if how: out["donors_found"]={w:round(float(np.mean([h[w] for h in how])),4) for w in how[0]}
-    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","reports_with_januaries_to_come") if w in mine[0]})
+    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","reports_with_januaries_to_come","reports_with_a_january_missing","complete_futures_alone","reports_read_as_corrected") if w in mine[0]})
     return out
 
 def verdict(p,f,c,rows=(),resamples=RESAMPLES,inputs=None,expected=None):
     """Protocol section 8, in its order: not enough evidence, fail, incomplete, pass. rows: the reruns, from rerun_leads."""
     if not c["go_ahead"]: return dict(verdict="not enough evidence",counts=c)       # nothing is scored
-    y=f["y"]; use=np.isfinite(f["flag"][0])&np.isfinite(y); own=tallies(f["flag"][0],y,use); t=own.sum(0); both=t[1]>0 and t[3]>0; expected={**EXPECTED,**{k:1 if k=="pumping lean once" else RERUNS for k in BESIDE},**(expected or {})}
+    y=f["y"]; use=np.isfinite(f["flag"][0])&np.isfinite(y); own=tallies(f["flag"][0],y,use); t=own.sum(0); both=t[1]>0 and t[3]>0; expected={**EXPECTED,**BESIDE,**(expected or {})}
     S,F=(t[0]/t[1],t[2]/t[3]) if both else (np.nan,np.nan); L=leads(f)
     ends=interval(p.xy,p.side,{"tracker":[own],**{n:[a,b] for n,(_,_,a,b) in L.items()}},resamples)
     none="not evaluable"; say=lambda ok,bad:none if not ok else "fired" if bad else "passed"; about={k:about_reruns(rows,k,n,inputs) for k,n in expected.items()}; e=ends["tracker"]["ends"]
@@ -398,14 +472,22 @@ def verdict(p,f,c,rows=(),resamples=RESAMPLES,inputs=None,expected=None):
         comparators={n:dict(tracker_on_the_same=r(a),score=r(b),lead=r(a-b),interval=two(n),forecasts=int((x[:,1]+x[:,3]).sum()),collapsing=int(x[:,1].sum()),**rest(n),wording=words(n,a,b)) for n,(a,b,x,_) in L.items()},
         reruns={k:about[k] for k in EXPECTED},reported_beside={k:about[k] for k in BESIDE},interval_may_be_too_narrow=bool(2*p.range_miles>p.side or 4*p.radius>p.side))
 
-def stage_four(p,sealed,rows=(),resamples=RESAMPLES,expected=None):
+def stage_four(p,sealed,rows=(),resamples=RESAMPLES,expected=None,trial=False):
     """The scores. Refused unless stage 3 was run on the very same inputs, code and settings. Whether the counts suffice is
-    worked out again here from the counts themselves, and never taken from the caller's word."""
+    worked out again here from the counts themselves, and never taken from the caller's word. Nor can the caller ask for fewer draws,
+    resamples or reruns than are registered, unless it is a trial, and then the result says so."""
+    if not trial and (sealed["draws"]!=DRAWS or resamples!=RESAMPLES or expected): raise ValueError("not the registered number of draws, resamples or reruns; a trial must be called one")
+    if not trial:
+        if p.holds is None: raise ValueError("the materials behind the yields are not given")
+        if p.ground is not None and not getattr(p.ground,"mark",""): raise ValueError("the ground does not say what it was made from")
+        if not REGISTERED.exists() or json.loads(REGISTERED.read_text())["recipe"]!=recipe(): raise ValueError("the code and settings are not those that were registered")
+    out=scored(p,sealed,rows,resamples,expected); return dict(out,trial="made-up numbers of draws, resamples or reruns are allowed; no result of the registered test") if trial else out
+
+def scored(p,sealed,rows,resamples,expected):
+    ready(p)
     if fingerprint(p,sealed["draws"])!=sealed["inputs"]: raise ValueError("stage 3 was run on other inputs, code or settings")
-    c=sealed["counts"]; go=bool(c["forecasts"] and meets(requirement(),c["sites"],c["sites_that_collapse"],c["separate_events"],c["share_changing"],c["share_changing_at_most"]))
-    if not go: return verdict(p,None,dict(c,go_ahead=False))
-    f=forecasts(p,sealed["draws"])
-    if mask_of(f)!=sealed["made"] or counts(p,f)!=c: raise ValueError("the counts of stage 3 are not those of these inputs")
+    f=forecasts(p,sealed["draws"]); c=counts(p,f)                            # counted again in either case, so that a false "too few" is refused like a false "enough"
+    if mask_of(f)!=sealed["made"] or c!=sealed["counts"]: raise ValueError("the counts of stage 3 are not those of these inputs")
     return verdict(p,f,c,rows,resamples,sealed["inputs"],expected)
 
 # ------------------------------------------------------------------ the disturbed reruns
@@ -419,11 +501,11 @@ def stretches(fresh):
     return np.arange(len(fresh))//max(int(np.sum(fresh)),1)
 
 def usual_before(q):
-    """Rights by years: the mean of a right's amounts in the five years before. Never a later one: the size of a report put back
+    """Rights by years: a right's mean in the known years of the five before, years without pumping among them; nan if it pumped in none. Never a later one: the size of a report put back
     may not depend on what the right went on to pump."""
-    out=np.full(q.shape,np.nan); x=np.where(np.isfinite(q)&(q>0),q,np.nan)
+    out=np.full(q.shape,np.nan); x=q
     for t in range(1,q.shape[1]):
-        a=x[:,max(0,t-USUAL_YEARS):t]; k=np.isfinite(a); n=k.sum(1); out[:,t]=np.divide(np.where(k,a,0).sum(1),n,out=np.full(len(a),np.nan),where=n>0)
+        a=x[:,max(0,t-USUAL_YEARS):t]; k=np.isfinite(a); n=k.sum(1); s=np.where(k,a,0).sum(1); out[:,t]=np.divide(s,n,out=np.full(len(a),np.nan),where=s>0)
     return out
 
 def donors_from(p):
@@ -470,27 +552,31 @@ def disturb_reports(q,force,donors,g,times=1):
     i,j=np.nonzero((pick<0)&(s==0)&has[0]); d,e=row[0,i,j],col[0,i,j]; r=late[d,e]/early[d,e]; out[i,j]=q[i,j]/r**times
     n=max(int((s>=0).sum()),1)
     for k,w in enumerate(("same donor","another right, same year","another year","none")): found[w]=float(((way[0]==k)&(s>=0)).sum()/n)
-    return out,found
+    found["cells"]=(way[0]==3)&(s>=0) if times==1 else ((way[0]==3)|(way[1]==3))&(s>=0); return out,found
+
+def read_as_corrected(p,f):
+    """Rights by years: the reports that at least one forecast read in their corrected form, each counted once. A forecast made from a dated copy reads none of them."""
+    s,at=block_members(p.xy,p.points,p.radius); T=p.q.shape[1]; mine=f["open"]&~f["dated"]; last=np.where(mine.any(1),np.array([*f["years"],0])[np.where(mine,np.arange(mine.shape[1]),-1).max(1)],0) if mine.size else np.zeros(len(p.name),int)
+    seen=(p.points["share"][at]>0)&(p.first+np.arange(T)[None]<last[s][:,None]); out=np.zeros(p.q.shape,bool); np.logical_or.at(out,p.points["right"][at],seen); return out&p.force
 
 def ahead_of(p):
     """Points by years: the kind of future that the site nearest to a point went on to have, seen from the report of that year.
     The newest report a forecast reads is that of the year before it. For a report of year k the forecast is therefore made at
     the end of k + 1, and the six Januaries that its outcome can read are those of k + 2 to k + 7.
     REACHING or FASTER where one of these six is known to be at or below the floor, FASTER for the half of them that falls more
-    in the three years after the report, HALF_UNKNOWN where that fall is not known. Otherwise 0, 1 or 2, the third that this
-    fall belongs to, with no January of the six known to be below: near the end of the record some are still to come, and
-    `coming` counts these. -1 where the fall is unknown, the point is not in use or no site lies within a block's radius.
-    Returns (kinds, coming)."""
+    in the three years after the report. Otherwise 0, 1 or 2, the third that this fall belongs to, with no January of the six
+    known to be below. -1 where the fall is unknown, the point is not in use or no site lies within a block's radius.
+    Returns the kinds and, for reports with a kind and no low, where some of the six are still to come and where one is missing from the record."""
     h=p.level; low=np.where(np.isfinite(h),h-p.bed[:,None]<=p.floor[:,None],False); T=p.q.shape[1]; N=h.shape[1]; xy,share=p.points["xy"],p.points["share"]
-    f=np.full((len(h),T),np.nan); reach=np.zeros(f.shape,bool); open_=reach.copy()
+    f=np.full((len(h),T),np.nan); reach=np.zeros(f.shape,bool); tail=reach.copy(); gap=reach.copy()
     for t in range(T):
-        six=slice(t+2,t+3+HORIZON); reach[:,t]=low[:,six].any(1); open_[:,t]=~reach[:,t]&((t+3+HORIZON>N)|~np.isfinite(h[:,six]).all(1))
+        six=slice(t+2,t+3+HORIZON); reach[:,t]=low[:,six].any(1); tail[:,t]=~reach[:,t]&(t+3+HORIZON>N); gap[:,t]=~reach[:,t]&~np.isfinite(h[:,six]).all(1)
         if t+1+AHEAD<N: f[:,t]=(h[:,t+1]-h[:,t+1+AHEAD])/AHEAD
     k=np.isfinite(f); out=np.full(f.shape,-1); rest=f[k&~reach]
     if len(rest): out=np.where(k&~reach,np.digitize(f,np.quantile(rest,np.arange(1,THIRDS)/THIRDS)),out)
-    fast=f[k&reach]; out=np.where(reach,np.where(k,REACHING+(f>(np.median(fast) if len(fast) else np.inf)),HALF_UNKNOWN),out)
-    if not len(xy) or not len(h): return np.full(share.shape,-1),0
-    d=distances(xy,p.xy); near=d.argmin(1); off=(d.min(1)>p.radius)[:,None]|(share<=0); return np.where(off,-1,out[near]),int((open_&(out>=0))[near][~off].sum())
+    fast=f[k&reach]; out=np.where(reach&k,REACHING+(f>(np.median(fast) if len(fast) else np.inf)),out)
+    if not len(xy) or not len(h): return np.full(share.shape,-1),np.zeros(share.shape,bool),np.zeros(share.shape,bool)
+    d=distances(xy,p.xy); near=d.argmin(1); off=(d.min(1)>p.radius)[:,None]|(share<=0); kinds=np.where(off,-1,out[near]); return kinds,tail[near]&(kinds>=0),gap[near]&(kinds>=0)
 
 def exposure(p,kinds):
     """{kind: rights by years, the share of the report pumped at points of that kind}. A report is divided among its points as in
@@ -501,15 +587,15 @@ def exposure(p,kinds):
 
 def paired(donors): return donors["there"]&np.isfinite(donors["early"])&np.isfinite(donors["late"])
 
-def matching(p,donors):
-    """The kinds of future used, as exposures, or None where a third holds too few fresh reports to measure. Counted are right-years
+def matching(p,donors,kinds=None):
+    """The kinds of future used, points by years, and the same as exposures, or None where a third holds too few fresh reports to measure. Counted are right-years
     with both figures on record, one of them above zero. If too few reports lead to the floor they are read as one group, and
     then with the third that falls most."""
-    W=exposure(p,ahead_of(p)[0]); ok=paired(donors)&((donors["early"]>0)|(donors["late"]>0)); zero=np.zeros(p.q.shape); n=lambda c:float(W.get(c,zero)[ok].sum())
+    kinds=(ahead_of(p)[0] if kinds is None else kinds).copy(); W=exposure(p,kinds); ok=paired(donors)&((donors["early"]>0)|(donors["late"]>0)); zero=np.zeros(p.q.shape); n=lambda c:float(W.get(c,zero)[ok].sum())
     if min(n(REACHING),n(FASTER))<LEAST_DONORS:
-        W[REACHING]=sum((W.pop(c) for c in (REACHING,FASTER,HALF_UNKNOWN) if c in W),zero)
-        if n(REACHING)<LEAST_DONORS: W[THIRDS-1]=W.get(THIRDS-1,zero)+W.pop(REACHING)
-    W.pop(HALF_UNKNOWN,None); return W if min(n(c) for c in range(THIRDS))>=LEAST_DONORS else None
+        kinds[kinds==FASTER]=REACHING; W=exposure(p,kinds)
+        if n(REACHING)<LEAST_DONORS: kinds[kinds==REACHING]=THIRDS-1; W=exposure(p,kinds)
+    return (kinds,W) if min(n(c) for c in range(THIRDS))>=LEAST_DONORS else None
 
 def leans(donors,W):
     """How far each kind of future was corrected away from all matched reports together: the logarithm of its late total over its
@@ -519,11 +605,22 @@ def leans(donors,W):
     if not total or min(min(v) for v in total.values())<=0: return None
     ratio=lambda v:float(np.log(v[1]/v[0])); whole=ratio(np.sum(list(total.values()),0)); return {c:ratio(v)-whole for c,v in total.items()}
 
-def remove_leans(q,W,lean,times=2):
+def remove_leans(q,points,kinds,lean,times=2):
     """The second check of corrections (ruled December 30): each kind of future loses its own lean, twice, and nothing else is
     touched. Honest corrections have no lean, so that they are left as they are; the contrast that a hint gave the kinds is
-    turned round. A report pumped at points of several kinds is changed in the proportion of its points."""
-    return q*(1+sum(W[c]*(np.exp(-times*x)-1) for c,x in lean.items()))
+    turned round. A report pumped at points of several kinds is changed point by point, and each block then receives what its own
+    points make of it: changed as a whole and divided again, one kind would be given part of the other's correction.
+    Returns the reports and the new shares of their points, which serve this strain alone."""
+    factor=np.ones(kinds.shape); share=points["share"]
+    for c,x in lean.items(): factor[kinds==c]=np.exp(-times*x)
+    part=share*factor; whole=np.zeros(q.shape); np.add.at(whole,points["right"],part); old=np.zeros(q.shape); np.add.at(old,points["right"],share); whole=np.where(old>0,whole,1.)
+    return q*whole,part/whole[points["right"]]
+
+def complete_futures(p,donors):
+    """The lean once more from reports whose six Januaries are all on record, or known to reach the floor. Reported beside the check: a hint at a fall still to come hides among the others until that January is read."""
+    kinds,tail,gap=ahead_of(p); m=matching(p,donors,np.where(tail|gap,-1,kinds))
+    if m is None: return dict(lean=None,reason="too few fresh reports with all six Januaries on record")
+    L=leans(donors,m[1]); return dict(lean=None if L is None else {c:round(x,4) for c,x in L.items()},reports={c:int((paired(donors)&(w>0)).sum()) for c,w in m[1].items()})
 
 def about_leans(p,donors,W):
     """What the lean rests on, for the report beside the result: totals, zeros and gaps by kind, and how far one right or year carries it."""
@@ -543,21 +640,32 @@ def disturb_bedrock(p,errors,g,by_square=False):
     n=len(p.name); k=squares_of(p.xy,p.side)[0] if by_square else np.arange(n); e=g.choice(np.asarray(errors,float),k.max()+1)[k]; new=p.ground(e); lost=~(np.isfinite(new["floor"])&(new["floor"]>0))
     return replace(p,bed=p.bed+e,**{**new,"since":np.where(lost,-1,new["since"])})
 
-def rerun_leads(p,kind,which,errors=None,draws=DRAWS,inputs=None):
+def move_materials(p,g):
+    """The table of yields replaced by another one that its ranges allow, the same at every site. The outcomes stay, since the ground is what it is;
+    only the tracker reads yields, so that this asks how far its lead hangs on the middle values of the table."""
+    v=drawn(1,lambda *a:g)[:,0]; return replace(p,s_mean=p.s_mean+p.holds@(v-VALUE),holds=p.holds)
+
+def rerun_leads(p,kind,which,draws=DRAWS):
     """Leads over R7 and R7L in the reruns numbered in `which`, one row each; pieces run apart and are then put together by `gathered`.
     kind: 'pumping' (corrections undone once), 'pumping doubled' (reported beside it), 'pumping lean' (one run, nothing is drawn),
-    'pumping lean once' (beside it), 'bedrock', 'bedrock by square'. An empty list: the evidence for this check does not exist."""
-    out=[]; pumped=kind.startswith("pumping"); lean=kind.startswith("pumping lean"); donors=donors_from(p) if pumped else None; inputs=inputs or fingerprint(p,draws)
-    if pumped and donors is None: return out
+    'pumping lean once' (beside it), 'bedrock', 'bedrock by square', both drawn from the errors that the Place holds,
+    'materials' (beside it). Each row carries the mark of the
+    inputs it was made from, worked out here. An empty list: the evidence for this check does not exist."""
+    allowed={**EXPECTED,**BESIDE}; which=list(which)
+    if kind not in allowed: raise ValueError(f"no such rerun: {kind}")
+    if not all(whole_number(n) and 0<=n<allowed[kind] for n in which) or len(set(which))<len(which): raise ValueError("reruns are numbered from 0, each once, up to the registered number")
+    ready(p); out=[]; pumped=kind.startswith("pumping"); lean=kind.startswith("pumping lean"); donors=donors_from(p) if pumped else None; inputs=fingerprint(p,draws)
+    if (pumped and donors is None) or (kind.startswith("bedrock") and p.rock_errors is None) or (kind=="materials" and p.holds is None): return out
     if lean:
-        W=matching(p,donors); L=None if W is None else leans(donors,W)
+        m=matching(p,donors); L=None if m is None else leans(donors,m[1])
         if L is None: return out
-        q=remove_leans(p.q,W,L,1 if kind=="pumping lean once" else 2); which=[0]; kinds=dict(kinds_of_future=about_leans(p,donors,W),reports_with_januaries_to_come=ahead_of(p)[1])
+        q,shares=remove_leans(p.q,p.points,m[0],L,1 if kind=="pumping lean once" else 2); which=[0]; _,tail,gap=ahead_of(p); kinds=dict(kinds_of_future=about_leans(p,donors,m[1]),reports_with_januaries_to_come=int(tail.sum()),reports_with_a_january_missing=int((gap&~tail).sum()),complete_futures_alone=complete_futures(p,donors))
     for n in which:
         g=stream("rerun",kind.replace(" doubled",""),n); row=dict(kind=kind,number=int(n),inputs=inputs)
         if pumped: row.update(age_at_first_sight=donors["age"])                 # above one year: part of the correction had been made before the copies saw it
-        if lean: row.update(kinds); f=forecasts(p,draws,q,False)
-        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); row.update(not_put_back=how["none"],donors_found=how); f=forecasts(p,draws,x,False)
-        else: b=disturb_bedrock(p,errors,g,kind=="bedrock by square"); f=forecasts(b,draws,None,False); c=counts(b,f); row.update(sites_that_collapse=c["sites_that_collapse"],separate_events=c["separate_events"],sites_unscored=int((b.since<0).sum()))
+        if lean: row.update(kinds); f=forecasts(p,draws,q,False,shares)
+        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); cells=how.pop("cells"); f=forecasts(p,draws,x,False); read=read_as_corrected(p,f); row.update(not_put_back=float((cells&read).sum()/max(read.sum(),1)),not_put_back_of_all=float(cells.sum()/max(p.force.sum(),1)),reports_read_as_corrected=int(read.sum()),donors_found=how)
+        elif kind=="materials": f=forecasts(move_materials(p,g),draws,None,False)
+        else: b=disturb_bedrock(p,p.rock_errors,g,kind=="bedrock by square"); f=forecasts(b,draws,None,False); c=counts(b,f); row.update(sites_that_collapse=c["sites_that_collapse"],separate_events=c["separate_events"],sites_unscored=int(((b.since<0)|(np.isfinite(p.s_mean).any(1)&~np.isfinite(b.s_mean).any(1))).sum()),forecasts_without_yield=int(((np.isfinite(p.s_mean)&~np.isfinite(b.s_mean))[:,[t-p.first for t in f["years"]]]&f["open"]).sum()))
         L2=leads(f); row["leads"]=[L2["R7"][0]-L2["R7"][1],L2["R7L"][0]-L2["R7L"][1]]; out.append(row)
     return out

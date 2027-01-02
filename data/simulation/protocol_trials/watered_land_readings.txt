@@ -1,0 +1,25 @@
+
+honest reports: the tracker failed to lead a trend rival at 2 of 8 places; lead over the straight line +0.037
+  lead over the straight line at sites in step +0.038, at flagged sites +nan
+  compatible with reports that drift, or with real cutbacks the map missed: at 0 of the failures, 0 of all places
+  the drift of reports explains nothing here; the failure counts against the hypothesis in this domain: at 2 of the failures, 2 of all places
+  cannot tell: at 0 of the failures, 6 of all places
+
+reports fall from all to 40%: the tracker failed to lead a trend rival at 8 of 8 places; lead over the straight line -0.077
+  lead over the straight line at sites in step -0.007, at flagged sites -0.197
+  compatible with reports that drift, or with real cutbacks the map missed: at 2 of the failures, 2 of all places
+  the drift of reports explains nothing here; the failure counts against the hypothesis in this domain: at 4 of the failures, 4 of all places
+  cannot tell: at 2 of the failures, 2 of all places
+
+honest, but less water on the same land: the tracker failed to lead a trend rival at 2 of 8 places; lead over the straight line +0.037
+  lead over the straight line at sites in step +0.042, at flagged sites +0.043
+  compatible with reports that drift, or with real cutbacks the map missed: at 0 of the failures, 1 of all places
+  the drift of reports explains nothing here; the failure counts against the hypothesis in this domain: at 1 of the failures, 1 of all places
+  cannot tell: at 1 of the failures, 6 of all places
+
+reports fall to 40%, pumping says nothing: the tracker failed to lead a trend rival at 8 of 8 places; lead over the straight line -0.212
+  lead over the straight line at sites in step -0.139, at flagged sites -0.340
+  compatible with reports that drift, or with real cutbacks the map missed: at 0 of the failures, 0 of all places
+  the drift of reports explains nothing here; the failure counts against the hypothesis in this domain: at 8 of the failures, 8 of all places
+  cannot tell: at 0 of the failures, 0 of all places
+
