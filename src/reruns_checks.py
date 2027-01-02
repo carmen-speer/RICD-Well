@@ -38,7 +38,7 @@ def failure_keeps_the_rest():
     out=fresh("fails"); refused(lambda:R.work(ROOT/"place",out,[("true","no such kind",(0,)),("true","bedrock",(0,))],2),SystemExit); assert len(list(out.glob("*.json")))==1
 def joined_by_hand():
     """Rows from two machines give the medians that are worked out here by hand; the whole goes through stage 4."""
-    a,b=fresh("rows"),fresh("twins"); computed(a,R.tasks("full",WORLD,1)); [computed(b/str(i),[(w,k,(0,)) for w,k in R.TWINS if w=="true"]) for i in range(2)]; x=R.join(ROOT/"place",a,sorted(b.glob("*")),ROOT/"out","full",WORLD,50); res=x["places"]["true"]["result"]; rows=R.rows_in(a)[0]["true"]
+    a,b=fresh("rows"),fresh("twins"); computed(a,R.tasks("full",WORLD,1)); [computed(b/str(i),[(w,k,(0,)) for w,k in R.TWINS if w=="true"]) for i in range(3)]; x=R.join(ROOT/"place",a,sorted(b.glob("*")),ROOT/"out","full",WORLD,50); res=x["places"]["true"]["result"]; rows=R.rows_in(a)[0]["true"]
     for k in SIZE:
         want=np.median([r["leads"] for r in rows if r["kind"]==k],0)
         got=x["places"]["true"]["reruns"][k]; assert ("lower_medians" in got or k!="bedrock") and got.get("lower_medians",np.round(want,4).tolist())==np.round(want,4).tolist(),(k,got,want)
@@ -53,8 +53,9 @@ def missing_row_stops_the_join():
 def twins_that_differ_are_named():
     """One figure changed in its last digit, one file gone, or a machine alone: never called agreement."""
     b=ROOT/"twins"; d=fresh("twins2"); shutil.copytree(b,d); f=R.file_of(d/"1","true","bedrock",0); x=json.loads(f.read_text()); x["row"]["leads"][1]=(x["row"]["leads"][1] if np.isfinite(x["row"]["leads"][1]) else 0)+1e-15; f.write_text(json.dumps(x)); t=R.do_twins_agree(d.glob("*")); assert t["agree"] is False and t["differ"]==[dict(rerun=["true","bedrock",0],machine=1,figure="leads")]
-    x["row"]["leads"]=[float("nan")]*2; [R.file_of(d/str(i),"true","bedrock",0).write_text(json.dumps(x)) for i in range(2)]; assert R.do_twins_agree(d.glob("*"))["agree"] is True          # no lead on either machine is the same answer
-    f.unlink(); assert R.do_twins_agree(d.glob("*"))["agree"] is False; assert R.do_twins_agree([b/"0"])["agree"] is None and R.do_twins_agree([])["agree"] is None
+    x["row"]["leads"]=[float("nan")]*2; [R.file_of(d/str(i),"true","bedrock",0).write_text(json.dumps(x)) for i in range(3)]; assert R.do_twins_agree(d.glob("*"))["agree"] is True          # no lead on either machine is the same answer
+    f.unlink(); assert R.do_twins_agree(d.glob("*"))["agree"] is False; t=R.do_twins_agree([b/"0",b/"1"]); assert t["agree"] is False and not t["differ"]          # the third gave no rows
+    assert R.do_twins_agree([b/"0"])["agree"] is None and R.do_twins_agree([])["agree"] is None
 
 CHECKS=(every_rerun_once,same_place_from_the_file,other_seal_stops_the_piece,goes_on_where_it_stopped,failure_keeps_the_rest,joined_by_hand,missing_row_stops_the_join,twins_that_differ_are_named)
 TEXT=Path(R.__file__).read_text()
@@ -71,6 +72,7 @@ ERRORS=(("the last bundle of every kind left out",text("for a in range(0,n,b)]",
     ("names of files not held against their content",text("if file_of(folder,x[\"world\"],r[\"kind\"],r[\"number\"])!=f:","if False:"),missing_row_stops_the_join),
     ("rows left unread where the counts do not suffice",text(",reruns={k:X.about_reruns(rows[w],k,m,s[\"inputs\"]) for k,m in n.items()}",""),missing_row_stops_the_join),
     ("machines that differ called alike",text("agree=whole and not differ","agree=True"),twins_that_differ_are_named),
+    ("a machine that gave no rows passed over",text("whole=len(sets)==machines and ","whole="),twins_that_differ_are_named),
     ("a twin without all its reruns passed over",text("agree=whole and not differ","agree=not differ"),twins_that_differ_are_named))
 def main():
     warnings.simplefilter("ignore"); few(); R.make_all(ROOT/"place",WORLD,**SMALL)

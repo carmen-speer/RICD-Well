@@ -26,6 +26,7 @@ SITES=1000; LOGS_EACH=5; LAYER=10.; LAYERS=40; AT_ONCE=4; ROCK=(1.,6.,500)      
 WORLDS={"true":(301,dict(start=(70,300),change=.1,windfall=.05,wrong=(.2,.2),late=.015)),"false":(300,dict(start=(55,200),truth="unrelated",change=.1,windfall=.05,wrong=(.1,.12),leak=.4,hint="floor"))}          # number of the place, and what it is like
 KINDS={**X.EXPECTED,**X.BESIDE}; TRIAL={k:1 if k.startswith(("materials","pumping lean")) else 2 for k in KINDS}
 TWINS=(("true","pumping"),("true","bedrock"),("true","materials together"),("false","pumping"))          # the first rerun of each, on every twin
+MACHINES=3          # twins; one that gave no rows is told, and never passed over
 
 # ------------------------------------------------------------------ a place, and the file that carries it
 def logs_of(number,xy,shares):
@@ -117,12 +118,12 @@ def rows_in(folder):
         out.setdefault(x["world"],[]).append(r); about.append((x["world"],r["kind"],x["seconds"],x["machine"]))
     return out,about
 
-def do_twins_agree(folders):
+def do_twins_agree(folders,machines=MACHINES):
     """Every figure of the same reruns, held against the first machine's: the same to the last digit, or where not."""
     sets=[]
     for f in sorted(map(str,folders)): x=rows_in(f); sets.append((sorted({m for *_,m in x[1]}),{(w,r["kind"],r["number"]):r for w,v in x[0].items() for r in v}))
     if len(sets)<2 or not sets[0][1]: return dict(agree=None,machines=[m for m,_ in sets],differ=[],reason="fewer than two machines to compare")
-    want={(w,k,0) for w,k in TWINS if w in {a for a,_,_ in sets[0][1]}}; whole=all(set(s)==want for _,s in sets); first=sets[0][1]; differ=[dict(rerun=list(k),machine=i,figure=n) for i,(_,s) in enumerate(sets) for k in sorted(set(first)&set(s)) for n in sorted(set(first[k])|set(s[k])) if json.dumps(first[k].get(n),sort_keys=True)!=json.dumps(s[k].get(n),sort_keys=True)]
+    want={(w,k,0) for w,k in TWINS if w in {a for a,_,_ in sets[0][1]}}; whole=len(sets)==machines and all(set(s)==want for _,s in sets); first=sets[0][1]; differ=[dict(rerun=list(k),machine=i,figure=n) for i,(_,s) in enumerate(sets) for k in sorted(set(first)&set(s)) for n in sorted(set(first[k])|set(s[k])) if json.dumps(first[k].get(n),sort_keys=True)!=json.dumps(s[k].get(n),sort_keys=True)]
     return dict(agree=whole and not differ,complete=whole,machines=[m for m,_ in sets],differ=differ)
 
 def join(folder,pieces,twins,out,size,worlds,resamples=X.RESAMPLES):

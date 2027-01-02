@@ -443,6 +443,17 @@ def settings_of_every_script():
     try: X.stage_four(replace(q,ground=lambda e:dict(s_mean=p.s_mean,s_error=p.s_error,floor=p.floor,since=p.since)),dict(draws=X.DRAWS,inputs="",counts={}))
     except ValueError as e: assert "made from" in str(e)
 
+def same_ground_on_every_machine():
+    """Yields from logs are the sums that plain steps give, to the last digit, so that the seal does not hang on the processor."""
+    g=np.random.default_rng(3); E=len(M.ENTRIES); xy=g.uniform(0,40,(60,2)); at=np.repeat(np.arange(60),5); grade=np.eye(5)[4]; w=g.dirichlet(np.ones(E),(300,8)); L=G.Logs(xy[at],np.full(300,1980),np.full(300,80.),[[(10.*j,10.*(j+1),1.,w[i,j],grade) for j in range(8)] for i in range(300)],w.mean(1))
+    for change in (0.,2.5):
+        x=G.ground(xy,L,np.full(60,60.),np.arange(1990,1993),1.,.02,.05,[30.]*60,[1994]*60)(np.full(60,change)); plain=np.zeros(x["s_mean"].shape)
+        for i in range(60):
+            for t in range(3):
+                a=0.
+                for k in range(E): a=a+float(x["holds"][i,t,k])*float(M.VALUE[k])
+                plain[i,t]=a
+        assert np.array_equal(plain,x["s_mean"])
 def ground_cannot_change_behind_the_seal():
     """What the ground was made from is copied: a log changed afterwards changes neither the yield nor the seal."""
     grade=np.eye(5)[4]; L=G.Logs(np.zeros((5,2)),np.full(5,1980),np.full(5,80.),[[(0.,79.,1.,ONLY("sdg"),grade),(79.,80.,1.,ONLY("c"),grade)] for _ in range(5)],np.tile(ONLY("ca"),(5,1))); thick=np.array([60.]); year=np.array([1979,1991,1992]); at=G.ground(np.zeros((1,2)),L,thick,year,1.,.02,.05,[30.],[1994]); a=at([0.])["s_error"].copy(); assert a.tolist()==[[.05,.02,.02]] and not getattr(W.place(3,20).ground,"mark","") and not getattr(X.keep(W.place(3,20)).ground,"mark","") and X.keep(replace(small([[60.]*3],1979),ground=at)).ground.mark!=at.mark
@@ -613,7 +624,7 @@ def repeats_link_the_first():
     c=[20.,9.,9.]+[20.]*2+[9.,9.]+[20.]*18; p=small([a,b,c],1990,xy=[[0,0],[9,0],[4,0]]); y=np.arange(1991,1998); made=np.zeros((3,7)); made[:,:]=0; d=dict(flag=made[None].repeat(5,0),y=made,moved=made,open=made==0,years=np.arange(1988,1995),h=p.level,dated=made>0,filled=made>0,lost=np.full((3,7),-1)); q=X.counts(p,d)
     assert q["collapses"]==4 and q["sites_that_collapse"]==3 and q["separate_events"]==1 and q["events_of_first_collapses_alone"]==2
 
-CHECKS=(holes_are_not_thinned_out,rows_say_everything,a_result_is_known_by_its_mark,collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused,old_reports_have_a_place)
+CHECKS=(same_ground_on_every_machine,holes_are_not_thinned_out,rows_say_everything,a_result_is_known_by_its_mark,collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused,old_reports_have_a_place)
 # ------------------------------------------------ errors put in, one at a time
 O={k:getattr(X,k) for k in ("collapses","entered","fit","stream","may_be_forecast","keep","forecasts","events","counts","meets","region_warning","on_course","squares_of","outcomes","smooth_away","errors_of")}
 def every_dip(h,floor): return [(i,a) for i,(x,f) in enumerate(zip(h,floor)) for a in range(len(x)-1) if x[a]<=f and x[a+1]<=f]
@@ -752,6 +763,7 @@ def below(old,new):
     if GROUND.count(old)!=1: raise SystemExit(f"the passage to change is there {GROUND.count(old)} times: {old}")
     return GROUND.replace(old,new)
 GROUND_ERRORS=(
+    ("yields by a matrix product, whose last digit hangs on the processor",below("sum(holds[:,:,k]*v for k,v in enumerate(VALUE))","holds@VALUE"),same_ground_on_every_machine),
     ("logs that can be changed behind the seal",below("copy.deepcopy((np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual))","(np.asarray(xy,float),logs,np.asarray(thickness,float),shared,need_year,curve,individual)"),ground_cannot_change_behind_the_seal),
     ("calendar years that can be changed behind the seal",below("years=np.array(years,int)","years=np.asarray(years)"),ground_cannot_change_behind_the_seal),
     ("only the nearest 40 logs looked at",below("for k in order[i]:\n","for k in order[i][:40]:\n"),logs_until_five_are_usable),

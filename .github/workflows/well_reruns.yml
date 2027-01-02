@@ -140,6 +140,8 @@ jobs:
           overwrite: true
   join:
     needs: [pieces, twins]
+    # A twin that fails is told in the result and costs no rerun; a piece that fails stops the run here.
+    if: ${{ !cancelled() && needs.pieces.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -172,6 +174,7 @@ jobs:
           overwrite: true
   save:
     needs: join
+    if: ${{ !cancelled() && needs.join.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

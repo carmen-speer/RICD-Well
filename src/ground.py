@@ -10,6 +10,8 @@ they are and the rock cuts them: rock 2 feet higher takes away the lowest 2 feet
 feet of ground that no log describes. Reads no file; the converters hand it the logs. Tried on made-up ground only.
 With each yield goes what it was read from: the share of every line of the table in it (`holds`), so that the value of each material can
 be drawn once for all sites that hold it (src/materials.py).
+Products are added up in plain steps, one material after another. A matrix product rounds its last digit as the processor likes, and the seal of
+src/scoring.py, which covers what this gives, then differs from machine to machine.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -83,7 +85,7 @@ def ground(xy,logs,thickness,years,reach,error,spread,shared,need_year,curve=Non
                         if d[i,use[0]]<=OWN_LOG: use=use[:1]                # layers of its own
                         # The year and the logs are those of the map as it stands; only the heights change with the rock.
                         f=np.array([read(k,change[i]) for k in use]); floor[i]=f.mean() if np.isfinite(f).all() else np.nan; since[i]=max(int(need_year[i]),y) if np.isfinite(floor[i]) else -1; break
-        s=np.where(holds.sum(2)>0,holds@VALUE,np.nan); return dict(s_mean=s,s_error=e,holds=holds,floor=floor,since=since)
+        s=np.where(holds.sum(2)>0,sum(holds[:,:,k]*v for k,v in enumerate(VALUE)),np.nan); return dict(s_mean=s,s_error=e,holds=holds,floor=floor,since=since)
     m=hashlib.sha256()                                                      # what this function was made from, for the seal of src/scoring.py
     for x in (xy,logs.xy,logs.year,logs.rock,logs.shares,thickness,years,[np.nan if reach is None else reach,error,spread],shared,need_year,[] if curve is None else curve,individual): x=np.asarray(x,float); m.update(str(x.shape).encode()+x.tobytes())
     for a in logs.layers: m.update(repr([(float(t),float(b),float(k),np.asarray(v,float).tolist(),np.asarray(g,float).tolist()) for t,b,k,v,g in a]).encode())
