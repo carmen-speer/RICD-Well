@@ -1,4 +1,4 @@
-"""The registered test, from histories to a verdict. Registration protocol, draft 11, sections 3 and 4.5 to 8.
+"""The registered test, from histories to a verdict. Registration protocol, draft 13, sections 3 and 4.5 to 8.
 
 Not registered, and tried on made-up places only. It reads no file: converters from the agencies' tables will hand it
 one Place, once their layouts are known. Two stages, in this order:
@@ -110,7 +110,9 @@ def keep(p):
             e=np.zeros(len(k)); e[k]=change; return {n:v[k] for n,v in old(e).items()}
         if getattr(p.ground,"mark",""): ground.mark=p.ground.mark+hashlib.sha256(k.tobytes()).hexdigest()          # a ground that does not say what it was made from stays one that does not
         cut["ground"]=ground
-    placed=np.stack([np.bincount(np.asarray(p.points["right"]),p.points["share"][:,t],len(p.q)) for t in range(p.q.shape[1])],1)>0; out["right_years_without_a_report_or_a_place"]=int((p.force&~np.isfinite(p.q)&~placed).sum())          # nobody can say which block they belong to
+    placed=np.stack([np.bincount(np.asarray(p.points["right"]),p.points["share"][:,t],len(p.q)) for t in range(p.q.shape[1])],1)>0; now=p.force&~np.isfinite(p.q)&~placed; once=np.zeros(p.q.shape,bool)          # nobody can say which block they belong to
+    for c in p.copies: once|=c.covered&c.force&~np.isfinite(c.q)&~placed
+    out["right_years_without_a_report_or_a_place"]=int(now.sum()); out["the_same_in_a_dated_copy_alone"]=int((once&~now).sum())          # as of a right that is gone today; each right-year once, however many copies hold it
     return replace(p,**cut,left_out=out)
 
 def ready(p):
@@ -418,13 +420,35 @@ def leads(f):
 
 EXPECTED={"pumping":RERUNS,"pumping lean":1,"bedrock":RERUNS}; BESIDE={"pumping doubled":RERUNS,"pumping lean once":1,"bedrock by square":RERUNS,"materials":100,"materials wide":100,"materials together":100}       # reported, deciding nothing
 
-MUST_HOLD={"pumping":("not_put_back","age_at_first_sight"),"pumping doubled":("not_put_back","age_at_first_sight"),"pumping lean":("kinds_of_future","age_at_first_sight"),"pumping lean once":("kinds_of_future","age_at_first_sight"),
-    "bedrock":("sites_unscored","forecasts_without_yield"),"bedrock by square":("sites_unscored","forecasts_without_yield"),"materials":(),"materials wide":(),"materials together":()}
+READ_BY={"not_put_back":"reports_read_as_corrected","not_put_back_of_the_headline":"reports_read_in_the_headline","not_put_back_of_the_rerun":"reports_read_in_the_rerun"}          # the three sets over which a hole is measured, and the size of each
+PUT_BACK=("age_at_first_sight",*READ_BY,*READ_BY.values(),"reports_read_in_the_rerun_alone","not_put_back_of_all","donors_found"); LEANED=("age_at_first_sight","kinds_of_future","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing","settled_futures_alone"); ROCK=("sites_that_collapse","separate_events","sites_unscored","forecasts_without_yield")
+MUST_HOLD={"pumping":PUT_BACK,"pumping doubled":PUT_BACK,"pumping lean":LEANED,"pumping lean once":LEANED,"bedrock":ROCK,"bedrock by square":ROCK,"materials":(),"materials wide":(),"materials together":()}
 whole_number=lambda n:isinstance(n,(int,np.integer)) and not isinstance(n,bool)
 count=lambda n:whole_number(n) and n>=0
-share=lambda v:isinstance(v,(int,float,np.floating)) and not isinstance(v,bool) and 0<=v<=1
-sound={"age_at_first_sight":lambda n:whole_number(n) and n>0,**{w:count for w in ("sites_unscored","forecasts_without_yield","sites_that_collapse","separate_events","reports_read_as_corrected","reports_read_in_the_rerun_alone","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing")},
-    **{w:share for w in ("not_put_back_of_all","not_put_back_of_the_headline","not_put_back_of_the_rerun")},"kinds_of_future":lambda x:isinstance(x,dict) and all(isinstance(v,dict) and count(v.get("reports")) for v in x.values())}          # what a row may say, checked wherever it says it
+number=lambda v:isinstance(v,(int,float,np.integer,np.floating)) and not isinstance(v,bool) and bool(np.isfinite(v))
+share=lambda v:number(v) and 0<=v<=1
+FOUND=("same donor","another right, same year","another year","none")
+told_of_a_kind={**{w:count for w in ("reports","rights","years","zero_to_amount","amount_to_zero","missing_at_first","missing_later")},"late_over_early":lambda v:number(v) and v>0,"lean":number,"share_of_the_largest_right":share,"lean_without_it":lambda v:v is None or number(v),"lean_without_one_year":lambda v:isinstance(v,(list,tuple)) and all(map(number,v))}
+def groups(x):
+    """Are these the kinds of future that `matching` can give: the thirds, with or without those that reach the floor, as one group or halved? A file turns their numbers into words, which is no fault."""
+    try: k=sorted(int(c) for c in x)
+    except (TypeError,ValueError): return False
+    return k in [list(range(m)) for m in (THIRDS,REACHING+1,FASTER+1)] and {str(c) for c in x}=={str(c) for c in k}
+def kinds_told(x):
+    """What about_leans says of each kind, whole: every figure there, none impossible, and enough reports to measure by."""
+    return isinstance(x,dict) and groups(x) and all(isinstance(v,dict) and set(v)==set(told_of_a_kind) and all(ok(v[w]) for w,ok in told_of_a_kind.items()) and v["reports"]>=LEAST_DONORS and 0<v["rights"]<=v["reports"] and 0<v["years"]<=v["reports"] for v in x.values())
+def settled_told(x):
+    """What settled_futures says: a lean and a number of reports for each kind, or why there is none."""
+    if not isinstance(x,dict) or "lean" not in x: return False
+    L,n=x["lean"],x.get("reports")
+    if n is None: return L is None and isinstance(x.get("reason"),str)
+    return isinstance(n,dict) and groups(n) and all(map(count,n.values())) and (L is None or isinstance(L,dict) and set(L)==set(n) and all(map(number,L.values())))
+sound={"age_at_first_sight":lambda n:whole_number(n) and n>0,**{w:count for w in (*ROCK,*READ_BY.values(),"reports_read_in_the_rerun_alone","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing")},**{w:share for w in (*READ_BY,"not_put_back_of_all")},
+    "kinds_of_future":kinds_told,"settled_futures_alone":settled_told,"donors_found":lambda x:isinstance(x,dict) and set(x)==set(FOUND) and all(map(share,x.values())) and abs(sum(x.values())-1)<1e-6}          # what a row may say, checked wherever it says it
+def agree(r):
+    """Do the three sets of a pumping rerun fit one another? Each share is a whole number of reports of its set, 0 where the set is empty; together the headline's reports and those of the rerun alone make up the whole."""
+    a,h,m=(r[v] for v in READ_BY.values()); lost=[r[w]*r[v] for w,v in READ_BY.items()]
+    return a==h+r["reports_read_in_the_rerun_alone"] and max(h,m)<=a<=h+m and all(abs(x-round(x))<1e-6 and (r[v]>0 or r[w]==0) for x,(w,v) in zip(lost,READ_BY.items())) and max(lost[1:])<=lost[0]+1e-6 and lost[0]<=sum(lost[1:])+1e-6
 
 def gathered(rows,kind,expected,inputs=None):
     """The rows of one kind of rerun, put together from pieces and checked: each number once, two leads each, one setting.
@@ -443,10 +467,9 @@ def gathered(rows,kind,expected,inputs=None):
             if r.get(w) is None: raise ValueError(f"{kind}: rerun {r['number']} does not say {w}")
         for w,ok in sound.items():
             if w in r and not ok(r[w]): raise ValueError(f"{kind}: rerun {r['number']} gives an impossible {w}")
-        v=r.get("not_put_back",0.)
-        if not (np.isfinite(v) and 0<=v<=1): raise ValueError(f"{kind}: rerun {r['number']} has an impossible share of reports not put back")
+        if MUST_HOLD[kind] is PUT_BACK and not agree(r): raise ValueError(f"{kind}: the reports read in rerun {r['number']} do not add up")
     if len(rows)<expected: return None,f"{len(rows)} of {expected} reruns at hand"
-    worst=max(r.get("not_put_back",0.) for r in rows)
+    worst=max([r[w] for r in rows for w in READ_BY if w in r],default=0.)          # of the headline, of the rerun and of both together: many sound reports in one of them hide no hole in another
     if worst>MOST_UNSUPPORTED: return None,f"{worst:.1%} of the reports could not be put back"
     return np.array([r["leads"] for r in sorted(rows,key=lambda r:r["number"])],float),None
 
@@ -459,17 +482,17 @@ def rerun_check(x):
 
 def about_reruns(rows,kind,expected,inputs=None):
     x,why=gathered(rows,kind,expected,inputs)
-    if x is None: return dict(check="not evaluable",reason=why)
+    mine=[a for a in rows or [] if a["kind"]==kind]; holes={}
+    for w,v in READ_BY.items():                                              # shown where it stops the check as well
+        if mine and w in mine[0]: a=max(mine,key=lambda a:a[w]); holes["most_"+w]=dict(share=round(float(a[w]),4),reports=round(a[w]*a[v]),of=int(a[v]),rerun=int(a["number"]))
+    if x is None: return dict(check="not evaluable",reason=why,**holes)
     r=lambda v:[round(float(a),4) for a in v]; k=np.isfinite(x); out=dict(check=rerun_check(x),reruns=len(x),lower_medians=r(np.median(np.where(k,x,-2),0)),upper_medians=r(np.median(np.where(k,x,2),0)),undefined=(~k).sum(0).tolist(),share_leading_both=round(float((np.where(k,x,-2)>0).all(1).mean()),4))
-    for name in ("sites_that_collapse","separate_events","sites_unscored","forecasts_without_yield"):
+    for name in ("sites_that_collapse","separate_events","sites_unscored","forecasts_without_yield",*READ_BY.values()):
         v=[a[name] for a in rows if a["kind"]==kind and name in a]
         if v: out[name]=[int(min(v)),float(np.median(v)),int(max(v))]
-    mine=[a for a in rows if a["kind"]==kind]; how=[a["donors_found"] for a in mine if "donors_found" in a]
+    how=[a["donors_found"] for a in mine if "donors_found" in a]
     if how: out["donors_found"]={w:round(float(np.mean([h[w] for h in how])),4) for w in how[0]}
-    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing","settled_futures_alone","reports_read_as_corrected") if w in mine[0]})
-    for w in ("not_put_back","not_put_back_of_the_headline","not_put_back_of_the_rerun"):
-        if w in mine[0]: out["most_"+w]=round(max(a[w] for a in mine if w in a),4)
-    return out
+    out.update({w:mine[0][w] for w in ("age_at_first_sight","kinds_of_future","januaries_to_come_alone","january_missing_alone","both_to_come_and_missing","settled_futures_alone") if w in mine[0]}); return {**out,**holes}
 
 def verdict(p,f,c,rows=(),resamples=RESAMPLES,inputs=None,expected=None):
     """Protocol section 8, in its order: not enough evidence, fail, incomplete, pass. rows: the reruns, from rerun_leads."""
@@ -496,7 +519,21 @@ def stage_four(p,sealed,rows=(),resamples=RESAMPLES,expected=None,trial=False):
     resamples or reruns than are registered, unless it is a trial, and then the result says so."""
     if not trial and (sealed["draws"]!=DRAWS or resamples!=RESAMPLES or expected): raise ValueError("not the registered number of draws, resamples or reruns; a trial must be called one")
     if not trial: registered(p)
-    out=dict(scored(p,sealed,rows,resamples,expected),inputs=sealed["inputs"]); return dict(out,trial="made-up numbers of draws, resamples or reruns are allowed; no result of the registered test") if trial else out
+    out=dict(scored(p,sealed,rows,resamples,expected),stage=4,inputs=sealed["inputs"],seal=seal_mark(sealed),**(dict(trial="made-up numbers of draws, resamples or reruns are allowed; no result of the registered test") if trial else {})); return dict(out,mark=content_mark(out))
+
+VERDICTS=("not enough evidence","fail","incomplete","pass")
+def content_mark(x): return hashlib.sha256(json.dumps({k:v for k,v in x.items() if k!="mark"},sort_keys=True).encode()).hexdigest()
+def seal_mark(sealed):
+    """One mark for the whole seal of stage 3: inputs, counts, draws and which forecasts were made."""
+    return content_mark({k:sealed[k] for k in ("counts","inputs","made","draws")})
+
+def result_of(result,sealed,trial):
+    """Is this what stage 4 gave for this very seal, unchanged since? A seal of stage 3, a result put together by hand or one altered on the way is refused.
+    The mark keeps one file from being taken for another. It is no proof against somebody who sets out to forge one."""
+    if not isinstance(result,dict) or result.get("stage")!=4 or result.get("verdict") not in VERDICTS or "mark" not in result: raise ValueError("this is no result of stage 4")
+    if result.get("inputs")!=sealed["inputs"] or result.get("seal")!=seal_mark(sealed) or ("trial" in result)!=trial: raise ValueError("the result of stage 4 is that of another test")
+    if result["mark"]!=content_mark(result): raise ValueError("the result of stage 4 was changed after it was given")
+    return result
 
 def registered(p):
     """What a figure of the registered test needs before it may be seen, whether it decides or is reported beside the verdict."""
@@ -666,7 +703,8 @@ MATERIALS={"materials":{},"materials wide":dict(weight=WIDE),"materials together
 
 def move_materials(p,g,weight=None,together=0.):
     """The table of yields replaced by another one that its ranges allow, the same at every site. The outcomes stay, since the ground is what it is;
-    only the tracker reads yields, so that this asks how far its lead hangs on the middle values of the table."""
+    only the tracker reads yields, so that this asks how far its lead hangs on the middle values of the table. One stream of the rerun serves all lines in the order of
+    the table, which the seal holds; only the headline's draws go by the name of a line."""
     return replace(p,table=drawn(1,lambda *a:g,weight,together)[:,0])
 
 def rerun_leads(p,kind,which,draws=DRAWS):
@@ -675,7 +713,7 @@ def rerun_leads(p,kind,which,draws=DRAWS):
     'pumping lean once' (beside it), 'bedrock', 'bedrock by square', both drawn from the errors that the Place holds,
     'materials', 'materials wide', 'materials together' (beside it: one other table for the whole rerun, by the registered prior, by one with more weight
     near the ends of the ranges, and with all materials leaning the same way). Each row carries the mark of the
-    inputs it was made from, worked out here. What could not be put back is counted over every corrected report that a forecast of the headline or of the rerun reads. An empty list: the evidence for this check does not exist."""
+    inputs it was made from, worked out here. What could not be put back is counted over the corrected reports that a forecast of the headline reads, over those of the rerun, and over both together. An empty list: the evidence for this check does not exist."""
     allowed={**EXPECTED,**BESIDE}; which=list(which)
     if kind not in allowed: raise ValueError(f"no such rerun: {kind}")
     if not all(whole_number(n) and 0<=n<allowed[kind] for n in which) or len(set(which))<len(which): raise ValueError("reruns are numbered from 0, each once, up to the registered number")
@@ -690,7 +728,7 @@ def rerun_leads(p,kind,which,draws=DRAWS):
         g=stream("rerun",kind.replace(" doubled",""),n); row=dict(kind=kind,number=int(n),inputs=inputs)
         if pumped: row.update(age_at_first_sight=donors["age"])                 # above one year: part of the correction had been made before the copies saw it
         if lean: row.update(kinds); f=forecasts(p,draws,q,False,shares)
-        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); cells=how.pop("cells"); f=forecasts(p,draws,x,False); now=read_as_corrected(p,f); read=first|now; part=lambda k:float((cells&k).sum()/max(k.sum(),1)); row.update(not_put_back=part(read),not_put_back_of_the_headline=part(first),not_put_back_of_the_rerun=part(now),reports_read_in_the_rerun_alone=int((now&~first).sum()),not_put_back_of_all=float(cells.sum()/max(p.force.sum(),1)),reports_read_as_corrected=int(read.sum()),donors_found=how)
+        elif pumped: x,how=disturb_reports(p.q,p.force,donors,g,2 if kind=="pumping doubled" else 1); cells=how.pop("cells"); f=forecasts(p,draws,x,False); now=read_as_corrected(p,f); read=first|now; part=lambda k:float((cells&k).sum()/max(k.sum(),1)); row.update(not_put_back=part(read),not_put_back_of_the_headline=part(first),not_put_back_of_the_rerun=part(now),reports_read_in_the_rerun_alone=int((now&~first).sum()),not_put_back_of_all=float(cells.sum()/max(p.force.sum(),1)),reports_read_as_corrected=int(read.sum()),reports_read_in_the_headline=int(first.sum()),reports_read_in_the_rerun=int(now.sum()),donors_found=how)
         elif kind in MATERIALS: f=forecasts(move_materials(p,g,**MATERIALS[kind]),draws,None,False)
         else: b=disturb_bedrock(p,p.rock_errors,g,kind=="bedrock by square"); f=forecasts(b,draws,None,False); c=counts(b,f); row.update(sites_that_collapse=c["sites_that_collapse"],separate_events=c["separate_events"],sites_unscored=int(((b.since<0)|(np.isfinite(p.s_mean).any(1)&~np.isfinite(b.s_mean).any(1))).sum()),forecasts_without_yield=int(((np.isfinite(p.s_mean)&~np.isfinite(b.s_mean))[:,[t-p.first for t in f["years"]]]&f["open"]).sum()))
         L2=leads(f); row["leads"]=[L2["R7"][0]-L2["R7"][1],L2["R7L"][0]-L2["R7L"][1]]; out.append(row)

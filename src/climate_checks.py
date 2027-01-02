@@ -31,6 +31,17 @@ def real_runs_of_years():
     assert all(abs(np.mean([v[y] for y in range(1901,1998)]))<1e-9 and abs(np.std([v[y] for y in range(1901,1998)],ddof=1)-1)<1e-9 for v in C.kansas().values())
     assert C.stretches({y:0. for y in (*range(1901,1905),*range(1906,1910))},2000,5,np.random.default_rng(1)) is None and C.stretches(r,1905,5,np.random.default_rng(1)) is None and C.stretches(r,1906,5,np.random.default_rng(1)) is not None
 
+def a_year_without_a_figure():
+    """A year that is listed without a figure breaks a stretch; where whole ones remain, only they are drawn. A division that is not there has no answer; a yardstick with a hole, or without any change, stops the run."""
+    g=lambda:np.random.default_rng(1); r={y:float(y) for y in range(1901,2000)}; hole={**r,1950:n,1960:np.inf}; s=C.stretches(hole,2000,4000,g()); assert np.isfinite(s).all() and not ((s[:,0]>=1946)&(s[:,0]<=1950)).any() and not ((s[:,0]>=1956)&(s[:,0]<=1960)).any() and len(np.unique(s[:,0]))==95-10 and C.stretches({i:0. if i<4 else n for i in range(5)},10,2,g()) is None
+    one=C.stretches({**{i:n for i in range(1901,1950)},**{i:1. for i in range(1950,1955)},**{i:n for i in range(1955,1999)}},2000,50,g()); assert (one==1).all() and np.array_equal(C.stretches(r,2000,50,g()),C.stretches({**r,2030:n},2000,50,g()))
+    a,b=(C.forecasts(P,x,DRAWS)[1] for x in (RAIN[0],{d:v for d,v in RAIN[0].items() if d!=1})); k=P.division==1; assert np.isnan(b["climate"][0][k]).all() and np.isfinite(a["climate"][0][k]).any() and all(np.array_equal(a[v][1][~k],b[v][1][~k],equal_nan=True) for v in C.VERSIONS)
+    raw={y:20.+y%7 for y in range(1901,2027)}; x=C.index({**raw,2010:n}); assert np.isnan(x[2010]) and x[2011]==C.index(raw)[2011]
+    for bad in ({**raw,1950:n},{y:v for y,v in raw.items() if y!=1950},{y:20. for y in raw}):
+        try: C.index(bad)
+        except ValueError as e: assert "no scale" in str(e)
+        else: raise AssertionError("a yardstick with a hole taken")
+
 def pumping_answers_rain():
     """c is found where pumping rises in dry years, and a cut for good is not taken for weather."""
     g=np.random.default_rng(4); x=g.standard_normal((400,30)); q=.3*np.exp(-.15*x+.05*g.standard_normal(x.shape)); c=C.answer(q,x); assert abs(c.mean()+.15)<.012
@@ -61,7 +72,7 @@ def rain_alone_reads_no_pumping():
     assert np.array_equal(a["rain alone"][1],b["rain alone"][1]) and not np.array_equal(a["climate"][1],b["climate"][1],equal_nan=True) and 0<a["rain alone"][0].mean()<1
 
 KEPT=(X.fit,X.tracker); SOURCE=Path(C.__file__).read_text()
-CHECKS=(without_rain_the_headline,rain_by_brute_force,real_runs_of_years,pumping_answers_rain,chance_moves_before_the_warning,nothing_from_later,rain_in_inches_from_later,rain_alone_reads_no_pumping)
+CHECKS=(without_rain_the_headline,rain_by_brute_force,real_runs_of_years,a_year_without_a_figure,pumping_answers_rain,chance_moves_before_the_warning,nothing_from_later,rain_in_inches_from_later,rain_alone_reads_no_pumping)
 def text(old,new):
     if SOURCE.count(old)!=1: raise SystemExit(f"the passage to change is there {SOURCE.count(old)} times: {old}")
     return SOURCE.replace(old,new)
@@ -70,7 +81,10 @@ ERRORS=(
     ("years after a gap moved up",text("covariance(k,sigma if","covariance(np.arange(len(k)),sigma if"),rain_by_brute_force),
     ("no hold on the answer to rain",text("np.diag([0,1/width**2])","np.diag([0,1e-9])"),rain_by_brute_force),
     ("rain read with the wrong sign",text("np.stack([np.ones(len(k)),x[i,k]])","np.stack([np.ones(len(k)),-x[i,k]])"),rain_by_brute_force),
-    ("stretches that reach into the forecast year",text("v+j<t for j","v+j<=t+5 for j").replace("for v in rain if v<t)","for v in rain)"),real_runs_of_years),
+    ("stretches that reach into the forecast year",text("v+j<t for j","v+j<=t+5 for j").replace("for v in rain if v<t))","for v in rain))"),real_runs_of_years),
+    ("a year without a figure taken for one that is known",text("rain={v:r for v,r in rain.items() if np.isfinite(r)}; ",""),a_year_without_a_figure),
+    ("a division that is not there stops the run",text("rain.get(d,{})","rain[d]"),a_year_without_a_figure),
+    ("a yardstick with a hole",text("if not np.isfinite(base).all() or base.std(ddof=1)<=0: raise","if False: raise"),a_year_without_a_figure),
     ("years drawn one by one, so that no drought lasts",text("return np.array([[rain[v+j] for j in range(HORIZON)] for v in s])","return np.array([[rain[int(w)] for w in g.choice(y,HORIZON)] for v in s])"),real_runs_of_years),
     ("a cut for good read as weather",text("-STEP,STEP)","-99,99)"),pumping_answers_rain),
     ("every draw given the same years",text('(("climate",ahead),','(("climate",ahead[:,:1]*np.ones_like(ahead)),'),chance_moves_before_the_warning),

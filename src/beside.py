@@ -43,12 +43,13 @@ def marked(x):
     add(x); return d.hexdigest()
 
 class Opened:
-    """The headline's forecasts once a seal has let them be seen, bound to that seal. `opened` alone makes one."""
-    def __init__(self,p,f,extra,inputs,trial): self.p,self.f,self.extra,self.inputs,self.trial=p,f,extra,inputs,trial
+    """The headline's forecasts once a seal has let them be seen, bound to that whole seal and to what they said then. `opened` alone makes one."""
+    def __init__(self,p,f,extra,sealed,trial): self.p,self.f,self.extra,self.inputs,self.seal,self.trial=p,f,extra,sealed["inputs"],X.seal_mark(sealed),trial; self.held=self.content()
+    def content(self): return marked(dict(f=self.f,extra=self.extra,place=X.fingerprint(self.p)))
 
 def allowed(p,sealed,resamples,trial,result):
-    """Outside a trial: nothing but the registered test, scored already."""
-    if result is not None and (result.get("inputs")!=sealed["inputs"] or ("trial" in result)!=trial): raise ValueError("the result of stage 4 is that of another test")
+    """Outside a trial: nothing but the registered test, scored already. A result that is handed in must be that of stage 4 for this seal, in a trial too."""
+    if result is not None: X.result_of(result,sealed,trial)
     if trial: return
     if sealed["draws"]!=X.DRAWS or resamples!=X.RESAMPLES: raise ValueError("not the registered number of draws or resamples; a trial must be called one")
     X.registered(p)
@@ -59,7 +60,8 @@ def enter(raw,sealed,resamples,trial,ready,result):
     """The one door of every report. ready: what `opened` gave for the same place and seal, to spare a second computation of the headline; anything else is refused."""
     if ready is None: return opened(raw,sealed,trial,resamples,result)
     p=X.keep(raw); allowed(p,sealed,resamples,trial,result)
-    if not isinstance(ready,Opened) or ready.trial!=trial or not ready.inputs==sealed["inputs"]==X.fingerprint(p,sealed["draws"]): raise ValueError("the forecasts at hand were not opened by this seal")
+    if not isinstance(ready,Opened) or ready.trial!=trial or ready.seal!=X.seal_mark(sealed) or not ready.inputs==sealed["inputs"]==X.fingerprint(p,sealed["draws"]): raise ValueError("the forecasts at hand were not opened by this seal")
+    if ready.content()!=ready.held: raise ValueError("the forecasts at hand were changed after they were opened")
     return ready
 
 def opened(raw,sealed,trial=False,resamples=X.RESAMPLES,result=None):
@@ -68,7 +70,7 @@ def opened(raw,sealed,trial=False,resamples=X.RESAMPLES,result=None):
     if X.fingerprint(p,sealed["draws"])!=sealed["inputs"]: raise ValueError("stage 3 was run on other inputs, code or settings")
     X.ready(p); f,extra=with_versions(p,sealed["draws"]); c=X.counts(p,f)
     if X.mask_of(f)!=sealed["made"] or c!=sealed["counts"]: raise ValueError("the forecasts and counts of stage 3 are not those of these inputs")
-    return Opened(p,f,extra,sealed["inputs"],trial) if c["go_ahead"] else None
+    return Opened(p,f,extra,sealed,trial) if c["go_ahead"] else None
 
 def with_versions(p,draws,with_R4=True):
     """The forecasts, and from the same draws: the margin-only version, the one that credits unexpected water, the sum of what the
@@ -237,6 +239,7 @@ EXPECTED_RUNS=("without filled-in reports","without bridged Januaries","floor 10
 def run(raw,sealed,name,changed,resamples=X.RESAMPLES,trial=False,ready=None,result=None):
     """The test on the Place `changed`, beside the headline: its own scores, and both on the site-years that the two have in common, so that a
     change in the readings can be told from a change in who is read. A common site-year may hold another outcome in the two, as where the floor differs."""
+    if name not in EXPECTED_RUNS: raise ValueError(f"no run of this name is listed: {name}")
     a=enter(raw,sealed,resamples,trial,ready,result)
     if a is None: return dict(run=name,verdict="not enough evidence",note="nothing is scored")
     p,f=a.p,a.f; b=X.keep(changed); g=X.forecasts(b,sealed["draws"],with_R4=False); c=X.counts(b,g); at={n:i for i,n in enumerate(p.name)}; both=lambda f:np.isfinite(f["flag"][:3]).all(0)&np.isfinite(f["y"])
@@ -262,7 +265,8 @@ def climate_run(raw,sealed,rain,resamples=X.RESAMPLES,trial=False,ready=None,res
     a=enter(raw,sealed,resamples,trial,ready,result)
     if a is None: return dict(verdict="not enough evidence",note="nothing is scored")
     f,new=C.forecasts(a.p,rain,sealed["draws"]); flags={**{n:new[n][0] for n in C.VERSIONS},"R7L":f["flag"][2]}; y=f["y"]; made=np.isfinite(f["flag"][0])&np.isfinite(y); use=made&np.all([np.isfinite(v) for v in flags.values()],0)
-    return dict(note=NOTE,headline=a.inputs,own_inputs=dict(rain=marked(rain)),scores=line(a.p,f,np.ones(y.shape,bool),flags,resamples),error_of_the_stated_chance={n:r4(float(((new[n][1]-y)[use]**2).mean())) if use.any() else None for n in new},forecasts_of_the_headline_without_an_answer_here=int((made&~use).sum()))
+    scores=line(a.p,f,np.ones(y.shape,bool),flags,resamples); few="scores" in scores          # the error of a chance is a score like any other
+    return dict(note=NOTE,headline=a.inputs,own_inputs=dict(rain=marked(rain)),scores=scores,error_of_the_stated_chance=scores["scores"] if few else {n:r4(float(((new[n][1]-y)[use]**2).mean())) for n in new},forecasts_of_the_headline_without_an_answer_here=int((made&~use).sum()))
 
 def satellite(raw,sealed,land,rain,resamples=X.RESAMPLES,trial=False,ready=None,result=None):
     """The satellite check. One of the three fixed readings is given only where the result of stage 4 is a failure. land: sites in the order of raw."""

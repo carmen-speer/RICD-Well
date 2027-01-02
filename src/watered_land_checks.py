@@ -31,6 +31,11 @@ def neighbours_are_uncertain_too():
     b=np.r_[np.full(6,.07),np.full(4,-.07),0.]; f=lambda e:L.against_neighbours(b,np.r_[np.full(10,e),.001],np.zeros(11,int))[0][-1]; assert f(.10)==0 and f(.001)==-1
     g=np.random.default_rng(4); hit=[L.against_neighbours(g.normal(0,.03,11),np.full(11,.03),np.zeros(11,int))[0][0]==-1 for _ in range(4000)]; assert np.mean(hit)<.055
 
+def errors_that_neighbours_share():
+    """A known weakness, held here so that nobody forgets it: where ten neighbours share one error that the site does not, an honest site is flagged at about one in four and not one in twenty. An error that the site shares as well drops out. The report calls the flags rough. A division without rain has no answer."""
+    g=np.random.default_rng(42); z=g.normal(0,.05,4000); e=np.r_[np.full(10,.05),.001]; f=lambda own:np.mean([L.against_neighbours(np.r_[np.full(10,v),own*v],e,np.zeros(11,int))[0][-1]==-1 for v in z]); assert .2<f(0.)<.3 and f(1.)==0
+    a,_=L.flags(P,[2018],LAND,{d:v for d,v in RAIN[0].items() if d!=1}); b,_=L.flags(P,[2018],LAND,RAIN[0]); assert np.isnan(a[P.division==1]).all() and np.isfinite(b[P.division==1]).any() and np.isfinite(a).any()
+
 def neighbours_decide():
     """A drift that all share flags nobody and is told for the district; one site that parts from the rest is flagged, either way; a district of its own has no answer."""
     u,l,x=sites(2,[-.03]*28+[-.10,.04]); f,s=L.against_neighbours(*L.drift(u,l,x,YEAR),D0); assert f[28]==-1 and f[29]==1 and (f[:28]==0).mean()>.9 and abs(s[0][0]+.03)<.004 and s[0][1]==30
@@ -45,7 +50,7 @@ def nothing_from_later():
 
 def report_adds_up():
     """The parts make up the whole, the sites whose land grew while their reports did not are the ones flagged, and no word says false."""
-    f=X.forecasts(P,20,with_R4=False); r=L.report(P,f,LAND,RAIN[0],lambda p,f,w:B.line(p,f,w,resamples=20)); assert "did not fail" in r["reading_of_the_failure"] and "no excuse" in r["about_the_first_reading"] and "later years included" in r["about_this_grouping"] and L.report(P,f,LAND,RAIN[0],lambda p,f,w:B.line(p,f,w,resamples=20),failed=True)["reading_of_the_failure"] in L.READINGS; s=list(r["scores"].values()); whole=B.line(P,f,np.ones(f["y"].shape,bool),resamples=20)["forecasts"]; assert sum(v["forecasts"] for v in s[:4])==whole and s[4]["forecasts"]==whole-s[0]["forecasts"]>0
+    f=X.forecasts(P,20,with_R4=False); r=L.report(P,f,LAND,RAIN[0],lambda p,f,w:B.line(p,f,w,resamples=20)); assert "did not fail" in r["reading_of_the_failure"] and "no excuse" in r["about_the_first_reading"] and "later years included" in r["about_this_grouping"] and "no proven chance" in r["about_the_flags"] and L.report(P,f,LAND,RAIN[0],lambda p,f,w:B.line(p,f,w,resamples=20),failed=True)["reading_of_the_failure"] in L.READINGS; s=list(r["scores"].values()); whole=B.line(P,f,np.ones(f["y"].shape,bool),resamples=20)["forecasts"]; assert sum(v["forecasts"] for v in s[:4])==whole and s[4]["forecasts"]==whole-s[0]["forecasts"]>0
     g,_=L.flags(P,f["years"],LAND,RAIN[0]); e=g[:,-1]; grown=np.array([int(v.split()[1])<60 for v in P.name]); assert (e[grown&np.isfinite(e)]==-1).mean()>.5>.1>(e[~grown&np.isfinite(e)]==-1).mean() and sum(r["sites_flagged_at_the_last_forecast"].values())+r["sites_without_an_answer"]==len(P.name) and "no proof" in r["note"]
 
 def each_site_judged_once():
@@ -61,11 +66,13 @@ def excuses_are_hard_to_get():
     tiny=np.nextafter(0,1); assert r(x(tiny,-.1),x(-.2,-.3))==c and r(x(.03,tiny),x(-.2,-.3))==a and r(x(.03,.01),x(tiny,-.1))==c and r(x(None,None,None),x(-.2,-.3))==c and r(x(.03,.01),x(None,None,None))==c and r(x(-.01,-.1,None),x(-.2,-.3))==b and r(x(.03,.01),x(None,None,-.2))==c
     p=SimpleNamespace(xy=np.c_[100*np.arange(40),np.zeros(40)],side=1.); one=B.line(p,dict(y=np.ones((40,1)),flag=np.zeros((5,40,1))),np.ones((40,1),bool),resamples=20); assert r(one,one)==c
 
-SOURCE=Path(L.__file__).read_text(); CHECKS=(slope_by_hand,years_that_lean_together,neighbours_are_uncertain_too,neighbours_decide,nothing_from_later,report_adds_up,each_site_judged_once,excuses_are_hard_to_get)
+SOURCE=Path(L.__file__).read_text(); CHECKS=(slope_by_hand,years_that_lean_together,neighbours_are_uncertain_too,errors_that_neighbours_share,neighbours_decide,nothing_from_later,report_adds_up,each_site_judged_once,excuses_are_hard_to_get)
 def text(old,new):
     if SOURCE.count(old)!=1: raise SystemExit(f"the passage to change is there {SOURCE.count(old)} times: {old}")
     return SOURCE.replace(old,new)
 ERRORS=(
+    ("the flags given without a word on how rough they are",text("about_the_flags=ROUGH,",""),report_adds_up),
+    ("a division without rain stops the run",text("rain.get(d,{})","rain[d]"),errors_that_neighbours_share),
     ("the land left out",text("np.log(use)-np.log(land)","np.log(use)"),report_adds_up),
     ("wet and dry years read as a drift",text("M=np.c_[np.ones(k.sum()),t,x[i,k]]","M=np.c_[np.ones(k.sum()),t,t**2]"),slope_by_hand),
     ("too few years taken",text("if k.sum()<YEARS: continue","if k.sum()<5: continue"),slope_by_hand),

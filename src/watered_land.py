@@ -10,6 +10,11 @@ be a report that has fallen behind or a farmer who has learned to use less, and 
                    itself and raises no flag at any site
   flag             -1 where a site's drift lies below its neighbours' by at least LEAST a year and by more than LINE standard errors of the difference, the doubt about the neighbours' median included; 1 above likewise;
                    0 in step; nan where there are fewer than YEARS years, too little land, or fewer than OTHERS neighbours
+What the error rests on (model): errors of a year's logarithm that lean on the year before by one of the strengths in RHO, none of them negative, each as likely
+beforehand; no other knowledge of slope, rain or size of the error; neighbours whose errors are free of one another, and a median that errs as in a large normal group.
+LINE is therefore a line for sorting sites and no proven chance of error: honest sites are flagged far less often than 5% where years are free of each other, and more often
+where they lean strongly. An error that a district shares mostly drops out, but where the neighbours share one and the site does not, an honest site is flagged at up to one
+in four (src/protocol_trials/neighbours_that_err_together.py).
 Only maps and reports of years before the forecast are read, the reports as corrected later. The reading of a failure judges each site once on all its maps, later
 ones included: a grouping in hindsight, which cannot confirm why an early forecast failed."""
 from __future__ import annotations
@@ -20,6 +25,7 @@ from calibration import ACRES
 READINGS=("compatible with reports that drift, or with real cutbacks the map missed","the drift of reports explains nothing here; the failure counts against the hypothesis in this domain","cannot tell")
 YEARS=10; LAND=.02; OTHERS=10; LEAST=.01; LINE=1.645; LAST_MAP=2017; RHO=np.linspace(0,.95,20)
 FIRST_READING="compatible is no excuse: the first reading can also arise where the hypothesis is false and every report is honest"
+ROUGH="a rough sorting of sites, with no proven chance of error: it takes neighbours to err each by itself; where years lean strongly alike, or the neighbours share an error that the site does not, more honest sites are flagged"
 IN_HINDSIGHT="each site judged once on all its maps, later years included, and on reports as corrected later; no independent word on why an early forecast failed"
 
 def drift(use,land,x,years):
@@ -50,7 +56,7 @@ def against_neighbours(b,e,district):
 
 def flags(p,years,land,rain,last_map=LAST_MAP):
     """Site-years of the forecasts: the flag each one had when it was made. land: sites by years of p.q (nan where no map). The pumping is the corrected one, read up to the year before the forecast."""
-    members=X.block_members(p.xy,p.points,p.radius); use=X.block_use(members,p.points,dict(q=p.q,force=p.force),len(p.name))[0]/(np.pi*p.radius**2*ACRES); T=use.shape[1]; cal=np.arange(p.first,p.first+T); x=np.array([[rain[d].get(y,np.nan) for y in cal] for d in p.division]); out=np.full((len(p.name),len(years)),np.nan); shared={}
+    members=X.block_members(p.xy,p.points,p.radius); use=X.block_use(members,p.points,dict(q=p.q,force=p.force),len(p.name))[0]/(np.pi*p.radius**2*ACRES); T=use.shape[1]; cal=np.arange(p.first,p.first+T); x=np.array([[rain.get(d,{}).get(y,np.nan) for y in cal] for d in p.division]); out=np.full((len(p.name),len(years)),np.nan); shared={}
     for j,t in enumerate(years):
         k=(cal<t)&(cal<=last_map); out[:,j],shared=against_neighbours(*drift(use[:,k],land[:,k],x[:,k],cal[k]),p.district)
     return out,shared
@@ -72,5 +78,5 @@ def report(p,f,land,rain,row,last_map=LAST_MAP,failed=False):
     scores={**{v:row(p,f,g==k) for k,v in names.items()},"no answer":row(p,f,np.isnan(g)),"without the sites that report less than neighbours":row(p,f,g!=-1)}
     # For reading a failure each site is judged once, on all its maps. Judged forecast by forecast, a report that is about to fall behind counts as in step until it shows.
     last=flags(p,[last_map+1],land,rain,last_map)[0]; whole={v:row(p,f,np.repeat(last==k,g.shape[1],1)) for k,v in names.items()}
-    return dict(note="beside the verdict; decides nothing; a drift is no proof of a false report",reading_of_the_failure=reading(whole[names[0]],whole[names[-1]]) if failed else "none: the tracker did not fail",about_the_first_reading=FIRST_READING,sites_judged_on_all_their_maps=whole,about_this_grouping=IN_HINDSIGHT,sites_flagged_at_the_last_forecast={v:int((g[:,-1]==k).sum()) for k,v in names.items()},sites_without_an_answer=int(np.isnan(g[:,-1]).sum()),drift_shared_by_each_district={k:dict(yearly=round(a,4),sites=n) for k,(a,n) in shared.items() if n>=20},
+    return dict(note="beside the verdict; decides nothing; a drift is no proof of a false report",reading_of_the_failure=reading(whole[names[0]],whole[names[-1]]) if failed else "none: the tracker did not fail",about_the_first_reading=FIRST_READING,sites_judged_on_all_their_maps=whole,about_this_grouping=IN_HINDSIGHT,about_the_flags=ROUGH,sites_flagged_at_the_last_forecast={v:int((g[:,-1]==k).sum()) for k,v in names.items()},sites_without_an_answer=int(np.isnan(g[:,-1]).sum()),drift_shared_by_each_district={k:dict(yearly=round(a,4),sites=n) for k,(a,n) in shared.items() if n>=20},
         scores=scores)

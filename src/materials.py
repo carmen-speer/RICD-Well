@@ -35,7 +35,8 @@ def exponents(weight=None):
     m,a,b=ENTRIES.T; w=WEIGHT if weight is None else weight; p=w*(m-a)/(b-a); return p,w-p
 
 def drawn(draws,stream,weight=None,together=0.):
-    """Entries by draws. Each line of the table has a random stream of its own, by its name, so that a change to one leaves the others.
+    """Entries by draws. Each line of the table has a random stream of its own, by its name, so that a change to one leaves the others. A rerun with another
+    table hands in one stream for all lines instead, which then follows the order of the table.
     together: how far the materials lean the same way, as the correlation of the normal scores behind the draws; each keeps its own mean and range."""
     p,q=exponents(weight); m,a,b=ENTRIES.T
     if not together: return np.stack([a[i]+(b[i]-a[i])*stream("material",w).beta(p[i],q[i],draws) for i,w in enumerate(LINES)])

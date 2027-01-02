@@ -159,7 +159,60 @@ def reruns(leave=None,**leads):
     """A whole set of made-up reruns, every lead 0.1 unless told otherwise."""
     return [dict(kind=k,number=i,leads=leads.get(k,[.1,.1]),inputs="a",**{w:SAYS[w] for w in X.MUST_HOLD[k]}) for k,m in {**X.EXPECTED,**X.BESIDE}.items() if k!=leave for i in range(m)]
 
-SAYS=dict(not_put_back=0.,age_at_first_sight=1,kinds_of_future={},sites_unscored=0,forecasts_without_yield=0)
+KIND=dict(reports=300,rights=40,years=3,late_over_early=1.02,lean=.01,share_of_the_largest_right=.05,lean_without_it=.01,lean_without_one_year=[.01,.02],zero_to_amount=0,amount_to_zero=1,missing_at_first=2,missing_later=0)
+SAYS=dict(not_put_back=0.,not_put_back_of_the_headline=0.,not_put_back_of_the_rerun=0.,reports_read_as_corrected=100,reports_read_in_the_headline=90,reports_read_in_the_rerun=95,reports_read_in_the_rerun_alone=10,not_put_back_of_all=0.,donors_found=dict(zip(X.FOUND,(.9,.1,0.,0.))),age_at_first_sight=1,
+    kinds_of_future={c:KIND for c in range(3)},januaries_to_come_alone=0,january_missing_alone=0,both_to_come_and_missing=0,settled_futures_alone=dict(lean=None,reason="too few"),sites_that_collapse=90,separate_events=30,sites_unscored=0,forecasts_without_yield=0)
+def taken(rows,kind,expected=1):
+    try: X.gathered(rows,kind,expected)
+    except ValueError: return False
+    return True
+
+def holes_are_not_thinned_out():
+    """Reports that cannot be put back stop the check where they are too many for the headline, for the rerun or for both together, whichever way the leads point; sound reports read in one of them hide no hole in another."""
+    T=20; q=np.full((6,T),100.); q[1:,7]=q[1:,13]=n; p=X.keep(replace(small([np.maximum(40-3.*np.arange(21),4),[50.]*21],1990,xy=[[0,0],[100,0]],fill=False),q=q,force=np.ones((6,T),bool),radius=1.,points=dict(right=np.arange(6),xy=np.array([[0.,0]]+[[100.,0]]*5),share=np.ones((6,T)))))
+    kept=X.donors_from,X.disturb_reports; X.donors_from=lambda p:dict(age=1)
+    def row(hole,back):                                                                                     # one report of the falling site cannot be put back; `back` gives the other site's two lost years, which opens its windows
+        cells=np.zeros(q.shape,bool); cells[hole]=True; X.disturb_reports=lambda *a:(back,dict(cells=cells,**SAYS["donors_found"])); return X.rerun_leads(p,"pumping",[0],20)[0]
+    try: opens=row((0,0),np.where(np.isfinite(q),q,100.)); shut=np.full(q.shape,100.); shut[0]=n; closes=row((0,0),shut); late=row((1,13),np.where(np.isfinite(q),q,100.))
+    finally: X.donors_from,X.disturb_reports=kept
+    assert [opens[k] for k in X.READ_BY.values()]==[79,9,79] and opens["not_put_back"]==1/79<X.MOST_UNSUPPORTED<1/9==opens["not_put_back_of_the_headline"] and closes["not_put_back_of_the_rerun"]==0 and closes["reports_read_in_the_headline"]==9 and late["not_put_back_of_the_headline"]==0
+    for leads in ([.1,.2],[-.1,.2]):
+        for r in (opens,closes): a=X.about_reruns([dict(r,leads=leads)],"pumping",1); assert a["check"]=="not evaluable" and "11.1%" in a["reason"] and a["most_not_put_back_of_the_headline"]==dict(share=.1111,reports=1,of=9,rerun=0),a
+        assert X.about_reruns([dict(late,leads=leads)],"pumping",1)["check"]==("passed" if leads[0]>0 else "fired")
+    w=dict(SAYS,kind="pumping",number=0,leads=[.1,.1]); rerun=dict(w,reports_read_in_the_headline=990,reports_read_in_the_rerun=20,reports_read_in_the_rerun_alone=10,reports_read_as_corrected=1000,not_put_back=1/1000,not_put_back_of_the_rerun=1/20); assert "5.0%" in X.about_reruns([rerun],"pumping",1)["reason"]          # and the other way round
+    both=dict(w,reports_read_in_the_headline=100,reports_read_in_the_rerun=100,reports_read_in_the_rerun_alone=20,reports_read_as_corrected=120,not_put_back=4/120,not_put_back_of_the_headline=2/100,not_put_back_of_the_rerun=2/100); assert "3.3%" in X.about_reruns([both],"pumping",1)["reason"]          # two sets under the line can lie above it together
+    worse=dict(w,number=1,reports_read_in_the_headline=50,reports_read_in_the_rerun=50,reports_read_in_the_rerun_alone=0,reports_read_as_corrected=50,**{k:1/50 for k in X.READ_BY}); a=X.about_reruns([w,worse],"pumping",2); assert a["check"]=="passed" and a["most_not_put_back"]==dict(share=.02,reports=1,of=50,rerun=1) and a["reports_read_as_corrected"]==[50,75.,100]
+    none=dict(w,**{k:0 for k in X.READ_BY.values()},reports_read_in_the_rerun_alone=0); assert taken([none],"pumping") and not taken([dict(none,not_put_back_of_the_headline=.01)],"pumping")          # every forecast from a dated copy: nothing read as corrected, nothing to put back
+
+def rows_say_everything():
+    """A row says all that its kind of rerun measures, each figure possible and the three sets of reports in agreement; what the script makes is taken, before and after a file."""
+    for k in X.MUST_HOLD:
+        r=dict(kind=k,number=0,leads=[.2,.3],**{w:SAYS[w] for w in X.MUST_HOLD[k]}); assert taken([r],k),k
+        for w in X.MUST_HOLD[k]: assert not taken([{a:b for a,b in r.items() if a!=w}],k) and not taken([dict(r,**{w:None})],k) and not taken([dict(r,**{w:False})],k) and not taken([dict(r,**{w:-1})],k),(k,w)
+    r=dict(SAYS,kind="pumping",number=0,leads=[.2,.3])
+    for x in (dict(reports_read_as_corrected=99),dict(reports_read_in_the_rerun=101),dict(not_put_back=.005),dict(not_put_back_of_the_headline=1/90),dict(not_put_back=5/100),dict(donors_found={}),dict(donors_found=dict(SAYS["donors_found"],none=.5)),dict(donors_found={"a friend":1.})): assert not taken([dict(r,**x)],"pumping"),x
+    r=dict(SAYS,kind="pumping lean",number=0,leads=[.2,.3]); f=lambda **x:{**{0:dict(KIND,**x)},1:KIND,2:KIND}; assert taken([dict(r,kinds_of_future={c:KIND for c in range(4)})],r["kind"]) and taken([dict(r,kinds_of_future=f(lean_without_it=None,lean_without_one_year=[]))],r["kind"])
+    for x in ({},{0:KIND},{c:KIND for c in (0,1,3)},{c:KIND for c in (0,1,2,4)},{"nonsense":KIND},{c:{} for c in range(3)},f(reports=0),f(rights=-100),f(rights=301),f(share_of_the_largest_right=7),f(lean=n),f(lean=None),f(late_over_early=0),f(lean_without_one_year=[None]),f(zero_to_amount=.5),f(own=1)): assert not taken([dict(r,kinds_of_future=x)],r["kind"]),x
+    for x in ({},dict(lean=None),dict(lean={0:.1},reports={0:5}),dict(lean={0:.1},reports={c:5 for c in range(3)}),dict(lean=None,reports={c:-5 for c in range(3)})): assert not taken([dict(r,settled_futures_alone=x)],r["kind"]),x
+    p=replace(X.keep(W.place(3,250)),rock_errors=np.array([-2.,1.,3.]))
+    for k in ("pumping","pumping doubled","pumping lean","pumping lean once","bedrock"):
+        a=X.rerun_leads(p,k,[0],20); assert a and taken(a,k) and taken(json.loads(json.dumps(a)),k),k; assert X.about_reruns(json.loads(json.dumps(a)),k,1)["check"]==X.about_reruns(a,k,1)["check"]; json.dumps(X.about_reruns(a,k,1))
+    try: X.gathered([dict(r,kind="pumping")],"pumping",2)
+    except ValueError as e: raise AssertionError("a sound row refused") from e
+
+def a_result_is_known_by_its_mark():
+    """The result of stage 4 names the seal it belongs to and carries a mark over all it says; it lives through a file. A seal of stage 3, a result put together by hand, one altered, or that of another seal is refused."""
+    a=X.stage_three(BASE,60); keep=X.meets; short=X.stage_four(BASE,a,(),50,trial=True); X.meets=lambda *b:True
+    try: b=X.stage_three(BASE,60); r=X.stage_four(BASE,b,X.rerun_leads(BASE,"pumping lean",[0],60),50,trial=True)
+    finally: X.meets=keep
+    no=lambda *v:not good(*v)
+    def good(*v):
+        try: return X.result_of(*v) is v[0]
+        except ValueError: return False
+    assert good(r,b,True) and good(json.loads(json.dumps(r)),b,True) and good(short,a,True) and short["verdict"]=="not enough evidence" and r["verdict"] in ("fail","incomplete")
+    assert no(b,b,True) and no(r,b,False) and no(r,a,True) and no(r,dict(b,made="wrong"),True) and no(None,b,True) and no(dict(inputs=b["inputs"],verdict="fail",trial=""),b,True) and no({k:v for k,v in r.items() if k!="trial"},b,False)
+    for x in (dict(verdict="pass"),dict(tracker=.99),dict(fired=[]) if r["fired"] else dict(fired=["R2"]),dict(stage=3),dict(mark="")): assert no(dict(r,**x),b,True),x
+
 def whole_sets_alone():
     """One rerun of 500 decides nothing, for or against; a rerun given twice, one never asked for, half a row, an impossible lead, other inputs, or a row that does not say how many reports could not be put back, stop the run."""
     r=reruns(); one=lambda k:[x for x in r if not (x["kind"]=="pumping" and x["number"]!=k)]; a=X.about_reruns(one(3),"pumping",500); assert a["check"]=="not evaluable" and "1 of 500" in a["reason"] and X.about_reruns([dict(x,leads=[-1,-1]) for x in one(3)],"pumping",500)["check"]=="not evaluable"
@@ -175,7 +228,7 @@ def whole_sets_alone():
     try: X.verdict(BASE,F0,dict(go_ahead=True),[dict(kind="typo",number=0)],20)
     except ValueError: pass
     else: raise AssertionError("a rerun of no known kind passed over by the verdict")
-    a=X.about_reruns([dict(x,not_put_back=.2) for x in r],"pumping",500); assert a["check"]=="not evaluable" and "20.0%" in a["reason"]
+    a=X.about_reruns([dict(x,not_put_back=.2,not_put_back_of_the_headline=.2,not_put_back_of_the_rerun=.2) if "not_put_back" in x else x for x in r],"pumping",500); assert a["check"]=="not evaluable" and "20.0%" in a["reason"]
 
 def stages_apart():
     """Stage 3 gives no warning away; stage 4 is refused for other inputs, and works out for itself whether the counts suffice."""
@@ -551,6 +604,7 @@ def old_reports_have_a_place():
         q=np.r_[c.q,np.full((1,T),n)]; q[-1,:5]=amount; w=at["share"].copy(); w[-1,:5]=placed; force=gone(p.force); force[-1,:5]=today; return replace(p,q=np.r_[p.q,np.full((1,T),n)],force=force,points=dict(at,share=w),copies=(X.Copy(c.year,q,np.r_[c.force,cover[-1:]],cover),))
     assert X.problems(made(10.,1.))==[] and any("without a point" in x for x in X.problems(made(10.,0.))) and X.problems(made(n,0.))==[]
     a,b=(X.keep(made(n,0.,today)).left_out["right_years_without_a_report_or_a_place"] for today in (False,True)); assert b==a+5
+    old=lambda p:X.keep(p).left_out["the_same_in_a_dated_copy_alone"]; x=made(n,0.); k=X.Copy(c.year+1,x.copies[0].q,x.copies[0].force,x.copies[0].covered); years=int(x.copies[0].covered[-1].sum()); assert years>5 and old(x)==years and old(replace(x,copies=(x.copies[0],k)))==years and old(made(n,0.,True))==years-5 and old(made(n,1.))==years-5 and old(replace(p,copies=p.copies[:1]))==0          # each once, however many copies hold it, and none twice over
 
 def repeats_link_the_first():
     """Two first collapses four years apart are joined only by a second collapse between them; the count of first ones alone is shown beside."""
@@ -559,7 +613,7 @@ def repeats_link_the_first():
     c=[20.,9.,9.]+[20.]*2+[9.,9.]+[20.]*18; p=small([a,b,c],1990,xy=[[0,0],[9,0],[4,0]]); y=np.arange(1991,1998); made=np.zeros((3,7)); made[:,:]=0; d=dict(flag=made[None].repeat(5,0),y=made,moved=made,open=made==0,years=np.arange(1988,1995),h=p.level,dated=made>0,filled=made>0,lost=np.full((3,7),-1)); q=X.counts(p,d)
     assert q["collapses"]==4 and q["sites_that_collapse"]==3 and q["separate_events"]==1 and q["events_of_first_collapses_alone"]==2
 
-CHECKS=(collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused,old_reports_have_a_place)
+CHECKS=(holes_are_not_thinned_out,rows_say_everything,a_result_is_known_by_its_mark,collapses_by_hand,first_entry,nothing_from_the_future,order_does_not_matter,known_floor_only,dated_copies,filled_in_years_enter_the_fit,why_forecasts_are_lost,events_by_hand,left_out_sites_link_nothing,repeats_link_the_first,counts_are_blind,requirement_by_steps,regions_by_hand,later_floor_is_no_reference,memory_by_a_slow_road,intervals_by_a_slow_road,each_comparison_has_its_own_squares,verdicts_in_order,whole_sets_alone,stages_apart,seal_holds_everything,seal_same_elsewhere,settings_of_every_script,ground_cannot_change_behind_the_seal,logs_until_five_are_usable,a_right_that_is_gone_was_there,reruns_by_their_own_number,only_what_was_read_counts,a_hint_still_to_come,corrections_doubled,nothing_later_sets_the_size,shared_year_kept_in_the_fallback,donors_are_what_the_copies_hold,nothing_disturbed_nothing_changed,higher_rock_thinner_water,rock_cuts_the_layers,rock_reaches_every_reader,materials_of_the_table,one_value_everywhere,yields_held_in_their_interval,another_table,old_years_are_corrected_too,error_of_each_january,renewal_held_in_its_interval,codes_to_errors,kinds_of_future,points_of_that_year,leans_are_turned_round,no_lean_without_evidence,errors_do_not_cancel,bad_tables_are_refused,old_reports_have_a_place)
 # ------------------------------------------------ errors put in, one at a time
 O={k:getattr(X,k) for k in ("collapses","entered","fit","stream","may_be_forecast","keep","forecasts","events","counts","meets","region_warning","on_course","squares_of","outcomes","smooth_away","errors_of")}
 def every_dip(h,floor): return [(i,a) for i,(x,f) in enumerate(zip(h,floor)) for a in range(len(x)-1) if x[a]<=f and x[a+1]<=f]
@@ -590,7 +644,7 @@ ERRORS=(
     ("scored as registered before registration",text("if not REGISTERED.exists() or json.loads(REGISTERED.read_text())[\"recipe\"]!=recipe(): raise","if False: raise"),settings_of_every_script),
     ("a lack of evidence believed",text('or c!=sealed["counts"]: raise','or (c!=sealed["counts"] and sealed["counts"]["forecasts"]): raise').replace('return verdict(p,f,c,','return verdict(p,f,sealed["counts"],'),stages_apart),
     ("a row that does not say what it could not put back",text("if r.get(w) is None: raise","if False: raise"),whole_sets_alone),
-    ("an impossible share taken",text("if not (np.isfinite(v) and 0<=v<=1): raise","if False: raise"),whole_sets_alone),
+    ("an impossible share taken",text("share=lambda v:number(v) and 0<=v<=1","share=lambda v:number(v)"),rows_say_everything),
     ("half a rerun written down as a whole one",text("if not all(whole_number(n) and 0<=n<allowed[kind] for n in which)","if not all(0<=n<allowed[kind] for n in which)"),reruns_by_their_own_number),
     ("stage 3 without a look at the tables",text("ready(p); f=forecasts(p,draws,with_R4=False); return","f=forecasts(p,draws,with_R4=False); return"),bad_tables_are_refused),
     ("reruns without a look at the tables",text("ready(p); out=[]","out=[]"),bad_tables_are_refused),
@@ -662,6 +716,22 @@ ERRORS=(
     ("a report counted whole at each of its points",text('np.where(kinds==c,p.points["share"],0.)','np.where(kinds==c,1.,0.)'),points_of_that_year),
     ("bad tables let in",text('    bad=problems(p)\n    if bad: raise ValueError("; ".join(bad))\n    k=','    k='),bad_tables_are_refused),
     ("the first collapses alone make the events",text("ruled,strict,largest=events(p,f[\"h\"],counted)","ruled,strict,largest=events(replace(p,range_miles=0.),f[\"h\"],counted)"),repeats_link_the_first),
+    # the eighth review
+    ("a hole judged over both sets together alone",text("for w in READ_BY if w in r]",'for w in ("not_put_back",) if w in r]'),holes_are_not_thinned_out),
+    ("a hole judged in the headline and both together, not in the rerun",text("for w in READ_BY if w in r]",'for w in ("not_put_back","not_put_back_of_the_headline") if w in r]'),holes_are_not_thinned_out),
+    ("a hole judged in each set and not in both together",text("for w in READ_BY if w in r]",'for w in tuple(READ_BY)[1:] if w in r]'),holes_are_not_thinned_out),
+    ("the worst share beside the numbers of another rerun",text("a=max(mine,key=lambda a:a[w])","a=mine[0]"),holes_are_not_thinned_out),
+    ("the shares of the headline and the rerun left out of a row",text("*READ_BY,*READ_BY.values(),",'"not_put_back",'),rows_say_everything),
+    ("sets that do not fit one another",text("if MUST_HOLD[kind] is PUT_BACK and not agree(r): raise","if False: raise"),rows_say_everything),
+    ("no or false taken for a share of nothing",text("and not isinstance(v,bool) and bool(np.isfinite(v))","and bool(np.isfinite(v))"),rows_say_everything),
+    ("kinds of future without a word about them",text('"kinds_of_future":kinds_told','"kinds_of_future":lambda x:isinstance(x,dict)'),rows_say_everything),
+    ("kinds of any name taken",text("return k in [list(range(m))","return True or k in [list(range(m))"),rows_say_everything),
+    ("kinds refused once they come from a file",text("isinstance(x,dict) and groups(x) and all(isinstance(v,dict)","isinstance(x,dict) and groups(x) and all(whole_number(c) for c in x) and all(isinstance(v,dict)"),rows_say_everything),
+    ("old right-years that nobody can place passed over",text("once|=c.covered&c.force&~np.isfinite(c.q)&~placed","pass"),old_reports_have_a_place),
+    ("old right-years counted once for each copy",text("int((once&~now).sum())","int(sum((c.covered&c.force&~np.isfinite(c.q)&~placed&~now).sum() for c in p.copies))"),old_reports_have_a_place),
+    ("a seal of stage 3 taken for a result",text('if not isinstance(result,dict) or result.get("stage")!=4 or result.get("verdict") not in VERDICTS or "mark" not in result: raise','if result is sealed: return result\n    if False: raise'),a_result_is_known_by_its_mark),
+    ("a result altered on the way",text('if result["mark"]!=content_mark(result): raise','if False: raise'),a_result_is_known_by_its_mark),
+    ("the result of another seal on the same inputs",text('or result.get("seal")!=seal_mark(sealed) ',''),a_result_is_known_by_its_mark),
     # earlier errors
     ("the lean passed over",{"remove_leans":lambda q,points,kinds,L,times=2:(q.copy(),points["share"])},leans_are_turned_round),("zeros left out of the lean",text('np.isfinite(donors["early"])&np.isfinite(donors["late"])','(donors["early"]>0)&(donors["late"]>0)'),leans_are_turned_round),
     ("one short history for all years",{"stretches":lambda f:np.zeros(len(f),int)},errors_do_not_cancel),("corrections doubled where once decides",text("out[i,j]=q[i,j]/r**times","out[i,j]=q[i,j]/r**2"),corrections_doubled),("corrections taken once where doubled is asked",text("out[i,j]=q[i,j]/r**times","out[i,j]=q[i,j]/r"),corrections_doubled),
